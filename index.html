@@ -388,7 +388,7 @@ input,textarea,select{font-family:inherit;color:inherit}
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.11.30-13</div>
+    <div class="ver">버전 2026.11.30-14</div>
   </div>
 </div>
 
@@ -1056,8 +1056,11 @@ if(PUSH_ON){
 let SEEN = (()=>{ try{ return JSON.parse(lsGet("cal-seen","")||"null"); }catch(e){ return null; } })();
 if(!SEEN || typeof SEEN.at!=="number"){ SEEN = {at: Date.now() - 3*86400000, ids: []}; }  // 처음엔 최근 3일치만
 function saveSeen(){ lsSet("cal-seen", JSON.stringify(SEEN)); }
+// 작성자: by가 없으면(이전 Apps Script) who로 판단
+function authorOf(ev){ return (ev.by && WHO[ev.by] && ev.by!=="both") ? ev.by : ((ev.who==="alex"||ev.who==="wang") ? ev.who : ""); }
 function isUnseen(ev){
-  return !!(ME && ev.by && ev.by!==ME && WHO[ev.by] && (ev.createdAt||0) > SEEN.at && !SEEN.ids.includes(ev.id));
+  const a = authorOf(ev);
+  return !!(ME && a && a!==ME && (Number(ev.createdAt)||0) > SEEN.at && !SEEN.ids.includes(ev.id));
 }
 function unseenList(){
   return S.events.filter(isUnseen).sort((a,b)=> a.date===b.date ? ((a.time||"99")<(b.time||"99")?-1:1) : (a.date<b.date?-1:1));
@@ -1101,7 +1104,12 @@ $("newAll").addEventListener("click", ()=>{
 $("newLater").addEventListener("click", ()=>$("newModal").classList.remove("show"));
 $("newModal").addEventListener("click", e=>{ if(e.target===$("newModal")) $("newModal").classList.remove("show"); });
 $("newBadge").addEventListener("click", e=>{ e.stopPropagation(); showNewList(); });
-let newShownOnce = false;
+let newShownOnce = false, hiddenAt = 0;
+// 홈 화면 앱은 다시 열 때 새로고침되지 않으므로, 30초 넘게 나갔다 오면 다시 보여 주기
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState==="hidden") hiddenAt = Date.now();
+  else if(hiddenAt && Date.now()-hiddenAt > 30000){ newShownOnce = false; if(KEY) load(true); }
+});
 function afterFreshLoad(){
   syncNewBadge();
   if(!newShownOnce && ME && !$("back").classList.contains("show") && !$("whoModal").classList.contains("show")){
