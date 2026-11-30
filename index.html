@@ -260,6 +260,14 @@ input,textarea,select{font-family:inherit;color:inherit}
   .cell.sel .cnt{background:var(--blue);color:#fff}
   .cell.other .cnt{opacity:.7}
 }
+.mhead{display:flex;align-items:center;gap:.6rem;margin-bottom:1rem}
+.mhead h3{margin:0!important;flex:1}
+.together{display:flex;align-items:center;gap:.45rem;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:.4rem .85rem .4rem .45rem;font-size:.95rem;font-weight:700;color:var(--sub)}
+.together .ck{width:1.4rem;height:1.4rem;border-radius:50%;border:2px solid var(--faint);display:grid;place-items:center}
+.together .ck svg{width:.85rem;height:.85rem;opacity:0}
+.together.on{border-color:var(--both);color:var(--both)}
+.together.on .ck{background:var(--both);border-color:var(--both)}
+.together.on .ck svg{opacity:1}
 .toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(20px);background:#191F28;color:#fff;padding:.7rem 1.1rem;border-radius:12px;font-size:.95rem;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -290,7 +298,9 @@ input,textarea,select{font-family:inherit;color:inherit}
 
 <div class="back" id="back">
   <form class="modal" id="form" autocomplete="off">
-    <h3 id="mTitle">새 일정</h3>
+    <div class="mhead"><h3 id="mTitle">새 일정</h3>
+      <button type="button" class="together" id="bTogether" aria-pressed="false"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>♥ 함께</button>
+    </div>
     <div class="f">
       <label>종류</label>
       <div class="pick" id="pType">
@@ -355,7 +365,7 @@ input,textarea,select{font-family:inherit;color:inherit}
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.11.30-6</div>
+    <div class="ver">버전 2026.11.30-7</div>
   </div>
 </div>
 
@@ -699,6 +709,9 @@ syncLayoutSeg();
 
 
 /* ---------- form ---------- */
+let together = false;
+function setTogether(v){ together=!!v; $("bTogether").classList.toggle("on",together); $("bTogether").setAttribute("aria-pressed",together); }
+$("bTogether").addEventListener("click",()=>setTogether(!together));
 let editing = null, fType="task", fWho=lsGet("cal-who","both"), delArmed=false;
 function setPick(box,val){[...$(box).children].forEach(b=>b.classList.toggle("on",b.dataset.v===val));}
 function syncTypeFields(){
@@ -714,6 +727,7 @@ function openForm(id, type, date){
   fType = ev ? ev.type : (type||"task");
   if(ev && ev.who) fWho = ev.who;
   $("mTitle").textContent = ev ? TYPES[fType]+" 수정" : "새 "+TYPES[fType];
+  setTogether(ev ? ev.who==="both" : false);
   $("iTitle").value = ev ? (ev.title||"") : "";
   $("iDate").value = ev ? ev.date : (date||todayStr());
   $("iTime").value = ev ? (ev.time||"") : "";
@@ -748,7 +762,7 @@ $("form").addEventListener("submit", async e=>{
     time: fType==="note" ? "" : $("iTime").value,
     endTime: fType==="note" ? "" : $("iEnd").value,
     place: fType==="meet" ? $("iPlace").value.trim() : "",
-    note, who: prev ? (prev.who || ME || "both") : (ME || "both"), repeat:$("iRepeat").value,
+    note, who: together ? "both" : (prev && prev.who && prev.who!=="both" ? prev.who : (ME || "both")), repeat:$("iRepeat").value,
     by: prev ? (prev.by || ME || "") : (ME || ""),
     doneOn: prev && prev.doneOn ? Object.assign({},prev.doneOn) : {},
     createdAt: prev ? (prev.createdAt||now) : now,
