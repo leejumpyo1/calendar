@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>우리 달력</title>
 <meta name="theme-color" content="#F2F4F6">
 <link rel="manifest" href="manifest.json">
@@ -342,6 +342,21 @@ input,textarea,select{font-family:inherit;color:inherit}
 .pr-done{margin-top:1rem}
 .pr-done summary{cursor:pointer;font-weight:700;color:var(--sub);padding:.4rem 0;font-size:.95rem}
 .pr-done .list{margin-top:.5rem}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+/* iOS: 16px 미만 입력칸은 포커스 때 확대되므로 16px 이상 */
+input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!important}
+.thx-date{position:relative;cursor:pointer}
+.thx-date .caret{font-size:.7rem;color:var(--sub);vertical-align:.15rem}
+.thx-pick{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0}
+.thx-arch{border:0;background:var(--note-bg);color:#9A6A00;font-weight:700;border-radius:999px;padding:.2rem .65rem;font-size:.8rem;margin-left:.3rem}
+.arch-filter{display:flex;gap:.4rem;align-items:center;margin:.6rem 0 .3rem}
+.arch-total{margin-left:auto;font-size:.82rem;color:var(--sub);font-weight:700}
+.arch-m{font-weight:700;color:var(--sub);font-size:.85rem;margin:1rem 0 .4rem .2rem}
+.arch-day{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:.7rem .85rem;margin-bottom:.5rem}
+.arch-d{font-weight:700;font-size:.95rem;margin-bottom:.35rem}
+.arch-p{display:flex;gap:.5rem;align-items:flex-start;margin-top:.3rem}
+.arch-p .who{flex:none;margin:.1rem 0 0}
+.arch-p ul{margin:0;padding-left:1.1rem;font-size:.93rem;line-height:1.55}
 .toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(20px);background:#191F28;color:#fff;padding:.7rem 1.1rem;border-radius:12px;font-size:.95rem;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -467,7 +482,7 @@ input,textarea,select{font-family:inherit;color:inherit}
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.01-2</div>
+    <div class="ver">버전 2026.12.01-3</div>
   </div>
 </div>
 
@@ -565,6 +580,7 @@ const S = {
   thanks: new Map(),   // "date|who" -> doc
   prayers: [],
   thxDate: null,
+  thxMode: "day",
   view: (location.hash==="#thanks") ? "thanks" : (location.hash==="#prayer") ? "prayer" : "month",
   cursor: (()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),1);})(),
   selected: todayStr(),
@@ -794,6 +810,7 @@ function thxStreak(who){
   return n;
 }
 function renderThanks(){
+  if(S.thxMode==="all") return renderThanksAll();
   const t = todayStr(), d = S.thxDate || t;
   const me = ME || "alex", other = me==="alex" ? "wang" : "alex";
   const myDoc = S.thanks.get(d+"|"+me), otDoc = S.thanks.get(d+"|"+other);
@@ -816,9 +833,9 @@ function renderThanks(){
   wrap.innerHTML =
     '<section class="card thx">'+
       '<div class="thx-head"><button class="nav" data-thxnav="-1" aria-label="이전 날">‹</button>'+
-        '<div class="thx-date">'+fmtLong(d)+(d===t?' <span class="tag">오늘</span>':'')+'</div>'+
+        '<label class="thx-date">'+fmtLong(d)+(d===t?' <span class="tag">오늘</span>':'')+' <span class="caret">▾</span><input type="date" class="thx-pick" max="'+t+'" value="'+d+'"></label>'+
         '<button class="nav" data-thxnav="1" aria-label="다음 날"'+(d>=t?' disabled':'')+'>›</button></div>'+
-      '<p class="thx-sub">하루에 세 가지, 감사한 일을 적어 봐요 💛</p>'+
+      '<div class="thx-sub">하루에 세 가지, 감사한 일을 적어 봐요 💛 <button class="thx-arch" data-thxmode="all">📖 모아보기</button></div>'+
       card(me, mine + '<div class="thx-saved" id="thxSaved"></div>', thxCount(myDoc))+
       card(other, theirs, otL.length)+
       '<div class="week">'+week+'</div>'+
@@ -836,6 +853,11 @@ wrap.addEventListener("focusout", e=>{
   if(!e.target.classList || !e.target.classList.contains("thx-in")) return;
   if(thxTimer){ clearTimeout(thxTimer); thxTimer=null; saveThanks(S.thxDate || todayStr()); }
   setTimeout(()=>{ const a=document.activeElement; if(!(a && a.classList && a.classList.contains("thx-in"))) render(); }, 50);
+});
+wrap.addEventListener("change", e=>{
+  if(e.target.classList && e.target.classList.contains("thx-pick")){
+    const v=e.target.value; if(v && v<=todayStr()){ S.thxDate=v; render(); }
+  }
 });
 wrap.addEventListener("keydown", e=>{
   if(e.target.classList && e.target.classList.contains("thx-in") && e.key==="Enter"){
@@ -859,6 +881,32 @@ async function saveThanks(d){
     const cnt = wrap.querySelector(".thx-card."+ME+" .thx-cnt"); if(cnt) cnt.textContent = lines.filter(Boolean).length+"/3";
   }catch(err){ toast("저장하지 못했어요. 인터넷 연결을 확인해 주세요."); }
   finally{ pending--; }
+}
+
+// 지난 감사 모아보기
+function renderThanksAll(){
+  const byDate = new Map();
+  S.thanks.forEach((doc,key)=>{ const [d,who]=key.split("|"); const L=thxLines(doc).filter(x=>x.trim()); if(!L.length) return;
+    if(!byDate.has(d)) byDate.set(d,{}); byDate.get(d)[who]=L; });
+  const f = S.thxWho || "all";
+  const dates = [...byDate.keys()].filter(d=>f==="all" || byDate.get(d)[f]).sort().reverse();
+  let total=0; dates.forEach(d=>{ const o=byDate.get(d); ["alex","wang"].forEach(w=>{ if(f==="all"||f===w) total += (o[w]||[]).length; }); });
+  let html='', lastM='';
+  dates.forEach(d=>{
+    const dt=parse(d), m=dt.getFullYear()+'년 '+(dt.getMonth()+1)+'월';
+    if(m!==lastM){ html += '<div class="arch-m">'+m+'</div>'; lastM=m; }
+    const o=byDate.get(d);
+    html += '<button class="arch-day" data-thx="'+d+'"><div class="arch-d">'+fmtLong(d)+'</div>'+
+      ["alex","wang"].filter(w=>(f==="all"||f===w) && o[w]).map(w=>'<div class="arch-p '+w+'"><span class="who '+w+'">'+WHO[w]+'</span><ul>'+o[w].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>').join("")+
+    '</button>';
+  });
+  wrap.className = "wrap";
+  wrap.innerHTML =
+    '<section class="card thx">'+
+      '<div class="thx-head"><button class="nav" data-thxmode="day" aria-label="돌아가기">‹</button><div class="thx-date" style="cursor:default">📖 우리의 감사</div><span style="width:2.5rem"></span></div>'+
+      '<div class="arch-filter">'+[["all","모두"],["alex","알렉스"],["wang","왕경"]].map(([v,l])=>'<button class="chip'+(f===v?' on':'')+'" data-thxwho="'+v+'">'+l+'</button>').join("")+'<span class="arch-total">감사 '+total+'개</span></div>'+
+      (dates.length ? html : '<div class="empty"><b>💛</b>아직 적은 감사가 없어요.</div>')+
+    '</section>';
 }
 
 /* --- 우리 기도 --- */
@@ -891,7 +939,9 @@ function renderPrayer(){
 wrap.addEventListener("click", e=>{
   const nav = e.target.closest("[data-thxnav]");
   if(nav){ const d=addDays(S.thxDate||todayStr(), Number(nav.dataset.thxnav)); if(d<=todayStr()){ S.thxDate=d; render(); } return; }
-  const wk = e.target.closest("[data-thx]"); if(wk){ S.thxDate = wk.dataset.thx; render(); return; }
+  const md = e.target.closest("[data-thxmode]"); if(md){ S.thxMode = md.dataset.thxmode; render(); window.scrollTo({top:0}); return; }
+  const tw = e.target.closest("[data-thxwho]"); if(tw){ S.thxWho = tw.dataset.thxwho; render(); return; }
+  const wk = e.target.closest("[data-thx]"); if(wk){ S.thxDate = wk.dataset.thx; S.thxMode="day"; render(); window.scrollTo({top:0}); return; }
   const add = e.target.closest("[data-padd]"); if(add){ openPrayer(null); return; }
   const an = e.target.closest("[data-pans]"); if(an){ answerPrayer(an.dataset.pans); return; }
   const ed = e.target.closest("[data-pedit]"); if(ed){ openPrayer(ed.dataset.pedit); return; }
@@ -1070,7 +1120,7 @@ wrap.addEventListener("click", e=>{
 
 $("viewSeg").addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b) return;
-  S.view=b.dataset.v;
+  S.view=b.dataset.v; if(S.view==="thanks") S.thxMode="day";
   [...$("viewSeg").children].forEach(x=>x.classList.toggle("on",x===b));
   syncLayoutSeg(); stripCenter=true; render(); window.scrollTo({top:0});
 });
@@ -1447,5 +1497,10 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 })();
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:' && /github\.io$/.test(location.hostname)){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})); }</script>
+<script>
+// iOS 핀치 확대 막기
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{ if(e.touches && e.touches.length>1) e.preventDefault(); },{passive:false});
+</script>
 </body>
 </html>
