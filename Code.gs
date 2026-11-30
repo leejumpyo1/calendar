@@ -142,23 +142,43 @@ function notifyNew_(ev) {
     const to = by === 'alex' ? 'wang' : 'alex';
     const title = WHO_[by] + '님이 ' + (TYPE_[ev.type] || '일정') + '을(를) 추가했어요';
     const body = [fmtWhen_(ev), ev.title].filter(String).join(' · ') + (ev.place ? '\n📍 ' + ev.place : '');
-    UrlFetchApp.fetch('https://api.onesignal.com/notifications', {
-      method: 'post',
-      contentType: 'application/json',
-      headers: { Authorization: 'Key ' + ONESIGNAL_REST_KEY },
-      payload: JSON.stringify({
-        app_id: ONESIGNAL_APP_ID,
-        target_channel: 'push',
-        include_aliases: { external_id: [to] },
-        headings: { en: title, ko: title },
-        contents: { en: body, ko: body },
-        url: SITE_URL
-      }),
-      muteHttpExceptions: true
-    });
+    sendPush_(to, title, body, SITE_URL);
   } catch (e) {
     console.error(e);
   }
+}
+
+function sendPush_(to, title, body, url) {
+  if (!ONESIGNAL_APP_ID || !ONESIGNAL_REST_KEY) return;
+  UrlFetchApp.fetch('https://api.onesignal.com/notifications', {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Authorization: 'Key ' + ONESIGNAL_REST_KEY },
+    payload: JSON.stringify({
+      app_id: ONESIGNAL_APP_ID,
+      target_channel: 'push',
+      include_aliases: { external_id: [to] },
+      headings: { en: title, ko: title },
+      contents: { en: body, ko: body },
+      url: url || SITE_URL
+    }),
+    muteHttpExceptions: true
+  });
+}
+
+/**
+ * 저녁 감사 알림 — 오늘 감사를 하나도 안 쓴 사람에게 푸시.
+ * 트리거: 편집기 왼쪽 ⏰ 트리거 → 트리거 추가 → 함수 eveningReminder,
+ *         시간 기반 → 일 단위 타이머 → 오후 9시~10시
+ */
+function eveningReminder() {
+  const today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  const all = readAll_();
+  ['alex', 'wang'].forEach(function (who) {
+    const doc = all.filter(function (e) { return e.type === 'thanks' && e.date === today && e.who === who; })[0];
+    const n = doc ? String(doc.note || '').split('\n').filter(function (x) { return x.trim(); }).length : 0;
+    if (n === 0) sendPush_(who, '오늘의 감사 💛', '오늘 감사한 일 세 가지를 적어 볼까요?', SITE_URL + '#thanks');
+  });
 }
 
 /** 편집기에서 실행해 보면 알림 연결을 시험할 수 있어요 (알렉스 → 왕경 방향). */

@@ -351,7 +351,7 @@ input,textarea,select{font-family:inherit;color:inherit}
 <header class="top">
   <div class="top-in">
     <nav class="tabs" id="viewSeg">
-      <button data-v="month" class="on"><span class="ti">📅</span><span class="tl">우리 달력</span><span class="newbadge" id="newBadge"></span></button>
+      <button data-v="month"><span class="ti">📅</span><span class="tl">우리 달력</span><span class="newbadge" id="newBadge"></span></button>
       <button data-v="thanks"><span class="ti">💛</span><span class="tl">우리 감사</span></button>
       <button data-v="prayer"><span class="ti">🙏</span><span class="tl">우리 기도</span></button>
     </nav>
@@ -433,6 +433,18 @@ input,textarea,select{font-family:inherit;color:inherit}
 
 <div class="toast" id="toast"></div>
 
+<div class="back" id="remModal" style="align-items:center">
+  <div class="modal" style="border-radius:24px;max-width:380px;text-align:center">
+    <div style="font-size:2.4rem">💛</div>
+    <h3 style="margin:.2rem 0 .4rem">오늘의 감사</h3>
+    <p style="color:var(--sub);margin:0 0 1.1rem;font-size:.95rem">오늘 감사한 일을 아직 안 적었어요.<br>세 가지만 적어 볼까요?</p>
+    <div class="mbtns" style="margin-top:0">
+      <button type="button" class="cancel" id="remLater">나중에</button>
+      <button type="button" class="save" id="remGo">지금 쓰기</button>
+    </div>
+  </div>
+</div>
+
 <div class="back" id="pModal">
   <form class="modal" id="pForm" autocomplete="off">
     <div class="mhead"><h3 id="pTitle">새 기도 제목</h3>
@@ -455,7 +467,7 @@ input,textarea,select{font-family:inherit;color:inherit}
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.01</div>
+    <div class="ver">버전 2026.12.01-2</div>
   </div>
 </div>
 
@@ -553,7 +565,7 @@ const S = {
   thanks: new Map(),   // "date|who" -> doc
   prayers: [],
   thxDate: null,
-  view: "month",
+  view: (location.hash==="#thanks") ? "thanks" : (location.hash==="#prayer") ? "prayer" : "month",
   cursor: (()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),1);})(),
   selected: todayStr(),
   fType: "all",
@@ -1352,9 +1364,9 @@ $("newList").addEventListener("click", e=>{
 });
 $("newAll").addEventListener("click", ()=>{
   SEEN = {at: Date.now(), ids: []}; saveSeen();
-  $("newModal").classList.remove("show"); render(); syncNewBadge();
+  $("newModal").classList.remove("show"); render(); syncNewBadge(); setTimeout(maybeThanksReminder, 300);
 });
-$("newLater").addEventListener("click", ()=>$("newModal").classList.remove("show"));
+$("newLater").addEventListener("click", ()=>{ $("newModal").classList.remove("show"); setTimeout(maybeThanksReminder, 300); });
 $("newModal").addEventListener("click", e=>{ if(e.target===$("newModal")) $("newModal").classList.remove("show"); });
 $("newBadge").addEventListener("click", e=>{ e.stopPropagation(); showNewList(); });
 let newShownOnce = false, hiddenAt = 0;
@@ -1368,7 +1380,30 @@ function afterFreshLoad(){
   if(!newShownOnce && ME && !$("back").classList.contains("show") && !$("whoModal").classList.contains("show")){
     newShownOnce = true; showNewList();
   }
+  if(!$("newModal").classList.contains("show")) maybeThanksReminder();
 }
+[...$("viewSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.v===S.view));
+if(location.hash) try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+/* ---------- 저녁 감사 알림 (앱 안) ---------- */
+function maybeThanksReminder(){
+  if(!ME || !KEY) return;
+  const now = new Date(), t = todayStr();
+  if(now.getHours() < 20) return;                                   // 저녁 8시 이후
+  if(lsGet("cal-thxrem","") === t) return;                           // 하루 한 번
+  if(thxCount(S.thanks.get(t+"|"+ME))) return;                       // 이미 썼으면 X
+  if(S.view==="thanks") return;
+  if(["back","whoModal","newModal","pModal","menuModal","login"].some(id=>$(id) && $(id).classList.contains("show"))) return;
+  lsSet("cal-thxrem", t);
+  $("remModal").classList.add("show");
+}
+function goThanks(){
+  S.view="thanks"; S.thxDate=todayStr();
+  [...$("viewSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.v==="thanks"));
+  render(); setTimeout(()=>{ const i=wrap.querySelector('.thx-in[data-i="0"]'); if(i && !i.value) i.focus(); }, 80);
+}
+$("remGo").addEventListener("click", ()=>{ $("remModal").classList.remove("show"); goThanks(); });
+$("remLater").addEventListener("click", ()=>$("remModal").classList.remove("show"));
+$("remModal").addEventListener("click", e=>{ if(e.target===$("remModal")) $("remModal").classList.remove("show"); });
 
 /* ---------- login ---------- */
 function showLogin(err){
