@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>우리 달력</title>
 <meta name="theme-color" content="#F2F4F6">
 <link rel="manifest" href="manifest.json">
@@ -29,6 +29,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 input,textarea,select{font-family:inherit;color:inherit}
 
 .top{position:sticky;top:0;z-index:20;background:rgba(242,244,246,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top{padding-top:env(safe-area-inset-top)}
 .top-in{max-width:1320px;margin:0 auto;padding:.7rem 1rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
 .brand{font-weight:700;font-size:1.1rem;letter-spacing:-.02em;display:flex;align-items:center;gap:.45rem;margin-right:auto}
 .brand .heart{color:var(--wang)}
@@ -242,13 +243,15 @@ input,textarea,select{font-family:inherit;color:inherit}
 @media(max-width:979px){
   body.fit{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
   body.fit .top{flex:none}
-  body.fit #wrap{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:.6rem;padding:.6rem .7rem .7rem;width:100%}
-  body.fit .cal{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:.7rem .55rem .6rem}
+  body.fit #wrap{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:.6rem;padding:.6rem .7rem calc(1rem + env(safe-area-inset-bottom));width:100%}
+  body.fit .cal{flex:none;display:flex;flex-direction:column;padding:.7rem .55rem .6rem}
   body.fit .cal-head{margin-bottom:.4rem}
   body.fit .dow{padding-bottom:.2rem}
-  body.fit .grid{gap:3px;flex:1;min-height:0;grid-auto-rows:1fr}
-  body.fit .cell{min-height:2.6rem;padding:.2rem .15rem}
-  body.fit .day{flex:none;padding:.8rem .9rem .85rem;display:flex;flex-direction:column}
+  body.fit .grid{gap:3px}
+  body.fit .cell{height:clamp(3.35rem, calc((100dvh - 480px) / 5.5), 4.3rem);min-height:0;padding:.2rem .15rem}
+  body.fit .cell .num b{min-width:1.6rem;height:1.6rem}
+  body.fit .cell .cnt{height:1.2rem;min-width:1.2rem;font-size:.72rem;margin-top:.12rem}
+  body.fit .day{flex:1 0 auto;padding:.8rem .9rem .85rem;display:flex;flex-direction:column}
   body.fit .day-head{margin-bottom:.6rem}
   body.fit .day-title{font-size:1.15rem}
   body.fit .day .list{margin:0 -.9rem;padding:0 .9rem .2rem;scroll-padding:0 .9rem}
@@ -260,7 +263,7 @@ input,textarea,select{font-family:inherit;color:inherit}
 .cell .cnt{display:none}
 @media(max-width:720px){
   .cell{justify-content:flex-start}
-  .cell .cnt{display:grid;place-items:center;align-self:center;min-width:1.35rem;height:1.35rem;padding:0 .3rem;border-radius:999px;background:var(--task-bg);color:var(--blue);font-size:.78rem;font-weight:700;margin-top:auto;margin-bottom:.15rem}
+  .cell .cnt{display:grid;place-items:center;align-self:center;min-width:1.35rem;height:1.35rem;padding:0 .3rem;border-radius:999px;background:var(--task-bg);color:var(--blue);font-size:.78rem;font-weight:700;margin-top:.2rem}
   .cell.sel .cnt{background:var(--blue);color:#fff}
   .cell.other .cnt{opacity:.7}
 }
@@ -273,10 +276,21 @@ input,textarea,select{font-family:inherit;color:inherit}
 .together.on .ck{background:var(--both);border-color:var(--both)}
 .together.on .ck svg{opacity:1}
 .cell{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.cell.mk .cnt{margin-bottom:.5rem}
 .cell.pd::after{content:"";position:absolute;left:18%;right:18%;bottom:3px;height:4px;border-radius:2px;background:#F9C9D4}
-.cell.pd .cnt{margin-bottom:.5rem}
 .cell.mk::after{content:"";position:absolute;left:18%;right:18%;bottom:3px;height:4px;border-radius:2px;background:var(--sun)}
+.upc{display:none}
+@media(max-width:979px){
+  body.fit .upc{display:flex;flex-direction:column;flex:1 1 0;min-height:0;margin-top:.8rem;border-top:1px solid var(--line);padding-top:.6rem}
+  body.fit .upc-h{font-size:.8rem;font-weight:700;color:var(--sub);margin-bottom:.3rem}
+  body.fit .upc-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+  body.fit .up{display:flex;align-items:center;gap:.55rem;border:0;background:none;padding:.42rem .1rem;text-align:left;width:100%;border-bottom:1px solid #F2F4F6}
+  body.fit .up .ud{flex:none;width:3.4rem;font-size:.8rem;color:var(--sub);font-weight:700}
+  body.fit .up i{flex:none;width:.5rem;height:.5rem;border-radius:50%}
+  body.fit .up .ut{flex:1;min-width:0;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.fit .up .ut.done{text-decoration:line-through;color:var(--faint)}
+  body.fit .up .uw{flex:none;width:.45rem;height:.45rem;border-radius:50%}
+  body.fit .up .uw.alex{background:var(--alex)} body.fit .up .uw.wang{background:var(--wang)} body.fit .up .uw.both{background:var(--both)}
+}
 .toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(20px);background:#191F28;color:#fff;padding:.7rem 1.1rem;border-radius:12px;font-size:.95rem;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -374,7 +388,7 @@ input,textarea,select{font-family:inherit;color:inherit}
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.11.30-10</div>
+    <div class="ver">버전 2026.11.30-12</div>
   </div>
 </div>
 
@@ -595,6 +609,7 @@ function renderMonth(){
       '</div>'+
       '<div class="list" id="dayList">'+(selEvs.length ? selEvs.map(e=>evCardHTML(e,sel)).join("") : '<div class="empty"><b>🗓️</b>이 날은 비어 있어요.<br>＋ 를 눌러 추가해 보세요.</div>')+'</div>'+
       (selEvs.length>1 ? '<div class="dots-nav show" id="dayDots">'+selEvs.map((e,i)=>'<i'+(i===0?' class="on"':'')+'></i>').join("")+'</div>' : '')+
+      upcomingHTML(sel)+
     '</section>';
   if(S.layout==="strip") placeStrip(prevScroll); else { bindSwipe(); bindLongPress(); }
   const dl = $("dayList");
@@ -668,6 +683,22 @@ function renderAgenda(){
 function render(){ document.body.classList.toggle("fit", S.view==="month"); S.view==="month" ? renderMonth() : renderAgenda(); }
 
 /* ---------- swipe months on touch ---------- */
+/* ---------- 선택한 날 이후 일정 (빈 공간 채우기) ---------- */
+function upcomingHTML(sel){
+  const rows=[];
+  for(let i=1;i<=45 && rows.length<12;i++){
+    const d=addDays(sel,i);
+    eventsOn(d).forEach(e=>{ if(rows.length<12) rows.push([d,e]); });
+  }
+  if(!rows.length) return '';
+  return '<div class="upc"><div class="upc-h">다음 일정</div><div class="upc-list">'+rows.map(([d,e])=>{
+    const dt=parse(d);
+    return '<button class="up" data-day="'+d+'"><span class="ud">'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+DOW[dt.getDay()]+'</span>'+
+      '<i style="background:'+TYPE_COLOR[e.type]+'"></i><span class="ut'+(isDone(e,d)?' done':'')+'">'+(e.time?esc(fmtTime(e.time))+' · ':'')+esc(e.title)+'</span>'+
+      '<span class="uw '+e.who+'"></span></button>';
+  }).join("")+'</div></div>';
+}
+
 /* ---------- 다음 표시 예측 ---------- */
 let PRED = new Set();
 function predictDays(){
