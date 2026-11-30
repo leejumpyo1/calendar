@@ -208,6 +208,14 @@ input,textarea,select{font-family:inherit;color:inherit}
 .pushban.show{background:transparent}
 .pushban .pb-on{border:0;background:var(--blue);color:#fff;border-radius:12px;padding:.65rem .9rem;font-weight:700;white-space:nowrap}
 .pushban .pb-x{border:0;background:transparent;color:var(--sub);font-size:1rem;padding:.4rem}
+.newbadge{display:none;border:0;background:var(--sun);color:#fff;font-size:.75rem;font-weight:700;border-radius:999px;padding:.15rem .55rem;margin-left:.35rem}
+.newbadge.show{display:inline-block}
+@media(max-width:460px){.brand.hasnew .btxt{display:none}}
+.newtag{background:var(--sun);color:#fff;font-size:.68rem;font-weight:700;padding:.05rem .4rem;border-radius:6px;letter-spacing:.02em}
+.newlist{display:flex;flex-direction:column;gap:.5rem;max-height:55vh;overflow:auto}
+.nitem{display:flex;gap:.6rem;align-items:center;text-align:left;width:100%;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:.65rem .8rem}
+.nitem .nd{flex:none;font-size:.82rem;font-weight:700;color:var(--sub);min-width:4.6rem}
+.nitem .nt{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(20px);background:#191F28;color:#fff;padding:.7rem 1.1rem;border-radius:12px;font-size:.95rem;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -216,7 +224,7 @@ input,textarea,select{font-family:inherit;color:inherit}
 
 <header class="top">
   <div class="top-in">
-    <div class="brand"><span class="heart">♥</span>우리 달력</div>
+    <div class="brand" id="brand"><span class="heart">♥</span><span class="btxt">우리 달력</span><button class="newbadge" id="newBadge"></button></div>
     <div class="seg" id="viewSeg">
       <button data-v="month" class="on">달력</button>
       <button data-v="agenda">일정 목록</button>
@@ -303,6 +311,18 @@ input,textarea,select{font-family:inherit;color:inherit}
 </div>
 
 <div class="toast" id="toast"></div>
+
+<div class="back" id="newModal" style="align-items:center">
+  <div class="modal" style="border-radius:24px;max-width:480px">
+    <h3 id="newTitle" style="margin-bottom:.2rem"></h3>
+    <p style="color:var(--sub);margin:0 0 .9rem;font-size:.9rem">항목을 누르면 그날로 이동해요.</p>
+    <div id="newList" class="newlist"></div>
+    <div class="mbtns">
+      <button type="button" class="cancel" id="newLater">나중에</button>
+      <button type="button" class="save" id="newAll">모두 확인</button>
+    </div>
+  </div>
+</div>
 
 <div class="back" id="whoModal" style="align-items:center">
   <div class="modal" style="border-radius:24px;max-width:420px;text-align:center">
@@ -441,6 +461,7 @@ function evCardHTML(ev, s){
       '<div class="meta"><span class="pill '+ev.type+'">'+TYPES[ev.type]+'</span>'+
         (time?'<span class="time">'+esc(time)+'</span>':'')+
         (ev.repeat?'<span class="rep">↻ '+REP[ev.repeat]+'</span>':'')+
+        (isUnseen(ev)?'<span class="newtag">NEW</span>':'')+
         (WHO[ev.who]?'<span class="who '+ev.who+'">'+(ev.who==="both"?"♥ ":"")+WHO[ev.who]+'</span>':'')+
       '</div>'+
       '<div class="title">'+esc(ev.title||"(제목 없음)")+'</div>'+
@@ -732,7 +753,7 @@ async function load(silent){
   try{
     const res = await api("GET");
     if(res && res.ok){
-      if(pending===0){ S.events = cleanEvents(res.events); cacheEvents(); render(); }
+      if(pending===0){ S.events = cleanEvents(res.events); cacheEvents(); render(); afterFreshLoad(); }
       lastLoad = Date.now(); setStatus("");
     } else if(res && res.error==="auth"){ showLogin("비밀번호가 맞지 않아요"); }
     else if(!silent) setStatus("일정을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
@@ -803,6 +824,7 @@ function askWho(){ $("whoModal").classList.add("show"); }
 $("whoModal").addEventListener("click", async e=>{
   const b = e.target.closest("[data-me]"); if(!b) return;
   ME = b.dataset.me; lsSet("cal-me", ME); $("whoModal").classList.remove("show");
+  render(); setTimeout(afterFreshLoad, 200);
   if(!lsGet("cal-who-set","")){ fWho = ME; lsSet("cal-who", ME); lsSet("cal-who-set","1"); }
   if(OS){ try{ await OS.login(ME); }catch(err){} }
   syncFooter();
@@ -855,6 +877,64 @@ if(PUSH_ON){
   document.head.appendChild(sc);
 }
 
+/* ---------- 상대방이 새로 추가한 일정 ---------- */
+// 이 기기에서 확인한 기준 시각 + 개별 확인한 id
+let SEEN = (()=>{ try{ return JSON.parse(lsGet("cal-seen","")||"null"); }catch(e){ return null; } })();
+if(!SEEN || typeof SEEN.at!=="number"){ SEEN = {at: Date.now() - 3*86400000, ids: []}; }  // 처음엔 최근 3일치만
+function saveSeen(){ lsSet("cal-seen", JSON.stringify(SEEN)); }
+function isUnseen(ev){
+  return !!(ME && ev.by && ev.by!==ME && WHO[ev.by] && (ev.createdAt||0) > SEEN.at && !SEEN.ids.includes(ev.id));
+}
+function unseenList(){
+  return S.events.filter(isUnseen).sort((a,b)=> a.date===b.date ? ((a.time||"99")<(b.time||"99")?-1:1) : (a.date<b.date?-1:1));
+}
+function syncNewBadge(){
+  const n = unseenList().length;
+  const el = $("newBadge");
+  el.textContent = "새 일정 "+n;
+  el.classList.toggle("show", n>0);
+  $("brand").classList.toggle("hasnew", n>0);
+}
+function showNewList(){
+  const list = unseenList();
+  if(!list.length){ $("newModal").classList.remove("show"); return; }
+  const other = ME==="alex" ? "wang" : "alex";
+  $("newTitle").textContent = WHO[other]+"님이 추가한 새 일정 "+list.length+"개";
+  $("newList").innerHTML = list.map(ev=>
+    '<button class="nitem" data-nid="'+esc(ev.id)+'">'+
+      '<span class="nd">'+(parse(ev.date).getMonth()+1)+'/'+parse(ev.date).getDate()+' ('+DOW[parse(ev.date).getDay()]+')</span>'+
+      '<span class="pill '+ev.type+'">'+TYPES[ev.type]+'</span>'+
+      '<span class="nt">'+(ev.time?esc(fmtTime(ev.time))+' · ':'')+esc(ev.title)+'</span>'+
+    '</button>').join("");
+  $("newModal").classList.add("show");
+}
+$("newList").addEventListener("click", e=>{
+  const b = e.target.closest("[data-nid]"); if(!b) return;
+  const ev = S.events.find(x=>x.id===b.dataset.nid);
+  if(!SEEN.ids.includes(b.dataset.nid)){ SEEN.ids.push(b.dataset.nid); saveSeen(); }
+  $("newModal").classList.remove("show");
+  if(ev){
+    S.view="month"; [...$("viewSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.v==="month")); syncLayoutSeg();
+    S.selected = ev.date; const d=parse(ev.date); S.cursor=new Date(d.getFullYear(),d.getMonth(),1); stripCenter=true;
+  }
+  render(); syncNewBadge();
+  setTimeout(()=>{ const p=document.querySelector(".day"); if(p && window.innerWidth<980) p.scrollIntoView({behavior:"smooth",block:"start"}); },50);
+});
+$("newAll").addEventListener("click", ()=>{
+  SEEN = {at: Date.now(), ids: []}; saveSeen();
+  $("newModal").classList.remove("show"); render(); syncNewBadge();
+});
+$("newLater").addEventListener("click", ()=>$("newModal").classList.remove("show"));
+$("newModal").addEventListener("click", e=>{ if(e.target===$("newModal")) $("newModal").classList.remove("show"); });
+$("newBadge").addEventListener("click", e=>{ e.stopPropagation(); showNewList(); });
+let newShownOnce = false;
+function afterFreshLoad(){
+  syncNewBadge();
+  if(!newShownOnce && ME && !$("back").classList.contains("show") && !$("whoModal").classList.contains("show")){
+    newShownOnce = true; showNewList();
+  }
+}
+
 /* ---------- login ---------- */
 function showLogin(err){
   $("login").classList.add("show");
@@ -870,7 +950,7 @@ $("loginForm").addEventListener("submit", async e=>{
     const res = await api("GET");
     if(res && res.ok){
       lsSet("cal-key",k); $("login").classList.remove("show"); $("iKey").value="";
-      S.events = cleanEvents(res.events); cacheEvents(); lastLoad=Date.now(); setStatus(""); render();
+      S.events = cleanEvents(res.events); cacheEvents(); lastLoad=Date.now(); setStatus(""); render(); afterFreshLoad();
       if(!ME) askWho(); syncFooter();
     } else { KEY=""; $("loginErr").textContent = res && res.error==="auth" ? "비밀번호가 맞지 않아요" : "서버 오류가 있어요"; }
   }catch(err){ KEY=""; $("loginErr").textContent="연결하지 못했어요. 인터넷을 확인해 주세요."; }
