@@ -248,6 +248,7 @@ input,textarea,select{font-family:inherit;color:inherit}
   <button id="meBtn"></button><span>·</span>
   <button id="bellBtn">🔔 알림</button><span>·</span>
   <button id="logoutBtn">로그아웃</button>
+  <span style="width:100%;font-size:.72rem">버전 2026.11.30</span>
 </footer>
 
 
@@ -976,6 +977,6 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol==='https:' && /github\.io$/.test(location.hostname)){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }</script>
+<script>if('serviceWorker' in navigator && location.protocol==='https:' && /github\.io$/.test(location.hostname)){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})); }</script>
 </body>
 </html>
