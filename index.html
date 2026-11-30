@@ -108,6 +108,7 @@ input,textarea,select{font-family:inherit;color:inherit}
 .day-sub{color:var(--sub);font-size:.92rem;margin-bottom:.9rem}
 .add-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;margin-bottom:1rem}
 .add-row button{border:0;border-radius:14px;padding:.75rem .3rem;font-weight:700;font-size:.95rem}
+.add-row .a-one{grid-column:1/-1;background:var(--blue);color:#fff;font-size:1rem;padding:.8rem}
 .add-row .a-task{background:var(--task-bg);color:var(--task)}
 .add-row .a-meet{background:var(--meet-bg);color:var(--meet)}
 .add-row .a-note{background:var(--note-bg);color:#9A6A00}
@@ -229,10 +230,6 @@ input,textarea,select{font-family:inherit;color:inherit}
       <button data-v="month" class="on">달력</button>
       <button data-v="agenda">일정 목록</button>
     </div>
-    <div class="seg" id="layoutSeg" title="달력 모양">
-      <button data-l="grid">▦ 칸</button>
-      <button data-l="strip">⇆ 한 줄</button>
-    </div>
   </div>
 </header>
 
@@ -246,9 +243,9 @@ input,textarea,select{font-family:inherit;color:inherit}
 <main class="wrap month" id="wrap"></main>
 <footer class="foot">
   <button id="meBtn"></button><span>·</span>
-  <button id="bellBtn">🔔 알림</button><span>·</span>
+  <button id="bellBtn">🔔 알림</button><span id="bellSep">·</span>
   <button id="logoutBtn">로그아웃</button>
-  <span style="width:100%;font-size:.72rem">버전 2026.11.30</span>
+  <span style="width:100%;font-size:.72rem">버전 2026.11.30-2</span>
 </footer>
 
 
@@ -273,9 +270,9 @@ input,textarea,select{font-family:inherit;color:inherit}
     </div>
     <div class="f" id="fTime">
       <label>시간 (선택)</label>
-      <div class="row2">
+      <div>
         <input id="iTime" type="time">
-        <input id="iEnd" type="time">
+        <input id="iEnd" type="time" style="display:none">
       </div>
     </div>
     <div class="f" id="fPlace">
@@ -401,7 +398,7 @@ function relLabel(s){
 
 /* ---------- state ---------- */
 const S = {
-  layout: (lsGet("cal-layout","grid")==="strip") ? "strip" : "grid",
+  layout: "grid",
   events: [],
   view: "month",
   cursor: (()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),1);})(),
@@ -514,7 +511,6 @@ function renderMonth(){
         '<button class="today-btn" data-nav="0">오늘</button>'+
         '<button class="nav" data-nav="1" aria-label="다음 달">›</button>'+
       '</div>'+
-      filtersHTML()+
       (S.layout==="strip" ? stripHTML(y,m,t) :
         '<div class="dow">'+DOW.map(d=>'<div>'+d+'</div>').join("")+'</div>'+
         '<div class="grid" id="grid">'+cells+'</div>')+
@@ -526,9 +522,7 @@ function renderMonth(){
       '</div>'+
       '<div class="day-sub">'+sub+'</div>'+
       '<div class="add-row">'+
-        '<button class="a-task" data-add="task">＋ 할 일</button>'+
-        '<button class="a-meet" data-add="meet">＋ 약속</button>'+
-        '<button class="a-note" data-add="note">＋ 메모</button>'+
+        '<button class="a-one" data-add="task">＋ 추가</button>'+
       '</div>'+
       '<div class="list">'+(selEvs.length ? selEvs.map(e=>evCardHTML(e,sel)).join("") : '<div class="empty"><b>🗓️</b>이 날은 비어 있어요.<br>위 버튼으로 추가해 보세요.</div>')+'</div>'+
     '</section>';
@@ -567,10 +561,7 @@ function placeStrip(prev){
 
 function renderAgenda(){
   const t = todayStr();
-  let html = '<section class="card agenda"><h2>다가오는 일정</h2>'+filtersHTML()+'<div class="add-row" style="margin-top:.4rem">'+
-    '<button class="a-task" data-add="task">＋ 할 일</button>'+
-    '<button class="a-meet" data-add="meet">＋ 약속</button>'+
-    '<button class="a-note" data-add="note">＋ 메모</button></div>';
+  let html = '<section class="card agenda"><h2>다가오는 일정</h2><div class="add-row"><button class="a-one" data-add="task">＋ 추가</button></div>';
   // overdue unfinished one-time tasks (last 60 days)
   const overdue = S.events.filter(e=>passFilter(e) && e.type==="task" && !e.repeat && e.date<t && dayDiff(e.date,t)<=60 && !isDone(e,e.date))
     .sort((a,b)=>a.date<b.date?-1:1);
@@ -630,7 +621,7 @@ wrap.addEventListener("click", e=>{
     if(S.layout==='grid' && window.innerWidth<980){const p=document.querySelector(".day");p&&p.scrollIntoView({behavior:"smooth",block:"start"});}
   }
   else if(el.dataset.nav!==undefined) moveMonth(Number(el.dataset.nav));
-  else if(el.dataset.add) openForm(null, el.dataset.add, S.view==="month" ? S.selected : todayStr());
+  else if(el.dataset.add) openForm(null, lsGet("cal-type","task"), S.view==="month" ? S.selected : todayStr());
   else if(el.dataset.done) toggleDone(el.dataset.done, el.dataset.d);
   else if(el.dataset.edit) openForm(el.dataset.edit);
   else if(el.dataset.ft){S.fType=el.dataset.ft;render();}
@@ -644,15 +635,8 @@ $("viewSeg").addEventListener("click",e=>{
   syncLayoutSeg(); stripCenter=true; render(); window.scrollTo({top:0});
 });
 
-function syncLayoutSeg(){
-  [...$("layoutSeg").children].forEach(b=>b.classList.toggle("on",b.dataset.l===S.layout));
-  $("layoutSeg").style.display = S.view==="month" ? "" : "none";
-}
+function syncLayoutSeg(){}
 syncLayoutSeg();
-$("layoutSeg").addEventListener("click",e=>{
-  const b=e.target.closest("button"); if(!b||b.dataset.l===S.layout) return;
-  S.layout=b.dataset.l; lsSet("cal-layout",S.layout); stripCenter=true; syncLayoutSeg(); render();
-});
 
 
 /* ---------- form ---------- */
@@ -660,7 +644,7 @@ let editing = null, fType="task", fWho=lsGet("cal-who","both"), delArmed=false;
 function setPick(box,val){[...$(box).children].forEach(b=>b.classList.toggle("on",b.dataset.v===val));}
 function syncTypeFields(){
   $("fTime").style.display = fType==="note" ? "none" : "";
-  $("fPlace").style.display = fType==="meet" ? "" : "none";
+  $("fPlace").style.display = "none";
   $("fNote").style.display = "none";
   $("fRepeat").style.display = "none";
   $("iTitle").placeholder = fType==="task" ? "예: 장보기, 관리비 내기" : fType==="meet" ? "예: 병원 예약, 친구 만나기" : "예: 기억할 것";
@@ -712,6 +696,7 @@ $("form").addEventListener("submit", async e=>{
     updatedAt: now
   };
   lsSet("cal-who",fWho);
+  lsSet("cal-type", fType);
   const id = editing || newId();
   closeForm();
   S.selected = date; stripCenter = true;
@@ -816,6 +801,7 @@ const isStandalone = (window.matchMedia && matchMedia("(display-mode: standalone
 function syncFooter(){
   $("meBtn").textContent = ME ? "나: "+WHO[ME]+" (변경)" : "나: 선택 안 함";
   const on = !!(OS && OS.User && OS.User.PushSubscription && OS.User.PushSubscription.optedIn);
+  $("bellBtn").style.display = $("bellSep").style.display = PUSH_ON ? "" : "none";
   $("bellBtn").textContent = !PUSH_ON ? "🔕 알림 준비 중" : on ? "🔔 알림 켜짐" : "🔕 알림 꺼짐";
   const showBan = PUSH_ON && KEY && ME && !on && lsGet("cal-pushban","")!=="x";
   $("pushBan").classList.toggle("show", !!showBan);
