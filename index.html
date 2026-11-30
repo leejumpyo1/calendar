@@ -274,6 +274,8 @@ input,textarea,select{font-family:inherit;color:inherit}
 .together.on .ck svg{opacity:1}
 .cell{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .cell.mk .cnt{margin-bottom:.5rem}
+.cell.pd::after{content:"";position:absolute;left:18%;right:18%;bottom:3px;height:4px;border-radius:2px;background:#F9C9D4}
+.cell.pd .cnt{margin-bottom:.5rem}
 .cell.mk::after{content:"";position:absolute;left:18%;right:18%;bottom:3px;height:4px;border-radius:2px;background:var(--sun)}
 .toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(20px);background:#191F28;color:#fff;padding:.7rem 1.1rem;border-radius:12px;font-size:.95rem;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -372,7 +374,7 @@ input,textarea,select{font-family:inherit;color:inherit}
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.11.30-9</div>
+    <div class="ver">버전 2026.11.30-10</div>
   </div>
 </div>
 
@@ -537,6 +539,7 @@ function evCardHTML(ev, s){
 }
 
 function renderMonth(){
+  PRED = predictDays();
   const y=S.cursor.getFullYear(), m=S.cursor.getMonth();
   const first = new Date(y,m,1);
   const start = new Date(y,m,1-first.getDay());
@@ -555,7 +558,7 @@ function renderMonth(){
     if(d.getDay()===0) cls.push("sun");
     if(d.getDay()===6) cls.push("sat");
     if(hol) cls.push("hol");
-    if(S.marks.has(s)) cls.push("mk");
+    if(S.marks.has(s)) cls.push("mk"); else if(PRED.has(s)) cls.push("pd");
     const shown = evs.slice(0,3);
     cells += '<button class="'+cls.join(" ")+'" data-day="'+s+'">'+
       '<span class="num"><b>'+d.getDate()+'</b>'+(hol?'<span class="hname">'+hol+'</span>':'')+'</span>'+
@@ -665,6 +668,36 @@ function renderAgenda(){
 function render(){ document.body.classList.toggle("fit", S.view==="month"); S.view==="month" ? renderMonth() : renderAgenda(); }
 
 /* ---------- swipe months on touch ---------- */
+/* ---------- 다음 표시 예측 ---------- */
+let PRED = new Set();
+function predictDays(){
+  const days = [...S.marks].sort();
+  if(!days.length) return new Set();
+  // 2일 이내 간격은 같은 기간으로 묶기
+  const groups = [];
+  days.forEach(d=>{
+    const g = groups[groups.length-1];
+    if(g && dayDiff(g[g.length-1], d) <= 2) g.push(d); else groups.push([d]);
+  });
+  const starts = groups.map(g=>g[0]);
+  const lens = groups.map(g=>dayDiff(g[0], g[g.length-1])+1);
+  const cyc = [];
+  for(let i=1;i<starts.length;i++){ const c = dayDiff(starts[i-1], starts[i]); if(c>=20 && c<=45) cyc.push(c); }
+  const recent = cyc.slice(-6);
+  const cycle = recent.length ? Math.round(recent.reduce((a,b)=>a+b,0)/recent.length) : 28;
+  // 진행 중인 기간(마지막 그룹)은 평균 길이 계산에서 빼기
+  const doneLens = lens.length>1 ? lens.slice(0,-1).slice(-6) : lens;
+  const len = Math.min(8, Math.max(3, Math.round(doneLens.reduce((a,b)=>a+b,0)/doneLens.length) || 5));
+  const t = todayStr(), out = new Set();
+  let start = addDays(starts[starts.length-1], cycle), n = 0;
+  while(addDays(start, len-1) < t && n < 24){ start = addDays(start, cycle); n++; }  // 지나간 예측은 건너뛰기
+  for(let k=0;k<3;k++){
+    for(let i=0;i<len;i++) out.add(addDays(start,i));
+    start = addDays(start, cycle);
+  }
+  return out;
+}
+
 /* ---------- 길게 누르기: 표시 ---------- */
 let lpTimer=null, lpFired=false, lpX=0, lpY=0;
 function bindLongPress(){
