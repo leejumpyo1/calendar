@@ -245,7 +245,7 @@ input,textarea,select{font-family:inherit;color:inherit}
   <button id="meBtn"></button><span>·</span>
   <button id="bellBtn">🔔 알림</button><span id="bellSep">·</span>
   <button id="logoutBtn">로그아웃</button>
-  <span style="width:100%;font-size:.72rem">버전 2026.11.30-2</span>
+  <span style="width:100%;font-size:.72rem">버전 2026.11.30-3</span>
 </footer>
 
 
@@ -283,7 +283,7 @@ input,textarea,select{font-family:inherit;color:inherit}
       <label for="iNote" id="lNote">메모 (선택)</label>
       <textarea id="iNote" maxlength="4000" placeholder="자세한 내용을 적어 주세요"></textarea>
     </div>
-    <div class="f">
+    <div class="f" style="display:none">
       <label>누구 일정?</label>
       <div class="pick" id="pWho">
         <button type="button" data-v="alex" class="alex">알렉스</button>
@@ -689,7 +689,7 @@ $("form").addEventListener("submit", async e=>{
     time: fType==="note" ? "" : $("iTime").value,
     endTime: fType==="note" ? "" : $("iEnd").value,
     place: fType==="meet" ? $("iPlace").value.trim() : "",
-    note, who:fWho, repeat:$("iRepeat").value,
+    note, who: prev ? (prev.who || ME || "both") : (ME || "both"), repeat:$("iRepeat").value,
     by: prev ? (prev.by || ME || "") : (ME || ""),
     doneOn: prev && prev.doneOn ? Object.assign({},prev.doneOn) : {},
     createdAt: prev ? (prev.createdAt||now) : now,
