@@ -217,6 +217,17 @@ input,textarea,select{font-family:inherit;color:inherit}
 .nitem{display:flex;gap:.6rem;align-items:center;text-align:left;width:100%;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:.65rem .8rem}
 .nitem .nd{flex:none;font-size:.82rem;font-weight:700;color:var(--sub);min-width:4.6rem}
 .nitem .nt{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:979px){
+  .day .list{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:.6rem;margin:0 -1.1rem;padding:0 1.1rem .4rem;scroll-padding:0 1.1rem;scrollbar-width:none}
+  .day .list::-webkit-scrollbar{display:none}
+  .day .list .ev{flex:0 0 84%;scroll-snap-align:start}
+  .day .list .ev:only-child{flex-basis:100%}
+  .day .list .empty{flex:1 0 100%}
+}
+.dots-nav{display:none;justify-content:center;gap:5px;margin-top:.55rem}
+.dots-nav i{width:6px;height:6px;border-radius:50%;background:var(--line);display:block;transition:.2s}
+.dots-nav i.on{background:var(--blue);width:16px;border-radius:3px}
+@media(max-width:979px){.dots-nav.show{display:flex}}
 .toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(20px);background:#191F28;color:#fff;padding:.7rem 1.1rem;border-radius:12px;font-size:.95rem;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -245,7 +256,7 @@ input,textarea,select{font-family:inherit;color:inherit}
   <button id="meBtn"></button><span>·</span>
   <button id="bellBtn">🔔 알림</button><span id="bellSep">·</span>
   <button id="logoutBtn">로그아웃</button>
-  <span style="width:100%;font-size:.72rem">버전 2026.11.30-3</span>
+  <span style="width:100%;font-size:.72rem">버전 2026.11.30-4</span>
 </footer>
 
 
@@ -502,6 +513,7 @@ function renderMonth(){
   const sub = selEvs.length ? Object.keys(counts).filter(k=>counts[k]).map(k=>TYPES[k]+" "+counts[k]+"개").join(" · ") : "등록된 일정이 없어요";
 
   const prevScroll = $("strip") ? $("strip").scrollLeft : null;
+  const prevList = ($("dayList") && lastListDay===S.selected) ? $("dayList").scrollLeft : 0;
   wrap.className = S.layout==="strip" ? "wrap stripmode" : "wrap month";
   wrap.innerHTML =
     '<section class="card cal">'+
@@ -524,10 +536,22 @@ function renderMonth(){
       '<div class="add-row">'+
         '<button class="a-one" data-add="task">＋ 추가</button>'+
       '</div>'+
-      '<div class="list">'+(selEvs.length ? selEvs.map(e=>evCardHTML(e,sel)).join("") : '<div class="empty"><b>🗓️</b>이 날은 비어 있어요.<br>위 버튼으로 추가해 보세요.</div>')+'</div>'+
+      '<div class="list" id="dayList">'+(selEvs.length ? selEvs.map(e=>evCardHTML(e,sel)).join("") : '<div class="empty"><b>🗓️</b>이 날은 비어 있어요.<br>위 버튼으로 추가해 보세요.</div>')+'</div>'+
+      (selEvs.length>1 ? '<div class="dots-nav show" id="dayDots">'+selEvs.map((e,i)=>'<i'+(i===0?' class="on"':'')+'></i>').join("")+'</div>' : '')+
     '</section>';
   if(S.layout==="strip") placeStrip(prevScroll); else bindSwipe();
+  const dl = $("dayList");
+  if(dl){
+    dl.scrollLeft = prevList; lastListDay = S.selected;
+    const dots = $("dayDots");
+    const sync = ()=>{ if(!dots) return; const cards=[...dl.children]; let idx=0, best=1e9;
+      cards.forEach((c,i)=>{ const d=Math.abs(c.offsetLeft - dl.offsetLeft - dl.scrollLeft); if(d<best){best=d;idx=i;} });
+      if(dl.scrollLeft + dl.clientWidth >= dl.scrollWidth - 4) idx = cards.length-1;
+      [...dots.children].forEach((x,i)=>x.classList.toggle("on",i===idx)); };
+    dl.addEventListener("scroll", sync, {passive:true}); sync();
+  }
 }
+let lastListDay = null;
 
 /* ---------- one-line (strip) layout ---------- */
 let stripCenter = true;
