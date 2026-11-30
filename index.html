@@ -291,6 +291,57 @@ input,textarea,select{font-family:inherit;color:inherit}
   body.fit .up .uw{flex:none;width:.45rem;height:.45rem;border-radius:50%}
   body.fit .up .uw.alex{background:var(--alex)} body.fit .up .uw.wang{background:var(--wang)} body.fit .up .uw.both{background:var(--both)}
 }
+.tabs{flex:1;display:flex;gap:3px;background:#E5E8EB;border-radius:14px;padding:3px;min-width:0}
+.tabs button{flex:1;min-width:0;border:0;background:transparent;border-radius:11px;padding:.45rem .2rem;font-size:.82rem;font-weight:700;color:var(--sub);display:flex;align-items:center;justify-content:center;gap:.25rem;position:relative;white-space:nowrap}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tabs .ti{font-size:.95rem;line-height:1}
+.tabs .newbadge{position:absolute;top:-4px;right:-2px;margin:0;min-width:1.1rem;height:1.1rem;padding:0 .3rem;font-size:.68rem;line-height:1.1rem;text-align:center}
+@media(max-width:380px){ .tabs .tl{font-size:.76rem} .tabs .ti{display:none} }
+/* 감사 */
+.thx{padding:1rem}
+.thx-head{display:flex;align-items:center;gap:.5rem}
+.thx-date{flex:1;text-align:center;font-size:1.15rem;font-weight:700}
+.thx-head .nav:disabled{opacity:.3}
+.thx-sub{text-align:center;color:var(--sub);font-size:.88rem;margin:.3rem 0 .9rem}
+.thx-card{border:1.5px solid var(--line);border-radius:16px;padding:.75rem .85rem .6rem;margin-bottom:.7rem;background:#fff}
+.thx-card.alex{border-left:5px solid var(--alex)} .thx-card.wang{border-left:5px solid var(--wang)}
+.thx-top{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem}
+.thx-top .who{margin:0}
+.thx-cnt{font-size:.8rem;font-weight:700;color:var(--sub)}
+.thx-streak{margin-left:auto;font-size:.8rem;font-weight:700;color:#E8590C}
+.thx-row{display:flex;align-items:center;gap:.55rem;padding:.25rem 0;border-bottom:1px dashed var(--line)}
+.thx-row:last-of-type{border-bottom:0}
+.thx-n{flex:none;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--note-bg);color:#9A6A00;font-size:.75rem;font-weight:700;display:grid;place-items:center}
+.thx-in{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:1rem;padding:.4rem 0}
+.thx-in::placeholder{color:var(--faint)}
+.thx-txt{flex:1;font-size:1rem;padding:.4rem 0;overflow-wrap:anywhere}
+.thx-empty{color:var(--faint);font-size:.95rem;padding:.4rem 0}
+.thx-saved{font-size:.75rem;color:var(--faint);text-align:right;min-height:1rem}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:.3rem}
+.wk{border:1.5px solid transparent;background:#F7F8FA;border-radius:12px;padding:.4rem 0;display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.wk.sel{border-color:var(--blue);background:#fff}
+.wk .wd{font-size:.72rem;font-weight:700;color:var(--sub)}
+.wdots{display:flex;gap:3px}
+.wdots i{width:.55rem;height:.55rem;border-radius:50%;background:var(--line);display:block}
+.wdots i.alex.some{background:#9FDCDB} .wdots i.alex.full{background:var(--alex)}
+.wdots i.wang.some{background:#F5B8CC} .wdots i.wang.full{background:var(--wang)}
+/* 기도 */
+.pray{padding:1rem}
+.pray .day-head{margin-bottom:.8rem}
+.pray .list{gap:.6rem}
+.pr-num{font-size:.85rem;font-weight:700;color:#fff;background:var(--both);border-radius:999px;padding:.05rem .5rem;vertical-align:.15rem}
+.pr{display:flex;gap:.6rem;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-left:5px solid var(--both);border-radius:16px;padding:.8rem .9rem}
+.pr.ans{border-left-color:var(--faint);background:#FAFBFC}
+.pr-body{flex:1;min-width:0;cursor:pointer}
+.pr .meta{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;margin-bottom:.2rem}
+.pr .who{margin:0}
+.pr-days{font-size:.78rem;color:var(--sub);font-weight:700}
+.pr .title{font-size:1.08rem;font-weight:700;overflow-wrap:anywhere}
+.pr .text{font-size:.93rem;color:#333D4B;margin-top:.3rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.pr-ans{flex:none;border:0;background:#F3F0FF;color:var(--both);font-weight:700;border-radius:12px;padding:.5rem .65rem;font-size:.85rem}
+.pr-done{margin-top:1rem}
+.pr-done summary{cursor:pointer;font-weight:700;color:var(--sub);padding:.4rem 0;font-size:.95rem}
+.pr-done .list{margin-top:.5rem}
 .toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(20px);background:#191F28;color:#fff;padding:.7rem 1.1rem;border-radius:12px;font-size:.95rem;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -299,12 +350,12 @@ input,textarea,select{font-family:inherit;color:inherit}
 
 <header class="top">
   <div class="top-in">
-    <div class="brand" id="brand"><span class="heart">♥</span><span class="btxt">우리 달력</span><button class="newbadge" id="newBadge"></button></div>
+    <nav class="tabs" id="viewSeg">
+      <button data-v="month" class="on"><span class="ti">📅</span><span class="tl">우리 달력</span><span class="newbadge" id="newBadge"></span></button>
+      <button data-v="thanks"><span class="ti">💛</span><span class="tl">우리 감사</span></button>
+      <button data-v="prayer"><span class="ti">🙏</span><span class="tl">우리 기도</span></button>
+    </nav>
     <button class="gear" id="gearBtn" aria-label="설정">⚙︎</button>
-    <div class="seg" id="viewSeg">
-      <button data-v="month" class="on">달력</button>
-      <button data-v="agenda">일정 목록</button>
-    </div>
   </div>
 </header>
 
@@ -382,13 +433,29 @@ input,textarea,select{font-family:inherit;color:inherit}
 
 <div class="toast" id="toast"></div>
 
+<div class="back" id="pModal">
+  <form class="modal" id="pForm" autocomplete="off">
+    <div class="mhead"><h3 id="pTitle">새 기도 제목</h3>
+      <button type="button" class="together" id="pTogether"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>♥ 함께</button>
+    </div>
+    <div class="f"><label for="pTopic">기도 제목</label><input id="pTopic" class="big" maxlength="140" placeholder="예: 부모님 건강, 새 집, 하이난 여행"></div>
+    <div class="f"><label for="pNote">자세히 (선택)</label><textarea id="pNote" maxlength="2000" style="min-height:4.5rem" placeholder="어떻게 기도하면 좋을지 적어 주세요"></textarea></div>
+    <div class="f" id="pAnsRow" style="display:none"><button type="button" id="pUnans" class="chip" style="width:100%">↺ 다시 기도 중으로</button></div>
+    <div class="mbtns">
+      <button type="button" class="del" id="pDel">삭제</button>
+      <button type="button" class="cancel" id="pCancel">취소</button>
+      <button type="submit" class="save">저장</button>
+    </div>
+  </form>
+</div>
+
 <div class="back" id="menuModal" style="align-items:center">
   <div class="modal menu" style="border-radius:24px;max-width:360px">
     <button id="meBtn"></button>
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.11.30-14</div>
+    <div class="ver">버전 2026.12.01</div>
   </div>
 </div>
 
@@ -483,6 +550,9 @@ const S = {
   layout: "grid",
   events: [],
   marks: new Set(),
+  thanks: new Map(),   // "date|who" -> doc
+  prayers: [],
+  thxDate: null,
   view: "month",
   cursor: (()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),1);})(),
   selected: todayStr(),
@@ -680,9 +750,192 @@ function renderAgenda(){
   wrap.innerHTML = html;
 }
 
-function render(){ document.body.classList.toggle("fit", S.view==="month"); S.view==="month" ? renderMonth() : renderAgenda(); }
+function render(){
+  // 감사 입력 중에는 화면을 다시 그리지 않기 (포커스 유지)
+  if(S.view==="thanks" && document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("thx-in")) return;
+  document.body.classList.toggle("fit", S.view==="month");
+  if(S.view==="month") renderMonth();
+  else if(S.view==="thanks") renderThanks();
+  else if(S.view==="prayer") renderPrayer();
+  else renderAgenda();
+}
 
 /* ---------- swipe months on touch ---------- */
+/* ================= 우리 감사 · 우리 기도 ================= */
+function applyExtras(arr){
+  const th = new Map(), pr = [];
+  (Array.isArray(arr)?arr:[]).forEach(e=>{
+    if(!e || !e.id) return;
+    if(e.type==="thanks" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && (e.who==="alex"||e.who==="wang")) th.set(e.date+"|"+e.who, e);
+    else if(e.type==="prayer") pr.push(e);
+  });
+  // 입력 중인 내 감사는 서버 값으로 덮어쓰지 않기
+  if(thxDirty){ const k=thxDirty; const mine=S.thanks.get(k); if(mine) th.set(k,mine); }
+  S.thanks = th; S.prayers = pr;
+}
+const thxLines = doc => doc ? String(doc.note||"").split("\n").slice(0,3) : [];
+const thxCount = doc => thxLines(doc).filter(x=>x.trim()).length;
+function thxStreak(who){
+  let d = todayStr(), n = 0;
+  if(!thxCount(S.thanks.get(d+"|"+who))) d = addDays(d,-1);   // 오늘 아직 안 썼으면 어제부터
+  while(thxCount(S.thanks.get(d+"|"+who)) && n < 999){ n++; d = addDays(d,-1); }
+  return n;
+}
+function renderThanks(){
+  const t = todayStr(), d = S.thxDate || t;
+  const me = ME || "alex", other = me==="alex" ? "wang" : "alex";
+  const myDoc = S.thanks.get(d+"|"+me), otDoc = S.thanks.get(d+"|"+other);
+  const myL = thxLines(myDoc), otL = thxLines(otDoc).filter(x=>x.trim());
+  const card = (who, body, cnt) =>
+    '<div class="thx-card '+who+'"><div class="thx-top"><span class="who '+who+'">'+WHO[who]+'</span>'+
+    '<span class="thx-cnt">'+cnt+'/3</span><span class="thx-streak">'+(thxStreak(who)?'🔥 '+thxStreak(who)+'일 연속':'')+'</span></div>'+body+'</div>';
+  const mine = [0,1,2].map(i=>'<div class="thx-row"><span class="thx-n">'+(i+1)+'</span><input class="thx-in" data-i="'+i+'" maxlength="140" placeholder="'+["오늘 감사한 일","또 감사한 일","하나 더 감사한 일"][i]+'" value="'+esc(myL[i]||"")+'"></div>').join("");
+  const theirs = otL.length ? otL.map((x,i)=>'<div class="thx-row"><span class="thx-n">'+(i+1)+'</span><span class="thx-txt">'+esc(x)+'</span></div>').join("")
+                            : '<div class="thx-empty">아직 안 썼어요</div>';
+  // 최근 7일
+  let week = '';
+  for(let i=6;i>=0;i--){
+    const dd = addDays(t,-i), dt = parse(dd);
+    const a = thxCount(S.thanks.get(dd+"|alex")), w = thxCount(S.thanks.get(dd+"|wang"));
+    week += '<button class="wk'+(dd===d?' sel':'')+'" data-thx="'+dd+'"><span class="wd">'+(i===0?'오늘':DOW[dt.getDay()])+'</span>'+
+      '<span class="wdots"><i class="alex'+(a?(a>=3?' full':' some'):'')+'"></i><i class="wang'+(w?(w>=3?' full':' some'):'')+'"></i></span></button>';
+  }
+  wrap.className = "wrap";
+  wrap.innerHTML =
+    '<section class="card thx">'+
+      '<div class="thx-head"><button class="nav" data-thxnav="-1" aria-label="이전 날">‹</button>'+
+        '<div class="thx-date">'+fmtLong(d)+(d===t?' <span class="tag">오늘</span>':'')+'</div>'+
+        '<button class="nav" data-thxnav="1" aria-label="다음 날"'+(d>=t?' disabled':'')+'>›</button></div>'+
+      '<p class="thx-sub">하루에 세 가지, 감사한 일을 적어 봐요 💛</p>'+
+      card(me, mine + '<div class="thx-saved" id="thxSaved"></div>', thxCount(myDoc))+
+      card(other, theirs, otL.length)+
+      '<div class="week">'+week+'</div>'+
+    '</section>';
+}
+// --- 감사 저장 (입력 멈추면 자동 저장)
+let thxTimer=null, thxDirty=null;
+wrap.addEventListener("input", e=>{
+  if(!e.target.classList.contains("thx-in")) return;
+  const d = S.thxDate || todayStr(); thxDirty = d+"|"+(ME||"alex");
+  $("thxSaved") && ($("thxSaved").textContent = "");
+  clearTimeout(thxTimer); thxTimer = setTimeout(()=>saveThanks(d), 900);
+});
+wrap.addEventListener("focusout", e=>{
+  if(!e.target.classList || !e.target.classList.contains("thx-in")) return;
+  if(thxTimer){ clearTimeout(thxTimer); thxTimer=null; saveThanks(S.thxDate || todayStr()); }
+  setTimeout(()=>{ const a=document.activeElement; if(!(a && a.classList && a.classList.contains("thx-in"))) render(); }, 50);
+});
+wrap.addEventListener("keydown", e=>{
+  if(e.target.classList && e.target.classList.contains("thx-in") && e.key==="Enter"){
+    e.preventDefault(); const nx = wrap.querySelector('.thx-in[data-i="'+(Number(e.target.dataset.i)+1)+'"]'); nx ? nx.focus() : e.target.blur();
+  }
+});
+async function saveThanks(d){
+  if(!ME){ askWho(); return; }
+  const lines = [...wrap.querySelectorAll(".thx-in")].map(x=>x.value.replace(/\s*\n\s*/g," ").trim());
+  if(!lines.length) return;
+  const key = d+"|"+ME, prev = S.thanks.get(key), id = "thx-"+d+"-"+ME, now = Date.now();
+  const empty = !lines.some(Boolean);
+  const doc = {id, type:"thanks", title:lines.find(Boolean)||"", date:d, time:"", endTime:"", place:"", note:lines.join("\n"), who:ME, repeat:"", doneOn:{}, by:ME, createdAt: prev ? (prev.createdAt||now) : now, updatedAt: now};
+  if(empty) S.thanks.delete(key); else S.thanks.set(key, doc);
+  pending++;
+  try{
+    const res = empty ? (prev ? await api("POST",{action:"delete", id}) : {ok:true}) : await api("POST",{action:"save", event:doc});
+    if(!res || !res.ok) throw new Error(res && res.error || "fail");
+    if(thxDirty===key) thxDirty=null;
+    cacheEvents(); const sv=$("thxSaved"); if(sv) sv.textContent = "저장했어요 ✓";
+    const cnt = wrap.querySelector(".thx-card."+ME+" .thx-cnt"); if(cnt) cnt.textContent = lines.filter(Boolean).length+"/3";
+  }catch(err){ toast("저장하지 못했어요. 인터넷 연결을 확인해 주세요."); }
+  finally{ pending--; }
+}
+
+/* --- 우리 기도 --- */
+function prayerCard(p){
+  const ans = p.doneOn && p.doneOn.answered;
+  const days = Math.max(1, dayDiff(p.date || todayStr(), ans || todayStr()) + 1);
+  const d = parse(p.date || todayStr());
+  return '<div class="pr'+(ans?' ans':'')+'">'+
+    '<div class="pr-body" data-pedit="'+esc(p.id)+'">'+
+      '<div class="meta">'+(WHO[p.who]?'<span class="who '+p.who+'">'+(p.who==="both"?"♥ ":"")+WHO[p.who]+'</span>':'')+
+        '<span class="pr-days">'+(ans ? (parse(ans).getMonth()+1)+'/'+parse(ans).getDate()+' 응답 · '+days+'일 기도' : (d.getMonth()+1)+'/'+d.getDate()+'부터 · '+days+'일째')+'</span></div>'+
+      '<div class="title">'+esc(p.title||"")+'</div>'+
+      (p.note?'<div class="text">'+esc(p.note)+'</div>':'')+
+    '</div>'+
+    (ans ? '' : '<button class="pr-ans" data-pans="'+esc(p.id)+'">🙌 응답</button>')+
+  '</div>';
+}
+function renderPrayer(){
+  const active = S.prayers.filter(p=>!(p.doneOn && p.doneOn.answered)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const done = S.prayers.filter(p=>p.doneOn && p.doneOn.answered).sort((a,b)=>a.doneOn.answered<b.doneOn.answered?1:-1);
+  wrap.className = "wrap";
+  wrap.innerHTML =
+    '<section class="card pray">'+
+      '<div class="day-head"><div class="day-title">기도 제목 <span class="pr-num">'+active.length+'</span></div><button class="plus" data-padd="1" aria-label="기도 제목 추가">+</button></div>'+
+      (active.length ? '<div class="list">'+active.map(prayerCard).join("")+'</div>'
+                     : '<div class="empty"><b>🙏</b>아직 기도 제목이 없어요.<br>＋ 를 눌러 함께 기도할 제목을 적어 보세요.</div>')+
+      (done.length ? '<details class="pr-done"><summary>🙌 응답 받은 기도 '+done.length+'</summary><div class="list">'+done.map(prayerCard).join("")+'</div></details>' : '')+
+    '</section>';
+}
+wrap.addEventListener("click", e=>{
+  const nav = e.target.closest("[data-thxnav]");
+  if(nav){ const d=addDays(S.thxDate||todayStr(), Number(nav.dataset.thxnav)); if(d<=todayStr()){ S.thxDate=d; render(); } return; }
+  const wk = e.target.closest("[data-thx]"); if(wk){ S.thxDate = wk.dataset.thx; render(); return; }
+  const add = e.target.closest("[data-padd]"); if(add){ openPrayer(null); return; }
+  const an = e.target.closest("[data-pans]"); if(an){ answerPrayer(an.dataset.pans); return; }
+  const ed = e.target.closest("[data-pedit]"); if(ed){ openPrayer(ed.dataset.pedit); return; }
+});
+let pEditing=null, pTogether=false, pDelArmed=false;
+function setPT(v){ pTogether=!!v; $("pTogether").classList.toggle("on",pTogether); }
+$("pTogether").addEventListener("click",()=>setPT(!pTogether));
+function openPrayer(id){
+  const p = id ? S.prayers.find(x=>x.id===id) : null;
+  pEditing = p ? p.id : null;
+  $("pTitle").textContent = p ? "기도 제목 수정" : "새 기도 제목";
+  $("pTopic").value = p ? (p.title||"") : ""; $("pNote").value = p ? (p.note||"") : "";
+  setPT(p ? p.who==="both" : false);
+  $("pAnsRow").style.display = (p && p.doneOn && p.doneOn.answered) ? "" : "none";
+  $("pDel").style.display = p ? "" : "none"; pDelArmed=false; $("pDel").classList.remove("arm"); $("pDel").textContent="삭제";
+  $("pModal").classList.add("show"); setTimeout(()=>{ if(!p) $("pTopic").focus(); },50);
+}
+const closePrayer = ()=>{ $("pModal").classList.remove("show"); pEditing=null; };
+$("pCancel").addEventListener("click", closePrayer);
+$("pModal").addEventListener("click", e=>{ if(e.target===$("pModal")) closePrayer(); });
+$("pUnans").addEventListener("click", ()=>{ const p=S.prayers.find(x=>x.id===pEditing); if(!p) return; const d=Object.assign({},p,{doneOn:{}}); closePrayer(); savePrayer(d,"다시 기도 중으로 옮겼어요"); });
+$("pForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const topic = $("pTopic").value.trim(); if(!topic){ $("pTopic").focus(); return; }
+  if(!ME){ askWho(); return; }
+  const prev = pEditing ? S.prayers.find(x=>x.id===pEditing) : null, now = Date.now();
+  const doc = {id: prev ? prev.id : "p"+newId(), type:"prayer", title:topic, note:$("pNote").value.trim(),
+    date: prev ? prev.date : todayStr(), time:"", endTime:"", place:"", repeat:"",
+    who: pTogether ? "both" : (prev && prev.who && prev.who!=="both" ? prev.who : ME),
+    doneOn: prev && prev.doneOn ? Object.assign({},prev.doneOn) : {}, by: prev ? (prev.by||ME) : ME,
+    createdAt: prev ? (prev.createdAt||now) : now, updatedAt: now};
+  closePrayer();
+  await savePrayer(doc, prev ? "수정했어요" : "기도 제목을 추가했어요 🙏");
+});
+$("pDel").addEventListener("click", async ()=>{
+  if(!pEditing) return;
+  if(!pDelArmed){ pDelArmed=true; $("pDel").classList.add("arm"); $("pDel").textContent="한 번 더 누르면 삭제"; return; }
+  const id=pEditing, before=S.prayers.slice(); closePrayer();
+  S.prayers = S.prayers.filter(x=>x.id!==id); render(); pending++;
+  try{ const r=await api("POST",{action:"delete",id}); if(!r||!r.ok) throw 0; toast("삭제했어요"); cacheEvents(); }
+  catch(err){ S.prayers=before; render(); toast("삭제하지 못했어요. 인터넷 연결을 확인해 주세요."); }
+  finally{ pending--; }
+});
+async function savePrayer(doc, msg){
+  const before = S.prayers.slice();
+  const i = S.prayers.findIndex(x=>x.id===doc.id); if(i>=0) S.prayers[i]=doc; else S.prayers.push(doc);
+  render(); pending++;
+  try{ const r=await api("POST",{action:"save",event:doc}); if(!r||!r.ok) throw 0; toast(msg); cacheEvents(); }
+  catch(err){ S.prayers=before; render(); toast("저장하지 못했어요. 인터넷 연결을 확인해 주세요."); }
+  finally{ pending--; }
+}
+function answerPrayer(id){
+  const p = S.prayers.find(x=>x.id===id); if(!p) return;
+  savePrayer(Object.assign({}, p, {doneOn:{answered:todayStr()}, updatedAt:Date.now()}), "응답 받은 기도로 옮겼어요 🙌");
+}
+
 /* ---------- 선택한 날 이후 일정 (빈 공간 채우기) ---------- */
 function upcomingHTML(sel){
   const rows=[];
@@ -895,9 +1148,10 @@ $("bDel").addEventListener("click", async ()=>{
 const API_URL = "https://script.google.com/macros/s/AKfycbxddxmFbacDxmXM3JbfIf6kPW_sI4MmS67qjRviat5sGQXN8DtUeLjjE0PlPDaKwbVc/exec";
 // ▲▲▲
 
-function cacheEvents(){ lsSet("cal-cache", JSON.stringify({at:Date.now(), events:S.events, marks:[...S.marks]})); }
+function cacheEvents(){ lsSet("cal-cache", JSON.stringify({at:Date.now(), events:S.events, marks:[...S.marks], extras:[...S.thanks.values()].concat(S.prayers)})); }
 function applyRaw(arr){
   S.events = cleanEvents(arr);
+  applyExtras(arr);
   S.marks = new Set((Array.isArray(arr)?arr:[]).filter(e=>e && e.type==="mark" && /^\d{4}-\d{2}-\d{2}$/.test(e.date)).map(e=>e.date));
 }
 function newId(){return "e"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
@@ -1068,9 +1322,8 @@ function unseenList(){
 function syncNewBadge(){
   const n = unseenList().length;
   const el = $("newBadge");
-  el.textContent = "새 일정 "+n;
+  el.textContent = n;
   el.classList.toggle("show", n>0);
-  $("brand").classList.toggle("hasnew", n>0);
 }
 function showNewList(){
   const list = unseenList();
@@ -1148,7 +1401,7 @@ syncFooter();
 if(KEY && !ME) setTimeout(askWho, 600);
 else {
   // 마지막으로 받은 일정을 먼저 보여 주기 (오프라인에서도 보이도록)
-  try{ const c = JSON.parse(lsGet("cal-cache","") || "null"); if(c && Array.isArray(c.events)){ S.events = cleanEvents(c.events); S.marks = new Set(Array.isArray(c.marks)?c.marks:[]); render(); } }catch(e){}
+  try{ const c = JSON.parse(lsGet("cal-cache","") || "null"); if(c && Array.isArray(c.events)){ S.events = cleanEvents(c.events); S.marks = new Set(Array.isArray(c.marks)?c.marks:[]); applyExtras(c.extras||[]); render(); } }catch(e){}
   setStatus(navigator.onLine===false ? "오프라인이에요. 마지막으로 저장된 일정을 보여 드려요. 추가·수정은 인터넷 연결 후에 할 수 있어요." : "업데이트 중...", navigator.onLine!==false);
   load(false);
 }

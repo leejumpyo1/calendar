@@ -116,7 +116,7 @@ function doPost(e) {
 
 /* ---------- 푸시 알림 ---------- */
 const WHO_ = { alex: '알렉스', wang: '왕경' };
-const TYPE_ = { task: '할 일', meet: '약속', note: '메모' };
+const TYPE_ = { task: '할 일', meet: '약속', note: '메모', prayer: '기도 제목' };
 const DOW_ = ['일', '월', '화', '수', '목', '금', '토'];
 
 function fmtWhen_(ev) {
@@ -138,7 +138,7 @@ function notifyNew_(ev) {
     if (!ONESIGNAL_APP_ID || !ONESIGNAL_REST_KEY) return;
     const by = ev.by;
     if (!WHO_[by]) return;
-    if (ev.type === 'mark') return;
+    if (ev.type === 'mark' || ev.type === 'thanks') return;
     const to = by === 'alex' ? 'wang' : 'alex';
     const title = WHO_[by] + '님이 ' + (TYPE_[ev.type] || '일정') + '을(를) 추가했어요';
     const body = [fmtWhen_(ev), ev.title].filter(String).join(' · ') + (ev.place ? '\n📍 ' + ev.place : '');
