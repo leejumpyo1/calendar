@@ -228,6 +228,31 @@ input,textarea,select{font-family:inherit;color:inherit}
 .dots-nav i{width:6px;height:6px;border-radius:50%;background:var(--line);display:block;transition:.2s}
 .dots-nav i.on{background:var(--blue);width:16px;border-radius:3px}
 @media(max-width:979px){.dots-nav.show{display:flex}}
+.day-head{align-items:center}
+.plus{margin-left:auto;flex:none;width:2.4rem;height:2.4rem;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:1.6rem;font-weight:400;line-height:1;display:grid;place-items:center;padding:0 0 .1rem;box-shadow:0 4px 12px rgba(49,130,246,.35)}
+.gear{order:9;border:0;background:#fff;width:2.3rem;height:2.3rem;border-radius:12px;font-size:1.1rem;color:var(--sub);box-shadow:0 1px 2px rgba(0,0,0,.05);padding:0}
+.menu{display:flex;flex-direction:column;gap:.4rem;padding:1rem}
+.menu button{border:0;background:var(--bg);border-radius:12px;padding:.85rem;font-size:1rem;font-weight:700;text-align:center}
+.menu .mclose{background:transparent;color:var(--sub);font-weight:500}
+.menu .ver{text-align:center;font-size:.75rem;color:var(--faint)}
+@media(max-width:979px){
+  body.fit{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  body.fit .top{flex:none}
+  body.fit #wrap{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:.6rem;padding:.6rem .7rem .7rem;width:100%}
+  body.fit .cal{flex:none;padding:.7rem .55rem .6rem}
+  body.fit .cal-head{margin-bottom:.4rem}
+  body.fit .dow{padding-bottom:.2rem}
+  body.fit .grid{gap:3px}
+  body.fit .cell{min-height:clamp(2.4rem, calc((100dvh - 430px) / 6), 3.6rem);padding:.15rem}
+  body.fit .day{flex:1 0 auto;padding:.8rem .9rem .8rem;display:flex;flex-direction:column}
+  body.fit .day-head{margin-bottom:.6rem}
+  body.fit .day-title{font-size:1.15rem}
+  body.fit .day .list{margin:0 -.9rem;padding:0 .9rem .2rem;scroll-padding:0 .9rem}
+  body.fit .ev{padding:.75rem .9rem .75rem 1.05rem}
+  body.fit .empty{padding:1rem;font-size:.92rem}
+  body.fit .empty b{font-size:1.4rem}
+  body.fit .dots-nav{margin-top:.45rem}
+}
 .toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(20px);background:#191F28;color:#fff;padding:.7rem 1.1rem;border-radius:12px;font-size:.95rem;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -237,6 +262,7 @@ input,textarea,select{font-family:inherit;color:inherit}
 <header class="top">
   <div class="top-in">
     <div class="brand" id="brand"><span class="heart">♥</span><span class="btxt">우리 달력</span><button class="newbadge" id="newBadge"></button></div>
+    <button class="gear" id="gearBtn" aria-label="설정">⚙︎</button>
     <div class="seg" id="viewSeg">
       <button data-v="month" class="on">달력</button>
       <button data-v="agenda">일정 목록</button>
@@ -252,12 +278,7 @@ input,textarea,select{font-family:inherit;color:inherit}
 </div>
 
 <main class="wrap month" id="wrap"></main>
-<footer class="foot">
-  <button id="meBtn"></button><span>·</span>
-  <button id="bellBtn">🔔 알림</button><span id="bellSep">·</span>
-  <button id="logoutBtn">로그아웃</button>
-  <span style="width:100%;font-size:.72rem">버전 2026.11.30-4</span>
-</footer>
+
 
 
 <div class="back" id="back">
@@ -320,6 +341,16 @@ input,textarea,select{font-family:inherit;color:inherit}
 </div>
 
 <div class="toast" id="toast"></div>
+
+<div class="back" id="menuModal" style="align-items:center">
+  <div class="modal menu" style="border-radius:24px;max-width:360px">
+    <button id="meBtn"></button>
+    <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
+    <button id="logoutBtn">로그아웃</button>
+    <button id="menuClose" class="mclose">닫기</button>
+    <div class="ver">버전 2026.11.30-5</div>
+  </div>
+</div>
 
 <div class="back" id="newModal" style="align-items:center">
   <div class="modal" style="border-radius:24px;max-width:480px">
@@ -531,12 +562,9 @@ function renderMonth(){
       '<div class="day-head"><div class="day-title">'+fmtLong(sel)+'</div>'+
         (sel===t?'<span class="tag">오늘</span>':'<span class="tag" style="background:var(--bg);color:var(--sub)">'+relLabel(sel)+'</span>')+
         (hol?'<span class="tag h">'+hol+'</span>':'')+
+        '<button class="plus" data-add="task" aria-label="추가">+</button>'+
       '</div>'+
-      '<div class="day-sub">'+sub+'</div>'+
-      '<div class="add-row">'+
-        '<button class="a-one" data-add="task">＋ 추가</button>'+
-      '</div>'+
-      '<div class="list" id="dayList">'+(selEvs.length ? selEvs.map(e=>evCardHTML(e,sel)).join("") : '<div class="empty"><b>🗓️</b>이 날은 비어 있어요.<br>위 버튼으로 추가해 보세요.</div>')+'</div>'+
+      '<div class="list" id="dayList">'+(selEvs.length ? selEvs.map(e=>evCardHTML(e,sel)).join("") : '<div class="empty"><b>🗓️</b>이 날은 비어 있어요.<br>＋ 를 눌러 추가해 보세요.</div>')+'</div>'+
       (selEvs.length>1 ? '<div class="dots-nav show" id="dayDots">'+selEvs.map((e,i)=>'<i'+(i===0?' class="on"':'')+'></i>').join("")+'</div>' : '')+
     '</section>';
   if(S.layout==="strip") placeStrip(prevScroll); else bindSwipe();
@@ -585,7 +613,7 @@ function placeStrip(prev){
 
 function renderAgenda(){
   const t = todayStr();
-  let html = '<section class="card agenda"><h2>다가오는 일정</h2><div class="add-row"><button class="a-one" data-add="task">＋ 추가</button></div>';
+  let html = '<section class="card agenda"><div class="day-head" style="margin-bottom:.8rem"><h2 style="margin:0">다가오는 일정</h2><button class="plus" data-add="task" aria-label="추가">+</button></div>';
   // overdue unfinished one-time tasks (last 60 days)
   const overdue = S.events.filter(e=>passFilter(e) && e.type==="task" && !e.repeat && e.date<t && dayDiff(e.date,t)<=60 && !isDone(e,e.date))
     .sort((a,b)=>a.date<b.date?-1:1);
@@ -602,13 +630,13 @@ function renderAgenda(){
     html += '<div class="agroup"><div class="agroup-h"><span class="d">'+fmtLong(s)+'</span><span class="rel'+(i===0?' t':'')+'">'+relLabel(s)+'</span>'+(HOLIDAYS[s]?'<span class="tag h">'+HOLIDAYS[s]+'</span>':'')+'</div><div class="list">'+
       evs.map(e=>evCardHTML(e,s)).join("")+'</div></div>';
   }
-  if(!any && !overdue.length) html += '<div class="empty"><b>🌿</b>앞으로 4개월 동안 일정이 없어요.<br>위 버튼으로 추가해 보세요.</div>';
+  if(!any && !overdue.length) html += '<div class="empty"><b>🌿</b>앞으로 4개월 동안 일정이 없어요.<br>＋ 를 눌러 추가해 보세요.</div>';
   html += '</section>';
   wrap.className = "wrap";
   wrap.innerHTML = html;
 }
 
-function render(){ S.view==="month" ? renderMonth() : renderAgenda(); }
+function render(){ document.body.classList.toggle("fit", S.view==="month"); S.view==="month" ? renderMonth() : renderAgenda(); }
 
 /* ---------- swipe months on touch ---------- */
 function bindSwipe(){
@@ -840,7 +868,10 @@ $("whoModal").addEventListener("click", async e=>{
   if(OS){ try{ await OS.login(ME); }catch(err){} }
   syncFooter();
 });
-$("meBtn").addEventListener("click", askWho);
+$("meBtn").addEventListener("click", ()=>{ $("menuModal").classList.remove("show"); askWho(); });
+$("gearBtn").addEventListener("click", ()=>{ syncFooter(); $("menuModal").classList.add("show"); });
+$("menuClose").addEventListener("click", ()=>$("menuModal").classList.remove("show"));
+$("menuModal").addEventListener("click", e=>{ if(e.target===$("menuModal")) $("menuModal").classList.remove("show"); });
 
 async function enablePush(){
   if(!PUSH_ON){ toast("알림 기능이 아직 설정되지 않았어요"); return; }
@@ -966,7 +997,7 @@ $("loginForm").addEventListener("submit", async e=>{
     } else { KEY=""; $("loginErr").textContent = res && res.error==="auth" ? "비밀번호가 맞지 않아요" : "서버 오류가 있어요"; }
   }catch(err){ KEY=""; $("loginErr").textContent="연결하지 못했어요. 인터넷을 확인해 주세요."; }
 });
-$("logoutBtn").addEventListener("click",()=>{ lsSet("cal-key",""); lsSet("cal-cache",""); KEY=""; syncFooter(); S.events=[]; render(); showLogin(""); });
+$("logoutBtn").addEventListener("click",()=>{ $("menuModal").classList.remove("show"); lsSet("cal-key",""); lsSet("cal-cache",""); KEY=""; syncFooter(); S.events=[]; render(); showLogin(""); });
 
 /* ---------- connect ---------- */
 render();
