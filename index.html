@@ -239,12 +239,12 @@ input,textarea,select{font-family:inherit;color:inherit}
   body.fit{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
   body.fit .top{flex:none}
   body.fit #wrap{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:.6rem;padding:.6rem .7rem .7rem;width:100%}
-  body.fit .cal{flex:none;padding:.7rem .55rem .6rem}
+  body.fit .cal{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:.7rem .55rem .6rem}
   body.fit .cal-head{margin-bottom:.4rem}
   body.fit .dow{padding-bottom:.2rem}
-  body.fit .grid{gap:3px}
-  body.fit .cell{min-height:clamp(2.4rem, calc((100dvh - 430px) / 6), 3.6rem);padding:.15rem}
-  body.fit .day{flex:1 0 auto;padding:.8rem .9rem .8rem;display:flex;flex-direction:column}
+  body.fit .grid{gap:3px;flex:1;min-height:0;grid-auto-rows:1fr}
+  body.fit .cell{min-height:2.6rem;padding:.2rem .15rem}
+  body.fit .day{flex:none;padding:.8rem .9rem .85rem;display:flex;flex-direction:column}
   body.fit .day-head{margin-bottom:.6rem}
   body.fit .day-title{font-size:1.15rem}
   body.fit .day .list{margin:0 -.9rem;padding:0 .9rem .2rem;scroll-padding:0 .9rem}
@@ -252,6 +252,13 @@ input,textarea,select{font-family:inherit;color:inherit}
   body.fit .empty{padding:1rem;font-size:.92rem}
   body.fit .empty b{font-size:1.4rem}
   body.fit .dots-nav{margin-top:.45rem}
+}
+.cell .cnt{display:none}
+@media(max-width:720px){
+  .cell{justify-content:flex-start}
+  .cell .cnt{display:grid;place-items:center;align-self:center;min-width:1.35rem;height:1.35rem;padding:0 .3rem;border-radius:999px;background:var(--task-bg);color:var(--blue);font-size:.78rem;font-weight:700;margin-top:auto;margin-bottom:.15rem}
+  .cell.sel .cnt{background:var(--blue);color:#fff}
+  .cell.other .cnt{opacity:.7}
 }
 .toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(20px);background:#191F28;color:#fff;padding:.7rem 1.1rem;border-radius:12px;font-size:.95rem;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -348,7 +355,7 @@ input,textarea,select{font-family:inherit;color:inherit}
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.11.30-5</div>
+    <div class="ver">버전 2026.11.30-6</div>
   </div>
 </div>
 
@@ -535,7 +542,7 @@ function renderMonth(){
       '<span class="num"><b>'+d.getDate()+'</b>'+(hol?'<span class="hname">'+hol+'</span>':'')+'</span>'+
       shown.map(e=>'<span class="ch '+e.type+(isDone(e,s)?' done':'')+'">'+(e.time?e.time.slice(0,5)+' ':'')+esc(e.title)+'</span>').join("")+
       (evs.length>3?'<span class="more">+'+(evs.length-3)+'개 더</span>':'')+
-      (evs.length?'<span class="dots">'+evs.slice(0,4).map(e=>'<i style="background:'+TYPE_COLOR[e.type]+'"></i>').join("")+'</span>':'')+
+      (evs.length?'<span class="cnt">'+evs.length+'</span>':'')+
     '</button>';
   }
 
