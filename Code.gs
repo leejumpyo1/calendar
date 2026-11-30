@@ -138,6 +138,7 @@ function notifyNew_(ev) {
     if (!ONESIGNAL_APP_ID || !ONESIGNAL_REST_KEY) return;
     const by = ev.by;
     if (!WHO_[by]) return;
+    if (ev.type === 'mark') return;
     const to = by === 'alex' ? 'wang' : 'alex';
     const title = WHO_[by] + '님이 ' + (TYPE_[ev.type] || '일정') + '을(를) 추가했어요';
     const body = [fmtWhen_(ev), ev.title].filter(String).join(' · ') + (ev.place ? '\n📍 ' + ev.place : '');
