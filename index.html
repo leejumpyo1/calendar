@@ -296,7 +296,10 @@ input,textarea,select{font-family:inherit;color:inherit}
 .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .tabs .ti{font-size:.95rem;line-height:1}
 .tabs .newbadge{position:absolute;top:-4px;right:-2px;margin:0;min-width:1.1rem;height:1.1rem;padding:0 .3rem;font-size:.68rem;line-height:1.1rem;text-align:center}
-@media(max-width:380px){ .tabs .tl{font-size:.76rem} .tabs .ti{display:none} }
+.tabs .tl{display:none}
+.tabs button{padding:.4rem .2rem}
+.tabs .ti{font-size:1.35rem}
+.tabs button:not(.on) .ti{filter:grayscale(.55);opacity:.75}
 /* 감사 */
 .thx{padding:1rem}
 .thx-head{display:flex;align-items:center;gap:.5rem}
@@ -366,9 +369,9 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 <header class="top">
   <div class="top-in">
     <nav class="tabs" id="viewSeg">
-      <button data-v="month"><span class="ti">📅</span><span class="tl">우리 달력</span><span class="newbadge" id="newBadge"></span></button>
-      <button data-v="thanks"><span class="ti">💛</span><span class="tl">우리 감사</span></button>
-      <button data-v="prayer"><span class="ti">🙏</span><span class="tl">우리 기도</span></button>
+      <button data-v="month" aria-label="우리 달력" title="우리 달력"><span class="ti">📅</span><span class="tl">우리 달력</span><span class="newbadge" id="newBadge"></span></button>
+      <button data-v="thanks" aria-label="우리 감사" title="우리 감사"><span class="ti">💛</span><span class="tl">우리 감사</span></button>
+      <button data-v="prayer" aria-label="우리 기도" title="우리 기도"><span class="ti">🙏</span><span class="tl">우리 기도</span></button>
     </nav>
     <button class="gear" id="gearBtn" aria-label="설정">⚙︎</button>
   </div>
@@ -482,7 +485,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.01-3</div>
+    <div class="ver">버전 2026.12.01-4</div>
   </div>
 </div>
 
