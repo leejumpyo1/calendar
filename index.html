@@ -315,7 +315,7 @@ input,textarea,select{font-family:inherit;color:inherit}
 .thx-row{display:flex;align-items:center;gap:.55rem;padding:.25rem 0;border-bottom:1px dashed var(--line)}
 .thx-row:last-of-type{border-bottom:0}
 .thx-n{flex:none;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--note-bg);color:#9A6A00;font-size:.75rem;font-weight:700;display:grid;place-items:center}
-.thx-in{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:1rem;padding:.4rem 0}
+.thx-in{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:1rem;padding:.4rem 0;resize:none;overflow:hidden;line-height:1.45;font-family:inherit;color:inherit;display:block}
 .thx-in::placeholder{color:var(--faint)}
 .thx-txt{flex:1;font-size:1rem;padding:.4rem 0;overflow-wrap:anywhere}
 .thx-empty{color:var(--faint);font-size:.95rem;padding:.4rem 0}
@@ -485,7 +485,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.01-4</div>
+    <div class="ver">버전 2026.12.04</div>
   </div>
 </div>
 
@@ -814,6 +814,7 @@ function thxStreak(who){
 }
 function renderThanks(){
   if(S.thxMode==="all") return renderThanksAll();
+  setTimeout(()=>wrap.querySelectorAll(".thx-in").forEach(fitThx),0);
   const t = todayStr(), d = S.thxDate || t;
   const me = ME || "alex", other = me==="alex" ? "wang" : "alex";
   const myDoc = S.thanks.get(d+"|"+me), otDoc = S.thanks.get(d+"|"+other);
@@ -821,7 +822,7 @@ function renderThanks(){
   const card = (who, body, cnt) =>
     '<div class="thx-card '+who+'"><div class="thx-top"><span class="who '+who+'">'+WHO[who]+'</span>'+
     '<span class="thx-cnt">'+cnt+'/3</span><span class="thx-streak">'+(thxStreak(who)?'🔥 '+thxStreak(who)+'일 연속':'')+'</span></div>'+body+'</div>';
-  const mine = [0,1,2].map(i=>'<div class="thx-row"><span class="thx-n">'+(i+1)+'</span><input class="thx-in" data-i="'+i+'" maxlength="140" placeholder="'+["오늘 감사한 일","또 감사한 일","하나 더 감사한 일"][i]+'" value="'+esc(myL[i]||"")+'"></div>').join("");
+  const mine = [0,1,2].map(i=>'<div class="thx-row"><span class="thx-n">'+(i+1)+'</span><textarea class="thx-in" rows="1" data-i="'+i+'" maxlength="300" placeholder="'+["오늘 감사한 일","또 감사한 일","하나 더 감사한 일"][i]+'">'+esc(myL[i]||"")+'</textarea></div>').join("");
   const theirs = otL.length ? otL.map((x,i)=>'<div class="thx-row"><span class="thx-n">'+(i+1)+'</span><span class="thx-txt">'+esc(x)+'</span></div>').join("")
                             : '<div class="thx-empty">아직 안 썼어요</div>';
   // 최근 7일
@@ -846,7 +847,9 @@ function renderThanks(){
 }
 // --- 감사 저장 (입력 멈추면 자동 저장)
 let thxTimer=null, thxDirty=null;
+function fitThx(el){ el.style.height="auto"; el.style.height=el.scrollHeight+"px"; }
 wrap.addEventListener("input", e=>{
+  if(e.target.classList && e.target.classList.contains("thx-in")) fitThx(e.target);
   if(!e.target.classList.contains("thx-in")) return;
   const d = S.thxDate || todayStr(); thxDirty = d+"|"+(ME||"alex");
   $("thxSaved") && ($("thxSaved").textContent = "");
