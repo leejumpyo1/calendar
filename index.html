@@ -249,8 +249,10 @@ input,textarea,select{font-family:inherit;color:inherit}
   body.fit .dow{padding-bottom:.2rem}
   body.fit .grid{gap:3px}
   body.fit .cell{height:clamp(3.35rem, calc((100dvh - 480px) / 5.5), 4.3rem);min-height:0;padding:.2rem .15rem}
-  body.fit .cell .num b{min-width:1.6rem;height:1.6rem}
-  body.fit .cell .cnt{height:1.2rem;min-width:1.2rem;font-size:.72rem;margin-top:.12rem}
+  body.fit .cell .num b{min-width:1.55rem;height:1.55rem}
+  body.fit .cell .cnt{height:1.15rem;min-width:1.15rem;font-size:.72rem;margin-top:.12rem}
+  body.fit .cell{gap:1px;padding-top:.12rem}
+  body.fit .cbot{margin-top:.05rem}
   body.fit .day{flex:1 0 auto;padding:.8rem .9rem .85rem;display:flex;flex-direction:column}
   body.fit .day-head{margin-bottom:.6rem}
   body.fit .day-title{font-size:1.15rem}
@@ -417,6 +419,28 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .m-keys .ok{grid-column:1/-1;background:var(--blue);color:#fff;font-size:1.05rem;font-weight:700}
 .m-keys .m-del{grid-column:1/-1;background:var(--meet-bg);color:var(--meet);font-size:.95rem;font-weight:700;height:2.6rem}
 .m-keys .m-del.arm{background:var(--meet);color:#fff}
+.cbot{display:none}
+.bd-ic{font-size:.7rem;line-height:1}
+@media(max-width:720px){ .cbot{display:flex;align-items:center;justify-content:center;gap:2px;align-self:center;margin-top:.12rem} .cbot .cnt{margin-top:0!important} }
+@media(min-width:721px){ .cbot{display:flex;position:absolute;top:4px;right:5px} .cbot .cnt{display:none} }
+.bd-ban{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.6rem}
+.bd-b{display:flex;align-items:center;gap:.5rem;border:0;background:#FFF0F5;border-radius:12px;padding:.5rem .75rem;text-align:left;width:100%}
+.bd-b b{font-size:.95rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-b small{color:var(--sub);font-size:.75rem;white-space:nowrap}
+.up .ub{flex:none;width:.5rem;font-size:.75rem;display:grid;place-items:center}
+.up .udd{flex:none;font-size:.72rem;font-weight:700;color:var(--wang)}
+.bd-list{display:flex;flex-direction:column;gap:.4rem;max-height:60vh;overflow:auto}
+.bd-item{display:flex;align-items:center;gap:.6rem;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:.6rem .75rem;text-align:left;width:100%}
+.bd-item .m{flex:1;min-width:0;display:flex;flex-direction:column}
+.bd-item b{font-size:.98rem} .bd-item em{font-style:normal;font-weight:500;color:var(--sub);font-size:.85rem}
+.bd-item small{font-size:.78rem;color:var(--sub)}
+.bd-item .dd{flex:none;font-weight:700;font-size:.85rem;color:var(--wang)} .bd-item .dd.now{background:var(--wang);color:#fff;border-radius:999px;padding:.1rem .5rem}
+.bd-ic2{font-size:1.2rem}
+.bd-r{background:#FFF0F5;border-radius:12px;padding:.6rem .8rem;margin-bottom:.4rem;font-size:.95rem}
+.bd-r.today{background:var(--wang);color:#fff}
+.bd-r small{display:block;font-size:.78rem;opacity:.8;margin-top:.1rem}
+.bd-leap{display:flex!important;align-items:center;gap:.5rem;font-size:.95rem!important;color:var(--ink)!important}
+.bd-leap input{width:1.2rem!important;height:1.2rem}
 .toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(20px);background:#191F28;color:#fff;padding:.7rem 1.1rem;border-radius:12px;font-size:.95rem;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -509,6 +533,39 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 
 <div class="toast" id="toast"></div>
 
+<div class="back" id="bdRem" style="align-items:center">
+  <div class="modal" style="border-radius:24px;max-width:380px;text-align:center">
+    <div style="font-size:2.4rem">🎂</div>
+    <h3 style="margin:.2rem 0 .8rem">생일 알림</h3>
+    <div id="bdRemList" style="text-align:left"></div>
+    <div class="mbtns"><button type="button" class="save" id="bdRemOk">확인</button></div>
+  </div>
+</div>
+
+<div class="back" id="bModal">
+  <div class="modal" style="max-width:480px">
+    <div class="mhead"><h3>🎂 생일 관리</h3><button type="button" class="plus" id="bAdd" aria-label="생일 추가" style="width:2.2rem;height:2.2rem;font-size:1.4rem">+</button></div>
+    <div id="bdList" class="bd-list"></div>
+    <div class="mbtns"><button type="button" class="cancel" id="bClose" style="flex:1">닫기</button></div>
+  </div>
+</div>
+
+<div class="back" id="bfModal">
+  <form class="modal" id="bForm" autocomplete="off">
+    <h3 id="bfTitle">생일 추가</h3>
+    <div class="row2"><div class="f"><label for="bName">이름</label><input id="bName" maxlength="30" placeholder="예: 어머니, 민수"></div>
+      <div class="f"><label for="bRel">관계 (선택)</label><input id="bRel" maxlength="20" placeholder="예: 처제, 삼촌"></div></div>
+    <div class="f"><label>달력</label><div class="m-seg" id="bKind"><button type="button" data-l="0" class="on">☀️ 양력</button><button type="button" data-l="1">🌙 음력</button></div></div>
+    <div class="row2"><div class="f"><label for="bM">월</label><select id="bM"></select></div><div class="f"><label for="bD">일</label><select id="bD"></select></div></div>
+    <div class="f" id="bLeapRow" style="display:none"><label class="bd-leap"><input type="checkbox" id="bLeap"> 윤달 생일이에요</label></div>
+    <div class="mbtns">
+      <button type="button" class="del" id="bDel">삭제</button>
+      <button type="button" class="cancel" id="bCancel">취소</button>
+      <button type="submit" class="save">저장</button>
+    </div>
+  </form>
+</div>
+
 <div class="back" id="mModal">
   <form class="modal m-sheet" id="mForm" autocomplete="off">
     <div class="m-top"><button type="button" class="m-x" id="mX" aria-label="닫기">✕</button>
@@ -559,10 +616,11 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 <div class="back" id="menuModal" style="align-items:center">
   <div class="modal menu" style="border-radius:24px;max-width:360px">
     <button id="meBtn"></button>
+    <button id="bdBtn">🎂 생일 관리</button>
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.05</div>
+    <div class="ver">버전 2026.12.05-3</div>
   </div>
 </div>
 
@@ -600,6 +658,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
   </form>
 </div>
 
+<script src="lunar.js"></script>
 <script>
 (function(){
 "use strict";
@@ -660,6 +719,7 @@ const S = {
   thanks: new Map(),   // "date|who" -> doc
   prayers: [],
   money: [],
+  bdays: [],
   mP: "month",
   mCur: null,
   mSel: -1,
@@ -758,9 +818,10 @@ function renderMonth(){
     const shown = evs.slice(0,3);
     cells += '<button class="'+cls.join(" ")+'" data-day="'+s+'">'+
       '<span class="num"><b>'+d.getDate()+'</b>'+(hol?'<span class="hname">'+hol+'</span>':'')+'</span>'+
+
       shown.map(e=>'<span class="ch '+e.type+(isDone(e,s)?' done':'')+'">'+(e.time?e.time.slice(0,5)+' ':'')+esc(e.title)+'</span>').join("")+
       (evs.length>3?'<span class="more">+'+(evs.length-3)+'개 더</span>':'')+
-      (evs.length?'<span class="cnt">'+evs.length+'</span>':'')+
+      ((evs.length||bdaysOn(s).length)?'<span class="cbot">'+(evs.length?'<span class="cnt">'+evs.length+'</span>':'')+(bdaysOn(s).length?'<span class="bd-ic" aria-label="생일">🎂</span>':'')+'</span>':'')+
     '</button>';
   }
 
@@ -789,6 +850,7 @@ function renderMonth(){
         (hol?'<span class="tag h">'+hol+'</span>':'')+
         '<button class="plus" data-add="task" aria-label="추가">+</button>'+
       '</div>'+
+      bdayBanner(sel)+
       '<div class="list" id="dayList">'+(selEvs.length ? selEvs.map(e=>evCardHTML(e,sel)).join("") : '<div class="empty"><b>🗓️</b>이 날은 비어 있어요.<br>＋ 를 눌러 추가해 보세요.</div>')+'</div>'+
       (selEvs.length>1 ? '<div class="dots-nav show" id="dayDots">'+selEvs.map((e,i)=>'<i'+(i===0?' class="on"':'')+'></i>').join("")+'</div>' : '')+
       upcomingHTML(sel)+
@@ -876,16 +938,17 @@ function render(){
 /* ---------- swipe months on touch ---------- */
 /* ================= 우리 감사 · 우리 기도 ================= */
 function applyExtras(arr){
-  const th = new Map(), pr = [], mo = [];
+  const th = new Map(), pr = [], mo = [], bd = [];
   (Array.isArray(arr)?arr:[]).forEach(e=>{
     if(!e || !e.id) return;
     if(e.type==="thanks" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && (e.who==="alex"||e.who==="wang")) th.set(e.date+"|"+e.who, e);
     else if(e.type==="prayer") pr.push(e);
+    else if(e.type==="bday" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && e.title) bd.push(e);
     else if(e.type==="money" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && Number(e.note)>0) mo.push(e);
   });
   // 입력 중인 내 감사는 서버 값으로 덮어쓰지 않기
   if(thxDirty){ const k=thxDirty; const mine=S.thanks.get(k); if(mine) th.set(k,mine); }
-  S.thanks = th; S.prayers = pr; S.money = mo;
+  S.thanks = th; S.prayers = pr; S.money = mo; S.bdays = bd; BD_CACHE.clear();
 }
 const thxLines = doc => doc ? String(doc.note||"").split("\n").slice(0,3) : [];
 const thxCount = doc => thxLines(doc).filter(x=>x.trim()).length;
@@ -1236,16 +1299,131 @@ function upcomingHTML(sel){
   const rows=[];
   for(let i=1;i<=45 && rows.length<12;i++){
     const d=addDays(sel,i);
+    bdaysOn(d).forEach(b=>{ if(rows.length<12) rows.push([d,{bday:b}]); });
     eventsOn(d).forEach(e=>{ if(rows.length<12) rows.push([d,e]); });
   }
   if(!rows.length) return '';
   return '<div class="upc"><div class="upc-h">다음 일정</div><div class="upc-list">'+rows.map(([d,e])=>{
     const dt=parse(d);
+    if(e.bday) return '<button class="up" data-day="'+d+'"><span class="ud">'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+DOW[dt.getDay()]+'</span>'+
+      '<span class="ub">🎂</span><span class="ut">'+esc(bdayLabel(e.bday))+'</span><span class="udd">D-'+dayDiff(todayStr(),d)+'</span></button>';
     return '<button class="up" data-day="'+d+'"><span class="ud">'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+DOW[dt.getDay()]+'</span>'+
       '<i style="background:'+TYPE_COLOR[e.type]+'"></i><span class="ut'+(isDone(e,d)?' done':'')+'">'+(e.time?esc(fmtTime(e.time))+' · ':'')+esc(e.title)+'</span>'+
       '<span class="uw '+e.who+'"></span></button>';
   }).join("")+'</div></div>';
 }
+
+/* ================= 생일 (양력·음력) ================= */
+const LUNAR = (typeof KoreanLunarCalendar==="function") ? new KoreanLunarCalendar() : null;
+const BD_CACHE = new Map();   // year -> Map(date -> [bday])
+const bdInfo = b => { const [,m,d]=b.date.split("-").map(Number); return {m, d, lunar:b.note==="lunar", leap:b.repeat==="leap"}; };
+function lunarToSolar(y,m,d,leap){
+  if(!LUNAR) return null;
+  for(const L of (leap?[true,false]:[false])) for(let dd=d; dd>=Math.max(1,d-1); dd--){   // 윤달 없으면 평달, 30일 없으면 29일
+    if(LUNAR.setLunarDate(y,m,dd,L)){ const r=LUNAR.getSolarCalendar(); return ds(r.year,r.month-1,r.day); }
+  }
+  return null;
+}
+function bdMap(year){
+  if(BD_CACHE.has(year)) return BD_CACHE.get(year);
+  const M = new Map(), put=(k,b)=>{ if(!M.has(k)) M.set(k,[]); M.get(k).push(b); };
+  S.bdays.forEach(b=>{
+    const {m,d,lunar,leap} = bdInfo(b);
+    if(!lunar){ const last=new Date(year,m,0).getDate(); put(ds(year,m-1,Math.min(d,last)), b); }
+    else [year-1, year].forEach(ly=>{ const k=lunarToSolar(ly,m,d,leap); if(k && k.startsWith(year+"-")) put(k,b); });
+  });
+  BD_CACHE.set(year, M); return M;
+}
+function bdaysOn(dstr){ return bdMap(Number(dstr.slice(0,4))).get(dstr) || []; }
+function bdayLabel(b){ return b.title + (b.place ? " ("+b.place+")" : "") + " 생일"; }
+function bdOrig(b){ const {m,d,lunar,leap}=bdInfo(b); return (lunar?"음력 ":"양력 ")+(leap?"윤":"")+m+"월 "+d+"일"; }
+function bdayBanner(sel){
+  const L = bdaysOn(sel); if(!L.length) return '';
+  return '<div class="bd-ban">'+L.map(b=>'<button class="bd-b" data-bedit="'+esc(b.id)+'"><span>🎂</span><b>'+esc(bdayLabel(b))+'</b><small>'+bdOrig(b)+'</small></button>').join("")+'</div>';
+}
+function nextBday(b){ const t=todayStr(), y=Number(t.slice(0,4)); for(const yy of [y,y+1]){ const k=[...bdMap(yy).entries()].filter(([k,l])=>k>=t && l.includes(b)).map(([k])=>k).sort()[0]; if(k) return k; } return null; }
+// 생일 알림: 7일 전, 당일 (하루 한 번)
+function maybeBdayReminder(){
+  if(!KEY || !S.bdays.length) return false;
+  const t=todayStr();
+  if(lsGet("cal-bdrem","")===t) return false;
+  if(["back","whoModal","newModal","pModal","menuModal","login","remModal","mModal","bModal","bfModal"].some(id=>$(id) && $(id).classList.contains("show"))) return false;
+  const today=bdaysOn(t), week=bdaysOn(addDays(t,7));
+  if(!today.length && !week.length) return false;
+  lsSet("cal-bdrem", t);
+  $("bdRemList").innerHTML =
+    today.map(b=>'<div class="bd-r today">🎉 <b>오늘</b> '+esc(bdayLabel(b))+'<small>'+bdOrig(b)+'</small></div>').join("")+
+    week.map(b=>'<div class="bd-r">🎂 <b>7일 후</b> '+esc(bdayLabel(b))+'<small>'+(parse(addDays(t,7)).getMonth()+1)+'/'+parse(addDays(t,7)).getDate()+' · '+bdOrig(b)+'</small></div>').join("");
+  $("bdRem").classList.add("show"); return true;
+}
+$("bdRemOk").addEventListener("click", ()=>{ $("bdRem").classList.remove("show"); setTimeout(()=>maybeThanksReminder(), 300); });
+// --- 생일 관리
+function openBdayList(){
+  const rows = S.bdays.map(b=>[b,nextBday(b)]).sort((a,b)=>(a[1]||"9")<(b[1]||"9")?-1:1);
+  const t=todayStr();
+  $("bdList").innerHTML = rows.length ? rows.map(([b,n])=>{
+    const dd = n ? dayDiff(t,n) : null;
+    return '<button class="bd-item" data-bedit="'+esc(b.id)+'"><span class="bd-ic2">🎂</span><span class="m"><b>'+esc(b.title)+(b.place?' <em>'+esc(b.place)+'</em>':'')+'</b>'+
+      '<small>'+bdOrig(b)+(n?' → '+n.slice(2).replace(/-/g,"."):'')+'</small></span><span class="dd'+(dd===0?' now':'')+'">'+(dd===0?'오늘':dd!=null?'D-'+dd:'')+'</span></button>';
+  }).join("") : '<div class="empty" style="padding:1.2rem"><b>🎂</b>아직 등록된 생일이 없어요.</div>';
+  $("bModal").classList.add("show");
+}
+let bEditing=null, bLunar=false, bDelArmed=false;
+function bSetLunar(v){ bLunar=!!v; [...$("bKind").children].forEach(x=>x.classList.toggle("on",(x.dataset.l==="1")===bLunar)); $("bLeapRow").style.display=bLunar?"":"none"; }
+function bFillDays(){ const m=Number($("bM").value)||1, max=bLunar?30:new Date(2024,m,0).getDate(), cur=Number($("bD").value)||1;
+  $("bD").innerHTML=Array.from({length:max},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'일</option>').join(""); $("bD").value=Math.min(cur,max); }
+function openBdayForm(id){
+  const b = id ? S.bdays.find(x=>x.id===id) : null; bEditing = b ? b.id : null;
+  const inf = b ? bdInfo(b) : {m:1,d:1,lunar:false,leap:false};
+  $("bfTitle").textContent = b ? "생일 수정" : "생일 추가";
+  $("bName").value = b ? b.title : ""; $("bRel").value = b ? (b.place||"") : "";
+  bSetLunar(inf.lunar); $("bLeap").checked = inf.leap;
+  $("bM").innerHTML = Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'월</option>').join(""); $("bM").value=inf.m;
+  bFillDays(); $("bD").value=inf.d;
+  $("bDel").style.display = b ? "" : "none"; bDelArmed=false; $("bDel").classList.remove("arm"); $("bDel").textContent="삭제";
+  $("bModal").classList.remove("show"); $("bfModal").classList.add("show");
+  if(!b) setTimeout(()=>$("bName").focus(),60);
+}
+const closeBf = ()=>{ $("bfModal").classList.remove("show"); bEditing=null; };
+$("bKind").addEventListener("click", e=>{ const x=e.target.closest("button"); if(!x) return; bSetLunar(x.dataset.l==="1"); bFillDays(); });
+$("bM").addEventListener("change", bFillDays);
+$("bCancel").addEventListener("click", ()=>{ closeBf(); openBdayList(); });
+$("bfModal").addEventListener("click", e=>{ if(e.target===$("bfModal")) closeBf(); });
+$("bModal").addEventListener("click", e=>{
+  if(e.target===$("bModal")) { $("bModal").classList.remove("show"); return; }
+  const it=e.target.closest("[data-bedit]"); if(it){ openBdayForm(it.dataset.bedit); return; }
+});
+$("bAdd").addEventListener("click", ()=>openBdayForm(null));
+$("bClose").addEventListener("click", ()=>$("bModal").classList.remove("show"));
+$("bdBtn").addEventListener("click", ()=>{ $("menuModal").classList.remove("show"); openBdayList(); });
+wrap.addEventListener("click", e=>{ const b=e.target.closest(".bd-b[data-bedit]"); if(b){ e.stopPropagation(); openBdayForm(b.dataset.bedit); } }, true);
+async function bdaySaveList(next, msg){
+  const before=S.bdays.slice(); S.bdays=next; BD_CACHE.clear(); render(); pending++;
+  return { before, done: async (call)=>{ try{ const r=await call(); if(!r||!r.ok) throw 0; toast(msg); cacheEvents(); }
+    catch(err){ S.bdays=before; BD_CACHE.clear(); render(); toast("저장하지 못했어요. 인터넷 연결을 확인해 주세요."); } finally{ pending--; } } };
+}
+$("bForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const name=$("bName").value.trim(); if(!name){ $("bName").focus(); return; }
+  const prev = bEditing ? S.bdays.find(x=>x.id===bEditing) : null, now=Date.now();
+  const doc = {id: prev?prev.id:"b"+newId(), type:"bday", title:name, place:$("bRel").value.trim(),
+    date: ds(1900, Number($("bM").value)-1, Number($("bD").value)).replace(/^1900/,"1900"),
+    note: bLunar?"lunar":"solar", repeat: (bLunar && $("bLeap").checked)?"leap":"", time:"", endTime:"",
+    who: prev?(prev.who||ME||"both"):(ME||"both"), doneOn:{}, by: prev?(prev.by||ME||""):(ME||""), createdAt: prev?(prev.createdAt||now):now, updatedAt: now};
+  closeBf();
+  const next=S.bdays.filter(x=>x.id!==doc.id).concat([doc]);
+  const h = await bdaySaveList(next, prev?"수정했어요":"생일을 추가했어요 🎂");
+  await h.done(()=>api("POST",{action:"save",event:doc}));
+  openBdayList();
+});
+$("bDel").addEventListener("click", async ()=>{
+  if(!bEditing) return;
+  if(!bDelArmed){ bDelArmed=true; $("bDel").classList.add("arm"); $("bDel").textContent="한 번 더 누르면 삭제"; return; }
+  const id=bEditing; closeBf();
+  const h = await bdaySaveList(S.bdays.filter(x=>x.id!==id), "삭제했어요");
+  await h.done(()=>api("POST",{action:"delete",id}));
+  openBdayList();
+});
 
 /* ---------- 다음 표시 예측 ---------- */
 let PRED = new Set();
@@ -1443,7 +1621,7 @@ $("bDel").addEventListener("click", async ()=>{
 const API_URL = "https://script.google.com/macros/s/AKfycbxddxmFbacDxmXM3JbfIf6kPW_sI4MmS67qjRviat5sGQXN8DtUeLjjE0PlPDaKwbVc/exec";
 // ▲▲▲
 
-function cacheEvents(){ lsSet("cal-cache", JSON.stringify({at:Date.now(), events:S.events, marks:[...S.marks], extras:[...S.thanks.values()].concat(S.prayers, S.money)})); }
+function cacheEvents(){ lsSet("cal-cache", JSON.stringify({at:Date.now(), events:S.events, marks:[...S.marks], extras:[...S.thanks.values()].concat(S.prayers, S.money, S.bdays)})); }
 function applyRaw(arr){
   S.events = cleanEvents(arr);
   applyExtras(arr);
@@ -1647,9 +1825,9 @@ $("newList").addEventListener("click", e=>{
 });
 $("newAll").addEventListener("click", ()=>{
   SEEN = {at: Date.now(), ids: []}; saveSeen();
-  $("newModal").classList.remove("show"); render(); syncNewBadge(); setTimeout(maybeThanksReminder, 300);
+  $("newModal").classList.remove("show"); render(); syncNewBadge(); setTimeout(()=>{ if(!maybeBdayReminder()) maybeThanksReminder(); }, 300);
 });
-$("newLater").addEventListener("click", ()=>{ $("newModal").classList.remove("show"); setTimeout(maybeThanksReminder, 300); });
+$("newLater").addEventListener("click", ()=>{ $("newModal").classList.remove("show"); setTimeout(()=>{ if(!maybeBdayReminder()) maybeThanksReminder(); }, 300); });
 $("newModal").addEventListener("click", e=>{ if(e.target===$("newModal")) $("newModal").classList.remove("show"); });
 $("newBadge").addEventListener("click", e=>{ e.stopPropagation(); showNewList(); });
 let newShownOnce = false, hiddenAt = 0;
@@ -1663,7 +1841,7 @@ function afterFreshLoad(){
   if(!newShownOnce && ME && !$("back").classList.contains("show") && !$("whoModal").classList.contains("show")){
     newShownOnce = true; showNewList();
   }
-  if(!$("newModal").classList.contains("show")) maybeThanksReminder();
+  if(!$("newModal").classList.contains("show")) { if(!maybeBdayReminder()) maybeThanksReminder(); }
 }
 [...$("viewSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.v===S.view));
 if(location.hash) try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
@@ -1675,7 +1853,7 @@ function maybeThanksReminder(){
   if(lsGet("cal-thxrem","") === t) return;                           // 하루 한 번
   if(thxCount(S.thanks.get(t+"|"+ME))) return;                       // 이미 썼으면 X
   if(S.view==="thanks") return;
-  if(["back","whoModal","newModal","pModal","menuModal","login"].some(id=>$(id) && $(id).classList.contains("show"))) return;
+  if(["back","whoModal","newModal","pModal","menuModal","login","bdRem","bModal","bfModal","mModal"].some(id=>$(id) && $(id).classList.contains("show"))) return;
   lsSet("cal-thxrem", t);
   $("remModal").classList.add("show");
 }
