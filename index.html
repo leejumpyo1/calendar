@@ -333,15 +333,17 @@ input,textarea,select{font-family:inherit;color:inherit}
 .pray .day-head{margin-bottom:.8rem}
 .pray .list{gap:.6rem}
 .pr-num{font-size:.85rem;font-weight:700;color:#fff;background:var(--both);border-radius:999px;padding:.05rem .5rem;vertical-align:.15rem}
-.pr{display:flex;gap:.6rem;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-left:5px solid var(--both);border-radius:16px;padding:.8rem .9rem}
+.pr{display:block;background:#fff;border:1.5px solid var(--line);border-left:5px solid var(--both);border-radius:16px;padding:.8rem .9rem}
 .pr.ans{border-left-color:var(--faint);background:#FAFBFC}
 .pr-body{flex:1;min-width:0;cursor:pointer}
-.pr .meta{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;margin-bottom:.2rem}
+.pr .meta{display:flex;gap:.45rem;align-items:center;margin-bottom:.3rem}
 .pr .who{margin:0}
 .pr-days{font-size:.78rem;color:var(--sub);font-weight:700}
 .pr .title{font-size:1.08rem;font-weight:700;overflow-wrap:anywhere}
-.pr .text{font-size:.93rem;color:#333D4B;margin-top:.3rem;white-space:pre-wrap;overflow-wrap:anywhere}
-.pr-ans{flex:none;border:0;background:#F3F0FF;color:var(--both);font-weight:700;border-radius:12px;padding:.5rem .65rem;font-size:.85rem}
+.pr .text{font-size:.93rem;color:#333D4B;margin-top:.3rem;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;line-height:1.55}
+.pr .text.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.pr-more{border:0;background:none;color:var(--both);font-weight:700;font-size:.82rem;padding:.35rem 0 0}
+.pr-ans{flex:none;margin-left:auto;border:0;background:#F3F0FF;color:var(--both);font-weight:700;border-radius:10px;padding:.3rem .6rem;font-size:.82rem}
 .pr-done{margin-top:1rem}
 .pr-done summary{cursor:pointer;font-weight:700;color:var(--sub);padding:.4rem 0;font-size:.95rem}
 .pr-done .list{margin-top:.5rem}
@@ -485,7 +487,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.04</div>
+    <div class="ver">버전 2026.12.04-2</div>
   </div>
 </div>
 
@@ -916,18 +918,22 @@ function renderThanksAll(){
 }
 
 /* --- 우리 기도 --- */
+const PR_OPEN = new Set();
 function prayerCard(p){
   const ans = p.doneOn && p.doneOn.answered;
   const days = Math.max(1, dayDiff(p.date || todayStr(), ans || todayStr()) + 1);
   const d = parse(p.date || todayStr());
+  const long = p.note && (p.note.length > 90 || p.note.split("\n").length > 4);
+  const open = PR_OPEN.has(p.id);
   return '<div class="pr'+(ans?' ans':'')+'">'+
+    '<div class="meta">'+(WHO[p.who]?'<span class="who '+p.who+'">'+(p.who==="both"?"♥ ":"")+WHO[p.who]+'</span>':'')+
+      '<span class="pr-days">'+(ans ? (parse(ans).getMonth()+1)+'/'+parse(ans).getDate()+' 응답 · '+days+'일 기도' : (d.getMonth()+1)+'/'+d.getDate()+'부터 · '+days+'일째')+'</span>'+
+      (ans ? '' : '<button class="pr-ans" data-pans="'+esc(p.id)+'">🙌 응답</button>')+'</div>'+
     '<div class="pr-body" data-pedit="'+esc(p.id)+'">'+
-      '<div class="meta">'+(WHO[p.who]?'<span class="who '+p.who+'">'+(p.who==="both"?"♥ ":"")+WHO[p.who]+'</span>':'')+
-        '<span class="pr-days">'+(ans ? (parse(ans).getMonth()+1)+'/'+parse(ans).getDate()+' 응답 · '+days+'일 기도' : (d.getMonth()+1)+'/'+d.getDate()+'부터 · '+days+'일째')+'</span></div>'+
       '<div class="title">'+esc(p.title||"")+'</div>'+
-      (p.note?'<div class="text">'+esc(p.note)+'</div>':'')+
+      (p.note?'<div class="text'+(long && !open?' clamp':'')+'">'+esc(p.note)+'</div>':'')+
     '</div>'+
-    (ans ? '' : '<button class="pr-ans" data-pans="'+esc(p.id)+'">🙌 응답</button>')+
+    (long ? '<button class="pr-more" data-pmore="'+esc(p.id)+'">'+(open?'접기 ▲':'더 보기 ▼')+'</button>' : '')+
   '</div>';
 }
 function renderPrayer(){
@@ -950,6 +956,7 @@ wrap.addEventListener("click", e=>{
   const wk = e.target.closest("[data-thx]"); if(wk){ S.thxDate = wk.dataset.thx; S.thxMode="day"; render(); window.scrollTo({top:0}); return; }
   const add = e.target.closest("[data-padd]"); if(add){ openPrayer(null); return; }
   const an = e.target.closest("[data-pans]"); if(an){ answerPrayer(an.dataset.pans); return; }
+  const mo = e.target.closest("[data-pmore]"); if(mo){ const id=mo.dataset.pmore; PR_OPEN.has(id)?PR_OPEN.delete(id):PR_OPEN.add(id); render(); return; }
   const ed = e.target.closest("[data-pedit]"); if(ed){ openPrayer(ed.dataset.pedit); return; }
 });
 let pEditing=null, pTogether=false, pDelArmed=false;
