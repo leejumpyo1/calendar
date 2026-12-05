@@ -563,8 +563,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
       <div class="f" id="shRateRow"><label for="shRate">환율 (1¥ = ?원)</label><input id="shRate" class="sh-num dec" inputmode="decimal"></div></div>
     <div class="f"><label for="shShip">배송비·관세 (전체, 원)</label><input id="shShip" class="sh-num" inputmode="numeric" placeholder="0"></div>
     <div class="sh-calc" id="shCalc"></div>
-    <div class="f"><label for="shShop">구매처</label><input id="shShop" maxlength="30" placeholder="예: 타오바오">
-      <div class="sh-chips" id="shShops"><button type="button">타오바오</button><button type="button">1688</button><button type="button">핀둬둬</button><button type="button">알리익스프레스</button></div></div>
+    <input id="shShop" type="hidden"><div id="shShops" hidden></div>
     <div class="f"><label for="shDate">구매 날짜</label><input id="shDate" type="date"></div>
     <input id="shMemo" type="hidden">
     <div class="mbtns"><button type="button" class="del" id="shDel">삭제</button><button type="button" class="cancel" id="shCancel">취소</button><button type="submit" class="save">저장</button></div>
@@ -672,7 +671,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.05-7</div>
+    <div class="ver">버전 2026.12.05-8</div>
   </div>
 </div>
 
@@ -1396,7 +1395,7 @@ function renderShop(){
   const stockN = stock.reduce((a,i)=>a+i.left,0), stockV = stock.reduce((a,i)=>a+i.left*i.cost,0);
   const itemCard = i => '<div class="sh-item'+(i.left?'':' done')+'"><div class="sh-body" data-shitem="'+esc(i.id)+'">'+
       '<div class="sh-name">'+esc(i.name)+'</div>'+
-      '<div class="sh-meta">'+(i.left?'<b class="sh-left">남은 '+i.left+'</b>/'+i.qty+'개':'<b>판매 완료</b> '+i.qty+'개')+' · 개당 원가 '+won(i.cost)+(i.shop?' · '+esc(i.shop):'')+'</div>'+
+      '<div class="sh-meta">'+(i.left?'<b class="sh-left">남은 '+i.left+'</b>/'+i.qty+'개':'<b>판매 완료</b> '+i.qty+'개')+' · 개당 원가 '+won(i.cost)+'</div>'+
       (i.sold?'<div class="sh-meta">판매 '+i.sold+'개 · 매출 '+won(i.revenue)+' · 이익 <b class="'+(i.profit>=0?'pos':'neg')+'">'+(i.profit>=0?'+':'')+won(i.profit)+'</b></div>':'')+
     '</div>'+(i.left?'<button class="sh-sell" data-shsell="'+esc(i.id)+'">판매</button>':'')+'</div>';
   wrap.className="wrap";
@@ -1450,7 +1449,7 @@ function openShItem(id){
   const useCny = i ? i.cny>0 : lsGet("shop-cur","cny")==="cny";
   $("shUnit").value = i ? (i.cny>0 ? i.cny : Math.round(i.unit).toLocaleString("ko-KR")) : "";
   $("shShip").value = i && i.ship ? Math.round(i.ship).toLocaleString("ko-KR") : "";
-  $("shShop").value = i ? i.shop : ""; $("shMemo").value = i ? i.memo : ""; $("shDate").value = i ? i.date : todayStr();
+  $("shShop").value = i ? (i.shop||"핀둬둬") : "핀둬둬"; $("shMemo").value = i ? i.memo : ""; $("shDate").value = i ? i.date : todayStr();
   $("shDel").style.display = doc ? "" : "none"; shDelArmed=false; $("shDel").classList.remove("arm"); $("shDel").textContent="삭제";
   shSetCur(useCny); $("shModal").classList.add("show"); if(!doc) setTimeout(()=>$("shName").focus(),60);
 }
