@@ -444,6 +444,23 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .bd-r small{display:block;font-size:.78rem;opacity:.8;margin-top:.1rem}
 .bd-leap{display:flex!important;align-items:center;gap:.5rem;font-size:.95rem!important;color:var(--ink)!important}
 .bd-leap input{width:1.2rem!important;height:1.2rem}
+.sh-stock{margin-top:.7rem;font-size:.85rem;color:var(--sub);text-align:center}
+.sh-stock b{color:var(--ink)}
+.sh-add-buy{background:#191F28;color:#fff} .sh-add-sell{background:#FF6F0F;color:#fff}
+.sh-item{display:flex;align-items:center;gap:.6rem;border:1.5px solid var(--line);border-left:5px solid #FF6F0F;border-radius:14px;padding:.7rem .8rem;margin-bottom:.5rem;background:#fff}
+.sh-item.done{border-left-color:var(--faint);background:#FAFBFC}
+.sh-body{flex:1;min-width:0;cursor:pointer}
+.sh-name{font-weight:700;font-size:1rem;overflow-wrap:anywhere}
+.sh-meta{font-size:.8rem;color:var(--sub);margin-top:.15rem}
+.sh-left{color:#FF6F0F}
+.sh-sell{flex:none;border:0;background:#FFF1E6;color:#FF6F0F;font-weight:700;border-radius:10px;padding:.45rem .7rem;font-size:.85rem}
+.sh-amt{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}
+.sh-amt small{font-size:.75rem;font-weight:700}
+.pos{color:#12B886} .neg{color:var(--sun)}
+.sh-calc{min-height:1.3rem;font-size:.88rem;color:var(--sub);margin:-.3rem 0 .7rem;text-align:right}
+.sh-calc b{color:var(--ink)} .sh-calc b.pos{color:#12B886} .sh-calc b.neg{color:var(--sun)}
+.sh-chips{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.4rem}
+.sh-chips button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:.2rem .6rem;font-size:.8rem;font-weight:700;color:var(--sub)}
 .toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(20px);background:#191F28;color:#fff;padding:.7rem 1.1rem;border-radius:12px;font-size:.95rem;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -536,6 +553,37 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 
 <div class="toast" id="toast"></div>
 
+<div class="back" id="shModal">
+  <form class="modal" id="shForm" autocomplete="off">
+    <h3 id="shTitle">매입 (구매)</h3>
+    <div class="f"><label for="shName">상품명</label><input id="shName" maxlength="60" placeholder="예: 머리핀 세트, 블루투스 이어폰"></div>
+    <div class="row2"><div class="f"><label for="shQty">수량</label><input id="shQty" class="sh-num" inputmode="numeric" value="1"></div>
+      <div class="f"><label>통화</label><div class="m-seg" id="shCur"><button type="button" data-c="cny" class="on">¥ 위안</button><button type="button" data-c="krw">₩ 원</button></div></div></div>
+    <div class="row2"><div class="f"><label for="shUnit" id="shUnitLab">개당 가격 (위안 ¥)</label><input id="shUnit" class="sh-num dec" inputmode="decimal" placeholder="0"></div>
+      <div class="f" id="shRateRow"><label for="shRate">환율 (1¥ = ?원)</label><input id="shRate" class="sh-num dec" inputmode="decimal"></div></div>
+    <div class="f"><label for="shShip">배송비·관세 (전체, 원)</label><input id="shShip" class="sh-num" inputmode="numeric" placeholder="0"></div>
+    <div class="sh-calc" id="shCalc"></div>
+    <div class="f"><label for="shShop">구매처</label><input id="shShop" maxlength="30" placeholder="예: 타오바오">
+      <div class="sh-chips" id="shShops"><button type="button">타오바오</button><button type="button">1688</button><button type="button">핀둬둬</button><button type="button">알리익스프레스</button></div></div>
+    <div class="row2"><div class="f"><label for="shDate">구매 날짜</label><input id="shDate" type="date"></div>
+      <div class="f"><label for="shMemo">메모</label><input id="shMemo" maxlength="60" placeholder="선택"></div></div>
+    <div class="mbtns"><button type="button" class="del" id="shDel">삭제</button><button type="button" class="cancel" id="shCancel">취소</button><button type="submit" class="save">저장</button></div>
+  </form>
+</div>
+
+<div class="back" id="ssModal">
+  <form class="modal" id="ssForm" autocomplete="off">
+    <h3 id="ssTitle">🥕 판매</h3>
+    <div class="f"><label for="ssItem">상품</label><select id="ssItem"></select></div>
+    <div class="row2"><div class="f"><label for="ssPrice">판매 금액 (원)</label><input id="ssPrice" class="sh-num" inputmode="numeric" placeholder="0"></div>
+      <div class="f"><label for="ssQty">수량</label><input id="ssQty" class="sh-num" inputmode="numeric" value="1"></div></div>
+    <div class="sh-calc" id="ssCalc"></div>
+    <div class="row2"><div class="f"><label for="ssDate">판매 날짜</label><input id="ssDate" type="date"></div>
+      <div class="f"><label for="ssMemo">메모</label><input id="ssMemo" maxlength="60" placeholder="예: 직거래, 택배"></div></div>
+    <div class="mbtns"><button type="button" class="del" id="ssDel">삭제</button><button type="button" class="cancel" id="ssCancel">취소</button><button type="submit" class="save">저장</button></div>
+  </form>
+</div>
+
 <div class="back" id="bdRem" style="align-items:center">
   <div class="modal" style="border-radius:24px;max-width:380px;text-align:center">
     <div style="font-size:2.4rem">🎂</div>
@@ -620,10 +668,11 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
   <div class="modal menu" style="border-radius:24px;max-width:360px">
     <button id="meBtn"></button>
     <button id="bdBtn">🎂 생일 관리</button>
+    <button id="shopBtn">🛍️ 당근 장사</button>
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.05-4</div>
+    <div class="ver">버전 2026.12.05-5</div>
   </div>
 </div>
 
@@ -723,6 +772,10 @@ const S = {
   prayers: [],
   money: [],
   bdays: [],
+  shopItems: [],
+  shopSales: [],
+  shCur: null,
+  shShowSold: false,
   mP: "month",
   mCur: null,
   mSel: -1,
@@ -935,23 +988,26 @@ function render(){
   else if(S.view==="thanks") renderThanks();
   else if(S.view==="prayer") renderPrayer();
   else if(S.view==="money") renderMoney();
+  else if(S.view==="shop") renderShop();
   else renderAgenda();
 }
 
 /* ---------- swipe months on touch ---------- */
 /* ================= 우리 감사 · 우리 기도 ================= */
 function applyExtras(arr){
-  const th = new Map(), pr = [], mo = [], bd = [];
+  const th = new Map(), pr = [], mo = [], bd = [], si = [], ss = [];
   (Array.isArray(arr)?arr:[]).forEach(e=>{
     if(!e || !e.id) return;
     if(e.type==="thanks" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && (e.who==="alex"||e.who==="wang")) th.set(e.date+"|"+e.who, e);
     else if(e.type==="prayer") pr.push(e);
+    else if(e.type==="shop_item" && e.title) si.push(e);
+    else if(e.type==="shop_sale" && e.place) ss.push(e);
     else if(e.type==="bday" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && e.title) bd.push(e);
     else if(e.type==="money" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && Number(e.note)>0) mo.push(e);
   });
   // 입력 중인 내 감사는 서버 값으로 덮어쓰지 않기
   if(thxDirty){ const k=thxDirty; const mine=S.thanks.get(k); if(mine) th.set(k,mine); }
-  S.thanks = th; S.prayers = pr; S.money = mo; S.bdays = bd; BD_CACHE.clear();
+  S.thanks = th; S.prayers = pr; S.money = mo; S.bdays = bd; S.shopItems = si; S.shopSales = ss; BD_CACHE.clear();
 }
 const thxLines = doc => doc ? String(doc.note||"").split("\n").slice(0,3) : [];
 const thxCount = doc => thxLines(doc).filter(x=>x.trim()).length;
@@ -1316,6 +1372,172 @@ function upcomingHTML(sel){
   }).join("")+'</div></div>';
 }
 
+/* ================= 🛍️ 당근 장사 (설정 메뉴) ================= */
+const jparse = s => { try{ return JSON.parse(s||"{}")||{}; }catch(e){ return {}; } };
+const shItem = e => { const j=jparse(e.note); const qty=Math.max(1,Number(j.qty)||1), unit=Number(j.unit)||0, ship=Number(j.ship)||0;
+  return {id:e.id, name:e.title, date:e.date, shop:e.place||"", qty, unit, cny:Number(j.cny)||0, rate:Number(j.rate)||0, ship, memo:j.memo||"", cost:(unit*qty+ship)/qty, total:unit*qty+ship}; };
+const shSale = e => { const j=jparse(e.note); return {id:e.id, item:e.place, name:e.title, date:e.date, qty:Math.max(1,Number(j.qty)||1), price:Number(j.price)||0, memo:j.memo||""}; };
+function shData(){
+  const items = S.shopItems.map(shItem), sales = S.shopSales.map(shSale);
+  const byId = Object.fromEntries(items.map(i=>[i.id,i]));
+  items.forEach(i=>{ const L=sales.filter(s=>s.item===i.id); i.sold=L.reduce((a,s)=>a+s.qty,0); i.left=Math.max(0,i.qty-i.sold);
+    i.revenue=L.reduce((a,s)=>a+s.price,0); i.profit=i.revenue - i.sold*i.cost; i.lastSale=L.map(s=>s.date).sort().pop()||""; });
+  sales.forEach(s=>{ const i=byId[s.item]; s.cost = i ? s.qty*i.cost : 0; s.profit = s.price - s.cost; });
+  return {items, sales, byId};
+}
+function renderShop(){
+  const cur = S.shCur || parse(todayStr()), y=cur.getFullYear(), m=cur.getMonth();
+  const from=ds(y,m,1), to=dsOf(new Date(y,m+1,0)), t=todayStr();
+  const {items, sales} = shData();
+  const mSales = sales.filter(s=>s.date>=from && s.date<=to).sort((a,b)=>a.date<b.date?1:-1);
+  const rev = mSales.reduce((a,s)=>a+s.price,0), prof = mSales.reduce((a,s)=>a+s.profit,0);
+  const buy = items.filter(i=>i.date>=from && i.date<=to).reduce((a,i)=>a+i.total,0);
+  const stock = items.filter(i=>i.left>0).sort((a,b)=>a.date<b.date?1:-1), sold = items.filter(i=>i.left===0).sort((a,b)=>(a.lastSale<b.lastSale?1:-1));
+  const stockN = stock.reduce((a,i)=>a+i.left,0), stockV = stock.reduce((a,i)=>a+i.left*i.cost,0);
+  const itemCard = i => '<div class="sh-item'+(i.left?'':' done')+'"><div class="sh-body" data-shitem="'+esc(i.id)+'">'+
+      '<div class="sh-name">'+esc(i.name)+'</div>'+
+      '<div class="sh-meta">'+(i.left?'<b class="sh-left">남은 '+i.left+'</b>/'+i.qty+'개':'<b>판매 완료</b> '+i.qty+'개')+' · 개당 원가 '+won(i.cost)+(i.shop?' · '+esc(i.shop):'')+'</div>'+
+      (i.sold?'<div class="sh-meta">판매 '+i.sold+'개 · 매출 '+won(i.revenue)+' · 이익 <b class="'+(i.profit>=0?'pos':'neg')+'">'+(i.profit>=0?'+':'')+won(i.profit)+'</b></div>':'')+
+    '</div>'+(i.left?'<button class="sh-sell" data-shsell="'+esc(i.id)+'">판매</button>':'')+'</div>';
+  wrap.className="wrap";
+  wrap.innerHTML =
+    '<section class="card mo">'+
+      '<div class="day-head"><button class="nav" data-shback="1" aria-label="돌아가기">‹</button><div class="day-title" style="margin-left:.4rem">🛍️ 당근 장사</div></div>'+
+      '<div class="m-nav"><button class="nav" data-shnav="-1">‹</button><div class="m-ttl">'+y+'년 '+(m+1)+'월</div><button class="nav" data-shnav="1"'+(to>=t?' disabled':'')+'>›</button></div>'+
+      '<div class="m-sum"><div class="s-in"><span>매출</span><b>'+mshort(rev)+'원</b></div><div class="s-bal"><span>이익</span><b>'+(prof>0?'+':'')+mshort(prof)+'원</b></div><div class="s-out"><span>매입</span><b>'+mshort(buy)+'원</b></div></div>'+
+      '<div class="sh-stock">📦 재고 <b>'+stockN+'개</b> · 원가 <b>'+won(stockV)+'</b>'+(mSales.length?' · 이번 달 판매 <b>'+mSales.reduce((a,s)=>a+s.qty,0)+'개</b>':'')+'</div>'+
+    '</section>'+
+    '<div class="m-add"><button class="sh-add-buy" data-shbuy="1">＋ 매입</button><button class="sh-add-sell" data-shsell="">🥕 판매</button></div>'+
+    '<section class="card mo"><div class="m-h">재고 <small>'+stock.length+'개 상품</small></div>'+
+      (stock.length ? stock.map(itemCard).join("") : '<div class="empty" style="padding:1.2rem"><b>📦</b>재고가 없어요. ＋ 매입으로 상품을 추가해 보세요.</div>')+
+      (sold.length ? '<details class="pr-done"'+(S.shShowSold?' open':'')+' data-shsold="1"><summary>✅ 다 팔린 상품 '+sold.length+'</summary>'+sold.map(itemCard).join("")+'</details>' : '')+
+    '</section>'+
+    '<section class="card mo"><div class="m-h">이번 달 판매 <small>'+mSales.length+'건</small></div>'+
+      (mSales.length ? mSales.map(s=>'<button class="m-row" data-shsale="'+esc(s.id)+'"><span class="e">🥕</span><span class="m"><span class="t">'+esc(s.name)+(s.qty>1?' ×'+s.qty:'')+'</span><span class="s">'+(parse(s.date).getMonth()+1)+'/'+parse(s.date).getDate()+(s.memo?' · '+esc(s.memo):'')+'</span></span>'+
+        '<span class="sh-amt"><b>'+won(s.price)+'</b><small class="'+(s.profit>=0?'pos':'neg')+'">'+(s.profit>=0?'+':'')+won(s.profit)+'</small></span></button>').join("")
+      : '<div class="empty" style="padding:1.2rem"><b>🥕</b>이번 달 판매 기록이 없어요.</div>')+
+    '</section>';
+}
+$("shopBtn").addEventListener("click", ()=>{ $("menuModal").classList.remove("show"); S.view="shop"; S.shCur=null;
+  [...$("viewSeg").children].forEach(x=>x.classList.remove("on")); render(); window.scrollTo({top:0}); });
+wrap.addEventListener("click", e=>{
+  if(S.view!=="shop") return;
+  if(e.target.closest("[data-shback]")){ S.view="month"; [...$("viewSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.v==="month")); render(); return; }
+  const n=e.target.closest("[data-shnav]"); if(n){ const c=S.shCur||parse(todayStr()); S.shCur=new Date(c.getFullYear(),c.getMonth()+Number(n.dataset.shnav),1); render(); return; }
+  const sold=e.target.closest("summary"); if(sold && sold.parentElement.dataset.shsold){ setTimeout(()=>{ S.shShowSold = sold.parentElement.open; },0); return; }
+  if(e.target.closest("[data-shbuy]")){ openShItem(null); return; }
+  const sl=e.target.closest("[data-shsell]"); if(sl){ openShSale(null, sl.dataset.shsell||null); return; }
+  const it=e.target.closest("[data-shitem]"); if(it){ openShItem(it.dataset.shitem); return; }
+  const sa=e.target.closest("[data-shsale]"); if(sa){ openShSale(sa.dataset.shsale); return; }
+});
+const numOf = el => Number(String(el.value||"").replace(/[^\d.]/g,""))||0;
+function fmtInput(el){ const raw=String(el.value).replace(/[^\d]/g,""); el.value = raw ? Number(raw).toLocaleString("ko-KR") : ""; }
+document.querySelectorAll(".sh-num").forEach(el=>el.addEventListener("input",()=>{ if(!el.classList.contains("dec")) fmtInput(el); shCalcBoth(); }));
+// --- 매입 (상품)
+let shEditing=null, shCny=false, shDelArmed=false;
+function shSetCur(v){ shCny=!!v; [...$("shCur").children].forEach(x=>x.classList.toggle("on",(x.dataset.c==="cny")===shCny)); $("shRateRow").style.display=shCny?"":"none"; $("shUnitLab").textContent = shCny?"개당 가격 (위안 ¥)":"개당 가격 (원)"; shCalc(); }
+function shCalc(){
+  const q=Math.max(1,numOf($("shQty"))), u=numOf($("shUnit")), r=numOf($("shRate"))||0, ship=numOf($("shShip"));
+  const unitKRW = shCny ? u*r : u, total=unitKRW*q+ship;
+  $("shCalc").innerHTML = u ? '총 <b>'+won(total)+'</b> · 개당 원가 <b>'+won(total/q)+'</b>' : '';
+}
+function openShItem(id){
+  const doc = id ? S.shopItems.find(x=>x.id===id) : null, i = doc ? shItem(doc) : null;
+  shEditing = doc ? doc.id : null;
+  $("shTitle").textContent = i ? "상품 수정" : "매입 (구매)";
+  $("shName").value = i ? i.name : ""; $("shQty").value = i ? i.qty : "1";
+  $("shRate").value = i && i.rate ? i.rate : lsGet("shop-rate","195");
+  const useCny = i ? i.cny>0 : lsGet("shop-cur","cny")==="cny";
+  $("shUnit").value = i ? (i.cny>0 ? i.cny : Math.round(i.unit).toLocaleString("ko-KR")) : "";
+  $("shShip").value = i && i.ship ? Math.round(i.ship).toLocaleString("ko-KR") : "";
+  $("shShop").value = i ? i.shop : ""; $("shMemo").value = i ? i.memo : ""; $("shDate").value = i ? i.date : todayStr();
+  $("shDel").style.display = doc ? "" : "none"; shDelArmed=false; $("shDel").classList.remove("arm"); $("shDel").textContent="삭제";
+  shSetCur(useCny); $("shModal").classList.add("show"); if(!doc) setTimeout(()=>$("shName").focus(),60);
+}
+$("shCur").addEventListener("click", e=>{ const b=e.target.closest("button"); if(b) shSetCur(b.dataset.c==="cny"); });
+$("shShops").addEventListener("click", e=>{ const b=e.target.closest("button"); if(b){ $("shShop").value=b.textContent; } });
+$("shCancel").addEventListener("click", ()=>$("shModal").classList.remove("show"));
+$("shModal").addEventListener("click", e=>{ if(e.target===$("shModal")) $("shModal").classList.remove("show"); });
+async function shSave(listKey, doc, msg){
+  const before=S[listKey].slice(), i=S[listKey].findIndex(x=>x.id===doc.id); if(i>=0) S[listKey][i]=doc; else S[listKey].push(doc);
+  render(); pending++;
+  try{ const r=await api("POST",{action:"save",event:doc}); if(!r||!r.ok) throw 0; toast(msg); cacheEvents(); }
+  catch(err){ S[listKey]=before; render(); toast("저장하지 못했어요. 인터넷 연결을 확인해 주세요."); }
+  finally{ pending--; }
+}
+async function shDelete(listKey, id){
+  const before=S[listKey].slice(); S[listKey]=S[listKey].filter(x=>x.id!==id); render(); pending++;
+  try{ const r=await api("POST",{action:"delete",id}); if(!r||!r.ok) throw 0; toast("삭제했어요"); cacheEvents(); }
+  catch(err){ S[listKey]=before; render(); toast("삭제하지 못했어요. 인터넷 연결을 확인해 주세요."); }
+  finally{ pending--; }
+}
+$("shForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const name=$("shName").value.trim(); if(!name){ $("shName").focus(); return; }
+  const u=numOf($("shUnit")); if(!u){ $("shUnit").focus(); return; }
+  const q=Math.max(1,Math.round(numOf($("shQty")))), r=numOf($("shRate"))||195, ship=numOf($("shShip"));
+  if(shCny) lsSet("shop-rate", String(r)); lsSet("shop-cur", shCny?"cny":"krw");
+  const prev = shEditing ? S.shopItems.find(x=>x.id===shEditing) : null, now=Date.now();
+  const note = {qty:q, unit: shCny? Math.round(u*r*100)/100 : u, cny: shCny? u : 0, rate: shCny? r : 0, ship, memo:$("shMemo").value.trim()};
+  const doc = {id: prev?prev.id:"si"+newId(), type:"shop_item", title:name, date:$("shDate").value||todayStr(), place:$("shShop").value.trim(),
+    note: JSON.stringify(note), time:"", endTime:"", repeat:"", who: prev?(prev.who||ME||"wang"):(ME||"wang"), doneOn:{}, by: prev?(prev.by||ME||""):(ME||""),
+    createdAt: prev?(prev.createdAt||now):now, updatedAt: now};
+  $("shModal").classList.remove("show");
+  shSave("shopItems", doc, prev?"수정했어요":"매입을 기록했어요 📦");
+});
+$("shDel").addEventListener("click", ()=>{
+  if(!shEditing) return;
+  if(S.shopSales.some(x=>x.place===shEditing)){ toast("판매 기록이 있는 상품이에요. 판매 기록을 먼저 지워 주세요."); return; }
+  if(!shDelArmed){ shDelArmed=true; $("shDel").classList.add("arm"); $("shDel").textContent="한 번 더 누르면 삭제"; return; }
+  const id=shEditing; $("shModal").classList.remove("show"); shDelete("shopItems", id);
+});
+// --- 판매
+let ssEditing=null, ssDelArmed=false;
+function ssFillItems(sel){
+  const {items} = shData();
+  const avail = items.filter(i=>i.left>0 || i.id===sel).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+  $("ssItem").innerHTML = avail.length ? avail.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.name)+' (남은 '+i.left+'개 · 원가 '+won(i.cost)+')</option>').join("") : '<option value="">재고가 없어요</option>';
+  if(sel) $("ssItem").value = sel;
+}
+function ssCalc(){
+  const {byId} = shData(), it = byId[$("ssItem").value]; const q=Math.max(1,numOf($("ssQty"))), p=numOf($("ssPrice"));
+  if(!it || !p){ $("ssCalc").innerHTML=''; return; }
+  const pr = p - q*it.cost; $("ssCalc").innerHTML = '원가 '+won(q*it.cost)+' · 이익 <b class="'+(pr>=0?'pos':'neg')+'">'+(pr>=0?'+':'')+won(pr)+'</b>';
+}
+function shCalcBoth(){ shCalc(); ssCalc(); }
+function openShSale(id, itemId){
+  const doc = id ? S.shopSales.find(x=>x.id===id) : null, s = doc ? shSale(doc) : null;
+  ssEditing = doc ? doc.id : null;
+  if(!s && !S.shopItems.length){ toast("먼저 ＋ 매입으로 상품을 추가해 주세요"); return; }
+  $("ssTitle").textContent = s ? "판매 수정" : "🥕 판매";
+  ssFillItems(s ? s.item : itemId);
+  $("ssQty").value = s ? s.qty : "1"; $("ssPrice").value = s ? Math.round(s.price).toLocaleString("ko-KR") : "";
+  $("ssMemo").value = s ? s.memo : ""; $("ssDate").value = s ? s.date : todayStr();
+  $("ssDel").style.display = doc ? "" : "none"; ssDelArmed=false; $("ssDel").classList.remove("arm"); $("ssDel").textContent="삭제";
+  ssCalc(); $("ssModal").classList.add("show"); if(!doc) setTimeout(()=>$("ssPrice").focus(),60);
+}
+$("ssItem").addEventListener("change", ssCalc);
+$("ssCancel").addEventListener("click", ()=>$("ssModal").classList.remove("show"));
+$("ssModal").addEventListener("click", e=>{ if(e.target===$("ssModal")) $("ssModal").classList.remove("show"); });
+$("ssForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const {byId} = shData(), it = byId[$("ssItem").value]; if(!it){ toast("상품을 골라 주세요"); return; }
+  const q=Math.max(1,Math.round(numOf($("ssQty")))), p=numOf($("ssPrice")); if(!p){ $("ssPrice").focus(); return; }
+  const prevQty = ssEditing ? (shSale(S.shopSales.find(x=>x.id===ssEditing)).qty) : 0;
+  if(q > it.left + (ssEditing && shSale(S.shopSales.find(x=>x.id===ssEditing)).item===it.id ? prevQty : 0)){ toast("남은 재고("+it.left+"개)보다 많아요"); return; }
+  const prev = ssEditing ? S.shopSales.find(x=>x.id===ssEditing) : null, now=Date.now();
+  const doc = {id: prev?prev.id:"ss"+newId(), type:"shop_sale", title:it.name, date:$("ssDate").value||todayStr(), place:it.id,
+    note: JSON.stringify({qty:q, price:p, memo:$("ssMemo").value.trim()}), time:"", endTime:"", repeat:"", who: prev?(prev.who||ME||"wang"):(ME||"wang"), doneOn:{},
+    by: prev?(prev.by||ME||""):(ME||""), createdAt: prev?(prev.createdAt||now):now, updatedAt: now};
+  $("ssModal").classList.remove("show");
+  shSave("shopSales", doc, prev?"수정했어요":"판매를 기록했어요 🥕");
+});
+$("ssDel").addEventListener("click", ()=>{
+  if(!ssEditing) return;
+  if(!ssDelArmed){ ssDelArmed=true; $("ssDel").classList.add("arm"); $("ssDel").textContent="한 번 더 누르면 삭제"; return; }
+  const id=ssEditing; $("ssModal").classList.remove("show"); shDelete("shopSales", id);
+});
+
 /* ================= 생일 (양력·음력) ================= */
 const LUNAR = (typeof KoreanLunarCalendar==="function") ? new KoreanLunarCalendar() : null;
 const BD_CACHE = new Map();   // year -> Map(date -> [bday])
@@ -1624,7 +1846,7 @@ $("bDel").addEventListener("click", async ()=>{
 const API_URL = "https://script.google.com/macros/s/AKfycbxddxmFbacDxmXM3JbfIf6kPW_sI4MmS67qjRviat5sGQXN8DtUeLjjE0PlPDaKwbVc/exec";
 // ▲▲▲
 
-function cacheEvents(){ lsSet("cal-cache", JSON.stringify({at:Date.now(), events:S.events, marks:[...S.marks], extras:[...S.thanks.values()].concat(S.prayers, S.money, S.bdays)})); }
+function cacheEvents(){ lsSet("cal-cache", JSON.stringify({at:Date.now(), events:S.events, marks:[...S.marks], extras:[...S.thanks.values()].concat(S.prayers, S.money, S.bdays, S.shopItems, S.shopSales)})); }
 function applyRaw(arr){
   S.events = cleanEvents(arr);
   applyExtras(arr);
