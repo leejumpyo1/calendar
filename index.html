@@ -565,8 +565,8 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
     <div class="sh-calc" id="shCalc"></div>
     <div class="f"><label for="shShop">구매처</label><input id="shShop" maxlength="30" placeholder="예: 타오바오">
       <div class="sh-chips" id="shShops"><button type="button">타오바오</button><button type="button">1688</button><button type="button">핀둬둬</button><button type="button">알리익스프레스</button></div></div>
-    <div class="row2"><div class="f"><label for="shDate">구매 날짜</label><input id="shDate" type="date"></div>
-      <div class="f"><label for="shMemo">메모</label><input id="shMemo" maxlength="60" placeholder="선택"></div></div>
+    <div class="f"><label for="shDate">구매 날짜</label><input id="shDate" type="date"></div>
+    <input id="shMemo" type="hidden">
     <div class="mbtns"><button type="button" class="del" id="shDel">삭제</button><button type="button" class="cancel" id="shCancel">취소</button><button type="submit" class="save">저장</button></div>
   </form>
 </div>
@@ -578,8 +578,8 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
     <div class="row2"><div class="f"><label for="ssPrice">판매 금액 (원)</label><input id="ssPrice" class="sh-num" inputmode="numeric" placeholder="0"></div>
       <div class="f"><label for="ssQty">수량</label><input id="ssQty" class="sh-num" inputmode="numeric" value="1"></div></div>
     <div class="sh-calc" id="ssCalc"></div>
-    <div class="row2"><div class="f"><label for="ssDate">판매 날짜</label><input id="ssDate" type="date"></div>
-      <div class="f"><label for="ssMemo">메모</label><input id="ssMemo" maxlength="60" placeholder="예: 직거래, 택배"></div></div>
+    <div class="f"><label for="ssDate">판매 날짜</label><input id="ssDate" type="date"></div>
+    <input id="ssMemo" type="hidden">
     <div class="mbtns"><button type="button" class="del" id="ssDel">삭제</button><button type="button" class="cancel" id="ssCancel">취소</button><button type="submit" class="save">저장</button></div>
   </form>
 </div>
@@ -672,7 +672,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.05-6</div>
+    <div class="ver">버전 2026.12.05-7</div>
   </div>
 </div>
 
