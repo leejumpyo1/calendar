@@ -671,7 +671,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.05-8</div>
+    <div class="ver">버전 2026.12.05-9</div>
   </div>
 </div>
 
@@ -1401,8 +1401,7 @@ function renderShop(){
   wrap.className="wrap";
   wrap.innerHTML =
     '<section class="card mo">'+
-      '<div class="day-head"><button class="nav" data-shback="1" aria-label="돌아가기">‹</button><div class="day-title" style="margin-left:.4rem">🛍️ 당근 장사</div></div>'+
-      '<div class="m-nav"><button class="nav" data-shnav="-1">‹</button><div class="m-ttl">'+y+'년 '+(m+1)+'월</div><button class="nav" data-shnav="1"'+(to>=t?' disabled':'')+'>›</button></div>'+
+      '<div class="m-nav" style="margin-top:0"><button class="nav" data-shnav="-1">‹</button><div class="m-ttl">'+y+'년 '+(m+1)+'월</div><button class="nav" data-shnav="1"'+(to>=t?' disabled':'')+'>›</button></div>'+
       '<div class="m-sum"><div class="s-in"><span>매출</span><b>'+mshort(rev)+'원</b></div><div class="s-bal"><span>이익</span><b>'+(prof>0?'+':'')+mshort(prof)+'원</b></div><div class="s-out"><span>매입</span><b>'+mshort(buy)+'원</b></div></div>'+
       '<div class="sh-stock">📦 재고 <b>'+stockN+'개</b> · 원가 <b>'+won(stockV)+'</b>'+(mSales.length?' · 이번 달 판매 <b>'+mSales.reduce((a,s)=>a+s.qty,0)+'개</b>':'')+'</div>'+
     '</section>'+
