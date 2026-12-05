@@ -672,7 +672,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.05-5</div>
+    <div class="ver">버전 2026.12.05-6</div>
   </div>
 </div>
 
@@ -1446,7 +1446,7 @@ function openShItem(id){
   shEditing = doc ? doc.id : null;
   $("shTitle").textContent = i ? "상품 수정" : "매입 (구매)";
   $("shName").value = i ? i.name : ""; $("shQty").value = i ? i.qty : "1";
-  $("shRate").value = i && i.rate ? i.rate : lsGet("shop-rate","195");
+  $("shRate").value = i && i.rate ? i.rate : (lsGet("shop-rate","200")==="195" ? "200" : lsGet("shop-rate","200"));
   const useCny = i ? i.cny>0 : lsGet("shop-cur","cny")==="cny";
   $("shUnit").value = i ? (i.cny>0 ? i.cny : Math.round(i.unit).toLocaleString("ko-KR")) : "";
   $("shShip").value = i && i.ship ? Math.round(i.ship).toLocaleString("ko-KR") : "";
@@ -1475,7 +1475,7 @@ $("shForm").addEventListener("submit", e=>{
   e.preventDefault();
   const name=$("shName").value.trim(); if(!name){ $("shName").focus(); return; }
   const u=numOf($("shUnit")); if(!u){ $("shUnit").focus(); return; }
-  const q=Math.max(1,Math.round(numOf($("shQty")))), r=numOf($("shRate"))||195, ship=numOf($("shShip"));
+  const q=Math.max(1,Math.round(numOf($("shQty")))), r=numOf($("shRate"))||200, ship=numOf($("shShip"));
   if(shCny) lsSet("shop-rate", String(r)); lsSet("shop-cur", shCny?"cny":"krw");
   const prev = shEditing ? S.shopItems.find(x=>x.id===shEditing) : null, now=Date.now();
   const note = {qty:q, unit: shCny? Math.round(u*r*100)/100 : u, cny: shCny? u : 0, rate: shCny? r : 0, ship, memo:$("shMemo").value.trim()};
