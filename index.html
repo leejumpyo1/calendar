@@ -671,7 +671,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.05-9</div>
+    <div class="ver">버전 2026.12.05-10</div>
   </div>
 </div>
 
@@ -1483,11 +1483,20 @@ $("shForm").addEventListener("submit", e=>{
   $("shModal").classList.remove("show");
   shSave("shopItems", doc, prev?"수정했어요":"매입을 기록했어요 📦");
 });
-$("shDel").addEventListener("click", ()=>{
+$("shDel").addEventListener("click", async ()=>{
   if(!shEditing) return;
-  if(S.shopSales.some(x=>x.place===shEditing)){ toast("판매 기록이 있는 상품이에요. 판매 기록을 먼저 지워 주세요."); return; }
-  if(!shDelArmed){ shDelArmed=true; $("shDel").classList.add("arm"); $("shDel").textContent="한 번 더 누르면 삭제"; return; }
-  const id=shEditing; $("shModal").classList.remove("show"); shDelete("shopItems", id);
+  const id=shEditing, linked=S.shopSales.filter(x=>x.place===id);
+  if(!shDelArmed){ shDelArmed=true; $("shDel").classList.add("arm");
+    $("shDel").textContent = linked.length ? "한 번 더 누르면 판매 "+linked.length+"건과 함께 삭제" : "한 번 더 누르면 삭제"; return; }
+  $("shModal").classList.remove("show");
+  const bItems=S.shopItems.slice(), bSales=S.shopSales.slice();
+  S.shopItems=S.shopItems.filter(x=>x.id!==id); S.shopSales=S.shopSales.filter(x=>x.place!==id); render(); pending++;
+  try{
+    for(const s0 of linked){ const r=await api("POST",{action:"delete",id:s0.id}); if(!r||!r.ok) throw 0; }
+    const r=await api("POST",{action:"delete",id}); if(!r||!r.ok) throw 0;
+    toast(linked.length ? "상품과 판매 기록을 삭제했어요" : "삭제했어요"); cacheEvents();
+  }catch(err){ S.shopItems=bItems; S.shopSales=bSales; render(); toast("삭제하지 못했어요. 인터넷 연결을 확인해 주세요."); }
+  finally{ pending--; }
 });
 // --- 판매
 let ssEditing=null, ssDelArmed=false;
