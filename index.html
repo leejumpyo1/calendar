@@ -671,7 +671,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.05-10</div>
+    <div class="ver">버전 2026.12.07</div>
   </div>
 </div>
 
@@ -1280,9 +1280,9 @@ function renderMoney(){
       '<div class="m-chart">'+g+'</div><div class="m-tip">'+tip+'</div>'+
       '<div class="m-leg"><span><i style="background:#3182F6"></i>수입</span><span><i style="background:#F04452"></i>지출</span><span><i style="background:#7B61FF;height:3px;vertical-align:.15rem"></i>남은 돈(누적)</span></div>'+
     '</section>'+
+    '<div class="m-add"><button class="m-add-in" data-madd="in">＋ 수입</button><button class="m-add-out" data-madd="out">－ 지출</button></div>'+
     (cats.length?'<section class="card mo"><div class="m-h">어디에 썼나요 <small>지출 '+won(tout)+'</small></div>'+cats.map(([c,v])=>
       '<div class="m-cat"><span class="e">'+(MEMO_[c]||"📦")+'</span><div class="m"><div class="n"><span>'+esc(c)+'<em>'+Math.round(v/tout*100)+'%</em></span><span>'+won(v)+'</span></div><div class="bar"><i style="width:'+(v/cmx*100)+'%"></i></div></div></div>').join("")+'</section>':'')+
-    '<div class="m-add"><button class="m-add-in" data-madd="in">＋ 수입</button><button class="m-add-out" data-madd="out">－ 지출</button></div>'+
     '<section class="card mo"><div class="m-h">내역 <small>'+items.length+'건'+(S.mP==="year"&&Object.keys(days).length>10?' · 최근 10일':'')+'</small></div>'+
       (keys.length?keys.map(k=>{ const L2=days[k], net=L2.reduce((a,e)=>a+(e.kind==="in"?e.amount:-e.amount),0);
         return '<div class="m-day"><span>'+fmtLong(k)+'</span><span>'+(net>0?'+':'')+won(net)+'</span></div>'+
