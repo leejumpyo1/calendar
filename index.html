@@ -321,6 +321,7 @@ input,textarea,select{font-family:inherit;color:inherit}
 .thx-in::placeholder{color:var(--faint)}
 .thx-txt{flex:1;font-size:1rem;padding:.4rem 0;overflow-wrap:anywhere}
 .thx-empty{color:var(--faint);font-size:.95rem;padding:.4rem 0}
+.thx-more{display:block;width:100%;margin-top:.35rem;border:1.5px dashed var(--line);background:none;border-radius:10px;padding:.45rem;font-size:.88rem;font-weight:700;color:var(--sub)}
 .thx-saved{font-size:.75rem;color:var(--faint);text-align:right;min-height:1rem}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:.3rem}
 .wk{border:1.5px solid transparent;background:#F7F8FA;border-radius:12px;padding:.4rem 0;display:flex;flex-direction:column;align-items:center;gap:.3rem}
@@ -765,7 +766,7 @@ body.fit .upc{margin-top:.6rem}
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.10</div>
+    <div class="ver">버전 2026.12.10-2</div>
   </div>
 </div>
 
@@ -1107,8 +1108,10 @@ function applyExtras(arr){
   if(thxDirty){ const k=thxDirty; const mine=S.thanks.get(k); if(mine) th.set(k,mine); }
   S.thanks = th; S.prayers = pr; S.money = mo; S.bdays = bd; S.shopItems = si; S.shopSales = ss; S.tuStudents = ts; S.tuLessons = tl; S.tuPays = tp; BD_CACHE.clear();
 }
-const thxLines = doc => doc ? String(doc.note||"").split("\n").slice(0,3) : [];
+const thxLines = doc => doc ? String(doc.note||"").split("\n").slice(0,20) : [];
 const thxCount = doc => thxLines(doc).filter(x=>x.trim()).length;
+const thxCntLab = n => n>3 ? n+"개 ✨" : n+"/3";
+const thxRowHTML = (i,v) => '<div class="thx-row"><span class="thx-n">'+(i+1)+'</span><textarea class="thx-in" rows="1" data-i="'+i+'" maxlength="300" placeholder="'+(["오늘 감사한 일","또 감사한 일","하나 더 감사한 일"][i]||"감사한 일 하나 더")+'">'+esc(v||"")+'</textarea></div>';
 function thxStreak(who){
   let d = todayStr(), n = 0;
   if(!thxCount(S.thanks.get(d+"|"+who))) d = addDays(d,-1);   // 오늘 아직 안 썼으면 어제부터
@@ -1124,8 +1127,9 @@ function renderThanks(){
   const myL = thxLines(myDoc), otL = thxLines(otDoc).filter(x=>x.trim());
   const card = (who, body, cnt) =>
     '<div class="thx-card '+who+'"><div class="thx-top"><span class="who '+who+'">'+WHO[who]+'</span>'+
-    '<span class="thx-cnt">'+cnt+'/3</span><span class="thx-streak">'+(thxStreak(who)?'🔥 '+thxStreak(who)+'일 연속':'')+'</span></div>'+body+'</div>';
-  const mine = [0,1,2].map(i=>'<div class="thx-row"><span class="thx-n">'+(i+1)+'</span><textarea class="thx-in" rows="1" data-i="'+i+'" maxlength="300" placeholder="'+["오늘 감사한 일","또 감사한 일","하나 더 감사한 일"][i]+'">'+esc(myL[i]||"")+'</textarea></div>').join("");
+    '<span class="thx-cnt">'+thxCntLab(cnt)+'</span><span class="thx-streak">'+(thxStreak(who)?'🔥 '+thxStreak(who)+'일 연속':'')+'</span></div>'+body+'</div>';
+  const myN = Math.max(3, (()=>{ let k=myL.length; while(k>3 && !(myL[k-1]||"").trim()) k--; return k; })());
+  const mine = Array.from({length:myN},(_,i)=>thxRowHTML(i,myL[i])).join("") + '<button type="button" class="thx-more" data-thxmore="1">＋ 감사 더하기</button>';
   const theirs = otL.length ? otL.map((x,i)=>'<div class="thx-row"><span class="thx-n">'+(i+1)+'</span><span class="thx-txt">'+esc(x)+'</span></div>').join("")
                             : '<div class="thx-empty">아직 안 썼어요</div>';
   // 최근 7일
@@ -1176,6 +1180,7 @@ wrap.addEventListener("keydown", e=>{
 async function saveThanks(d){
   if(!ME){ askWho(); return; }
   const lines = [...wrap.querySelectorAll(".thx-in")].map(x=>x.value.replace(/\s*\n\s*/g," ").trim());
+  while(lines.length>3 && !lines[lines.length-1]) lines.pop();
   if(!lines.length) return;
   const key = d+"|"+ME, prev = S.thanks.get(key), id = "thx-"+d+"-"+ME, now = Date.now();
   const empty = !lines.some(Boolean);
@@ -1187,7 +1192,7 @@ async function saveThanks(d){
     if(!res || !res.ok) throw new Error(res && res.error || "fail");
     if(thxDirty===key) thxDirty=null;
     cacheEvents(); const sv=$("thxSaved"); if(sv) sv.textContent = "저장했어요 ✓";
-    const cnt = wrap.querySelector(".thx-card."+ME+" .thx-cnt"); if(cnt) cnt.textContent = lines.filter(Boolean).length+"/3";
+    const cnt = wrap.querySelector(".thx-card."+ME+" .thx-cnt"); if(cnt) cnt.textContent = thxCntLab(lines.filter(Boolean).length);
   }catch(err){ toast("저장하지 못했어요. 인터넷 연결을 확인해 주세요."); }
   finally{ pending--; }
 }
@@ -1252,6 +1257,8 @@ function renderPrayer(){
 wrap.addEventListener("click", e=>{
   const nav = e.target.closest("[data-thxnav]");
   if(nav){ const d=addDays(S.thxDate||todayStr(), Number(nav.dataset.thxnav)); if(d<=todayStr()){ S.thxDate=d; render(); } return; }
+  const more = e.target.closest("[data-thxmore]");
+  if(more){ const n=wrap.querySelectorAll(".thx-in").length; more.insertAdjacentHTML("beforebegin", thxRowHTML(n,"")); const ni=wrap.querySelector('.thx-in[data-i="'+n+'"]'); if(ni){ fitThx(ni); ni.focus(); } return; }
   const md = e.target.closest("[data-thxmode]"); if(md){ S.thxMode = md.dataset.thxmode; render(); window.scrollTo({top:0}); return; }
   const tw = e.target.closest("[data-thxwho]"); if(tw){ S.thxWho = tw.dataset.thxwho; render(); return; }
   const wk = e.target.closest("[data-thx]"); if(wk){ S.thxDate = wk.dataset.thx; S.thxMode="day"; render(); window.scrollTo({top:0}); return; }
