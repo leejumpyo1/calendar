@@ -505,7 +505,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .tu-rec .t{flex:1;font-size:.92rem;font-weight:500}
 .tu-x{border:0;background:none;color:var(--faint);font-size:.8rem;font-weight:700;padding:.2rem .4rem}
 .tu-x.arm{color:#fff;background:var(--sun);border-radius:8px}
-.tu-acts{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:.35rem}
+.tu-acts{display:grid;grid-template-columns:1fr;gap:.35rem}
 .tu-a{border:0;border-radius:12px;padding:.75rem .2rem;font-weight:700;font-size:.9rem;background:#EEF1F4;color:var(--ink)}
 .tu-a.ok{background:#2E8B83;color:#fff}
 .tu-pay{width:100%;margin-top:.45rem;border:0;border-radius:12px;padding:.75rem;font-weight:700;font-size:.95rem;background:#F07C00;color:#fff}
@@ -627,7 +627,8 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
     <div class="f"><label>수업 시간 (매주)</label><div id="tfSlots"></div><button type="button" class="tu-addslot" id="tfAddSlot">＋ 요일 추가</button></div>
     <div class="row2"><div class="f"><label for="tfBirth">생일</label><input id="tfBirth" type="date"></div>
       <div class="f"><label for="tfLevel">한국어 수준</label><select id="tfLevel"></select></div></div>
-    <div class="f"><label for="tfCity">사는 곳 (도시)</label><input id="tfCity" maxlength="40" placeholder="예: 모스크바, 알마티"></div>
+    <div class="row2"><div class="f"><label for="tfHome">출신 (나라)</label><input id="tfHome" maxlength="40" placeholder="예: 러시아, 우즈베키스탄"></div>
+      <div class="f"><label for="tfCity">사는 곳 (도시)</label><input id="tfCity" maxlength="40" placeholder="예: 모스크바"></div></div>
     <div class="f"><label for="tfMemo">수업 메모</label><textarea id="tfMemo" maxlength="2000" style="min-height:4rem" placeholder="교재, 목표 등"></textarea></div>
     <div class="mbtns"><button type="button" class="del" id="tfDel">삭제</button><button type="button" class="cancel" id="tfCancel">취소</button><button type="submit" class="save">저장</button></div>
   </form>
@@ -761,7 +762,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.09</div>
+    <div class="ver">버전 2026.12.09-2</div>
   </div>
 </div>
 
@@ -1645,7 +1646,7 @@ const TU_COLORS=["#E0BBE4","#FFD59E","#A8E6CF","#AFCBFF","#FFB3BA","#CFD8DC"];
 const TU_LEVELS=["입문","1급","2급","3급","4급","5급","6급"];
 const TU_ST={normal:"정상수업", makeup:"보강", absent:"결석", cancel:"휴강"};
 const tuS = e => { const j=jparse(e.note); return {id:e.id, name:e.title, place:e.place||"온라인", count:Math.max(1,Number(j.count)||10), fee:Number(j.fee)||0,
-  color:j.color||TU_COLORS[0], slots:Array.isArray(j.slots)?j.slots.filter(x=>x&&x.time):[], start:j.start||e.date||todayStr(), birth:j.birth||"", city:j.city||"", level:j.level||"", memo:j.memo||""}; };
+  color:j.color||TU_COLORS[0], slots:Array.isArray(j.slots)?j.slots.filter(x=>x&&x.time):[], start:j.start||e.date||todayStr(), birth:j.birth||"", home:j.home||"", city:j.city||"", level:j.level||"", memo:j.memo||""}; };
 const tuL = e => { const j=jparse(e.note); return {id:e.id, stu:e.place, date:e.date, time:e.time||"", status:TU_ST[j.status]?j.status:"normal", dur:Number(j.dur)||60}; };
 const tuP = e => { const j=jparse(e.note); return {id:e.id, stu:e.place, date:e.date, amount:Number(j.amount)||0}; };
 const tuSlotLab = x => DOW[Number(x.dow)]+" "+fmtTime(x.time)+'<i>|</i>'+(Number(x.dur)||60)+"분";
@@ -1705,11 +1706,11 @@ function tuCalHTML(st){
   return '<section class="card mo">'+
     '<div class="m-nav" style="margin-top:0"><button class="nav" data-tunav="-1">‹</button><div class="m-ttl">'+y+'년 '+(m+1)+'월</div><button class="nav" data-tunav="1">›</button></div>'+
     '<div class="tu-dow">'+DOW.map(x=>'<span>'+x+'</span>').join("")+'</div><div class="tu-grid">'+cells+'</div>'+
-    '<div class="tu-leg"><span><span class="tu-dot"></span>예정</span><span><span class="tu-b">1</span>수업(회차)</span><span><span class="tu-b abs">결</span>결석</span><span><span class="tu-b cxl">휴</span>휴강</span><span><span class="tu-pm" style="position:static">₩</span>수업료</span></div>'+
+    '<div class="tu-leg"><span><span class="tu-dot"></span>예정</span><span><span class="tu-b">1</span>수업(회차)</span><span><span class="tu-pm" style="position:static">₩</span>수업료</span></div>'+
   '</section>'+
   '<section class="card mo"><div class="tu-dayh"><b>'+fmtLong(sel)+'</b>'+(slot?'<span>'+tuSlotLab(slot)+'</span>':'')+'</div>'+
     (recs?'<div class="tu-recs">'+recs+'</div>':'')+
-    '<div class="tu-acts"><button class="tu-a ok" data-tust="normal">✓ 정상수업</button><button class="tu-a" data-tust="makeup">보강</button><button class="tu-a" data-tust="absent">결석</button><button class="tu-a" data-tust="cancel">휴강</button></div>'+
+    '<div class="tu-acts"><button class="tu-a ok" data-tust="normal">✓ 수업 완료</button></div>'+
     '<button class="tu-pay" data-tupay="1">💰 수업료 받음</button>'+
   '</section>';
 }
@@ -1720,7 +1721,6 @@ function tuPayHTML(st){
   const row=(l,v)=>'<div class="tu-stat"><span>'+l+'</span><b>'+v+'</b></div>';
   return '<section class="card mo"><div class="m-h">기초 통계</div>'+
     row("총 수업 횟수",done.length+"회")+row("총 수업료",won(P.reduce((a,p)=>a+p.amount,0)))+row("지급 횟수",P.length+"회")+
-    row("보강 횟수",L.filter(l=>l.status==="makeup").length+"회")+row("휴강 횟수",L.filter(l=>l.status==="cancel").length+"회")+row("결석 횟수",L.filter(l=>l.status==="absent").length+"회")+
     row("수업을 한 기간",months?months+"개월":"-")+'</section>'+
   '<section class="card mo"><div class="m-h">수업료 <small>오래된 순서</small></div>'+
     (P.length?P.map(p=>'<div class="tu-stat"><span>'+parse(p.date).getFullYear()+'년 '+(parse(p.date).getMonth()+1)+'월 '+parse(p.date).getDate()+'일</span><b>'+won(p.amount)+'</b><button class="tu-x" data-tudel="'+esc(p.id)+'" data-tukind="tuPays">삭제</button></div>').join("")
@@ -1732,7 +1732,7 @@ function tuInfoHTML(st){
   const r=(ic,l,v)=>'<div class="tu-irow"><span class="ic">'+ic+'</span><span class="l">'+l+'</span><b>'+v+'</b></div>';
   return '<section class="card mo"><div class="m-h">기본 정보</div>'+
     r("🔁","회차",st.count+"회")+r("💳","수업료",won(st.fee))+r("📍","장소",esc(st.place))+
-    r("🎂","생일",bd)+r("🏙️","사는 곳",esc(st.city||"-"))+r("🇰🇷","한국어 수준",esc(st.level||"-"))+'</section>'+
+    r("🎂","생일",bd)+r("🌏","출신",esc(st.home||"-"))+r("🏙️","사는 곳",esc(st.city||"-"))+r("🇰🇷","한국어 수준",esc(st.level||"-"))+'</section>'+
   '<section class="card mo"><div class="m-h">수업 일정</div><div class="tu-sch"><div>'+parse(st.start).getFullYear()+'년 '+fmtLong(st.start)+' ~</div>'+
     (st.slots.length?'<div class="tu-slots"><span class="tu-ic">🕒</span>'+st.slots.map(x=>'<span class="tu-chip">'+tuSlotLab(x)+'</span>').join("")+'</div>':'<div class="tu-muted">정해진 요일이 없어요</div>')+'</div></section>'+
   '<section class="card mo"><div class="m-h">수업 메모</div>'+(st.memo?'<div class="tu-memo">'+esc(st.memo)+'</div>':'<div class="tu-muted">메모가 없어요</div>')+'</section>'+
@@ -1791,7 +1791,7 @@ function openTuForm(id){
   $("tfTitle").textContent = st?"학생 정보 수정":"학생 추가";
   $("tfName").value=st?st.name:""; $("tfCount").value=st?st.count:"10"; $("tfFee").value=st&&st.fee?st.fee.toLocaleString("ko-KR"):"";
   $("tfPlace").value=st?st.place:"온라인"; $("tfStart").value=st?st.start:todayStr();
-  $("tfBirth").value=st?st.birth:""; $("tfCity").value=st?st.city:""; $("tfLevel").value=st?st.level:""; $("tfMemo").value=st?st.memo:"";
+  $("tfBirth").value=st?st.birth:""; $("tfCity").value=st?st.city:""; $("tfHome").value=st?st.home:""; $("tfLevel").value=st?st.level:""; $("tfMemo").value=st?st.memo:"";
   tuColor=st?st.color:TU_COLORS[S.tuStudents.length%TU_COLORS.length]; tuColorsDraw();
   $("tfSlots").innerHTML=(st&&st.slots.length?st.slots:[null]).map(tuSlotRow).join("");
   $("tfDel").style.display=doc?"":"none"; tuStDelArm=false; $("tfDel").classList.remove("arm"); $("tfDel").textContent="삭제";
@@ -1810,7 +1810,7 @@ $("tfForm").addEventListener("submit", e=>{
   const slots=[...$("tfSlots").querySelectorAll(".tu-srow")].map(r=>({dow:Number(r.querySelector(".sd").value), time:r.querySelector(".stm").value, dur:Number(r.querySelector(".sdu").value)})).filter(x=>x.time);
   const prev=tuEditing?S.tuStudents.find(x=>x.id===tuEditing):null, now=Date.now();
   const note={count:Math.max(1,Math.round(numOf($("tfCount")))||10), fee:numOf($("tfFee")), color:tuColor, slots, start:$("tfStart").value||todayStr(),
-    birth:$("tfBirth").value||"", city:$("tfCity").value.trim(), level:$("tfLevel").value, memo:$("tfMemo").value.trim()};
+    birth:$("tfBirth").value||"", home:$("tfHome").value.trim(), city:$("tfCity").value.trim(), level:$("tfLevel").value, memo:$("tfMemo").value.trim()};
   const doc={id:prev?prev.id:"ts"+newId(), type:"tutor_student", title:name, date:note.start, time:"", place:$("tfPlace").value.trim()||"온라인",
     note:JSON.stringify(note), endTime:"", repeat:"", who:"alex", doneOn:{}, by:prev?(prev.by||ME||""):(ME||""), createdAt:prev?(prev.createdAt||now):now, updatedAt:now};
   $("tfModal").classList.remove("show"); shSave("tuStudents", doc, prev?"수정했어요":"학생을 추가했어요 📚");
