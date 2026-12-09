@@ -525,6 +525,8 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .tu-srow select,.tu-srow input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:.5rem .4rem;background:#FAFBFC}
 .tu-srm{border:0;background:none;color:var(--faint);font-size:1rem}
 .tu-addslot{border:1.5px dashed var(--line);background:#fff;border-radius:10px;padding:.45rem;width:100%;font-weight:700;color:var(--sub);font-size:.88rem}
+.day-empty{flex:1 0 100%;border:1.5px dashed var(--line);background:none;border-radius:12px;padding:.6rem .8rem;color:var(--sub);font-size:.92rem;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.fit .upc{margin-top:.6rem}
 .toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(20px);background:#191F28;color:#fff;padding:.7rem 1.1rem;border-radius:12px;font-size:.95rem;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -763,7 +765,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.09-3</div>
+    <div class="ver">버전 2026.12.10</div>
   </div>
 </div>
 
@@ -999,7 +1001,7 @@ function renderMonth(){
         '<button class="plus" data-add="task" aria-label="추가">+</button>'+
       '</div>'+
       bdayBanner(sel)+
-      '<div class="list" id="dayList">'+(selEvs.length ? selEvs.map(e=>evCardHTML(e,sel)).join("") : '<div class="empty"><b>🗓️</b>이 날은 비어 있어요.<br>＋ 를 눌러 추가해 보세요.</div>')+'</div>'+
+      '<div class="list" id="dayList">'+(selEvs.length ? selEvs.map(e=>evCardHTML(e,sel)).join("") : '<button class="day-empty" data-add="task">＋ 를 눌러 일정을 추가해 보세요</button>')+'</div>'+
       (selEvs.length>1 ? '<div class="dots-nav show" id="dayDots">'+selEvs.map((e,i)=>'<i'+(i===0?' class="on"':'')+'></i>').join("")+'</div>' : '')+
       upcomingHTML(sel)+
     '</section>';
