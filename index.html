@@ -466,17 +466,18 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .tu-addst{margin-left:auto;border:0;background:#FFB800;color:#191F28;font-weight:700;border-radius:12px;padding:.55rem .9rem;font-size:.95rem}
 .tu-card{padding:1rem;cursor:pointer}
 .tu-h{display:flex;align-items:center;gap:.5rem}
-.tu-h b{font-size:1.25rem}
+.tu-h b{font-size:1.2rem;flex:none}
+.tu-h{flex-wrap:nowrap;margin-bottom:.45rem}
 .tu-color{width:1.6rem;height:1.6rem;border-radius:8px;flex:none;margin-left:auto;border:1px solid rgba(0,0,0,.06)}
 .tu-dh .tu-color{margin-left:0;width:1.1rem;height:1.1rem;border-radius:5px}
 .tu-bd{font-size:.78rem;font-weight:700;color:var(--wang);background:#FFF0F5;border-radius:999px;padding:.1rem .5rem}
-.tu-info{display:flex;gap:.9rem;flex-wrap:wrap;margin:.45rem 0;font-size:.95rem}
+.tu-info{display:flex;gap:.55rem;flex-wrap:wrap;font-size:.8rem;color:var(--sub);min-width:0}
 .tu-slots{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin:.3rem 0}
 .tu-ic{font-size:1rem}
 .tu-chip{border:1.5px solid var(--line);border-radius:12px;padding:.3rem .65rem;font-size:.88rem;background:#fff;white-space:nowrap}
 .tu-chip i{font-style:normal;color:var(--faint);margin:0 .35rem}
-.tu-next{display:flex;flex-direction:column;gap:.3rem;margin:.5rem 0 .6rem;font-size:.85rem;color:var(--sub)}
-.tu-next .tu-chip{align-self:flex-start;color:var(--ink);background:#F7F8FA}
+.tu-next{display:flex;align-items:center;gap:.4rem;margin:.35rem 0 .55rem}
+.tu-next .tu-chip{color:var(--ink);background:#FFF8E1;border-color:#FFE08A;font-weight:700}
 .tu-prog{position:relative;height:1.4rem;border-radius:999px;background:#FFEFC2;overflow:hidden;margin-top:.4rem;border-top:1px solid var(--line)}
 .tu-prog i{position:absolute;left:0;top:0;bottom:0;background:#FFB800;border-radius:999px}
 .tu-prog span{position:relative;display:block;text-align:center;font-weight:700;font-size:.85rem;line-height:1.4rem}
@@ -762,7 +763,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.09-2</div>
+    <div class="ver">버전 2026.12.09-3</div>
   </div>
 </div>
 
@@ -1677,10 +1678,10 @@ function renderTutorList(){
     (list.length ? list.map(st=>{
       const nx=tuNext(st), pg=tuProg(st), bd=tuBday(st);
       return '<section class="card tu-card" data-tustu="'+esc(st.id)+'">'+
-        '<div class="tu-h"><b>'+esc(st.name)+'</b>'+(bd!=null&&bd<=7?'<span class="tu-bd">🎂 '+(bd===0?'오늘':'D-'+bd)+'</span>':'')+'<span class="tu-color" style="background:'+st.color+'"></span></div>'+
-        '<div class="tu-info"><span>🔁 '+st.count+'회</span><span>💳 '+won(st.fee)+'</span><span>📍 '+esc(st.place)+'</span></div>'+
+        '<div class="tu-h"><b>'+esc(st.name)+'</b>'+(bd!=null&&bd<=7?'<span class="tu-bd">🎂 '+(bd===0?'오늘':'D-'+bd)+'</span>':'')+
+          '<span class="tu-info"><span>🔁'+st.count+'회</span><span>💳'+mshort(st.fee)+'원</span><span>📍'+esc(st.place)+'</span></span><span class="tu-color" style="background:'+st.color+'"></span></div>'+
         (st.slots.length?'<div class="tu-slots"><span class="tu-ic">🕒</span>'+st.slots.map(x=>'<span class="tu-chip">'+tuSlotLab(x)+'</span>').join("")+'</div>':'')+
-        (nx?'<div class="tu-next"><span>예정</span><span class="tu-chip">'+relDay(nx.d)+' '+fmtTime(nx.slot.time)+'<i>|</i>'+(Number(nx.slot.dur)||60)+'분</span></div>':'')+
+        (nx?'<div class="tu-next"><span class="tu-ic" title="다음 수업">⏭️</span><span class="tu-chip nx">'+relDay(nx.d)+' '+fmtTime(nx.slot.time)+'<i>|</i>'+(Number(nx.slot.dur)||60)+'분</span></div>':'')+
         '<div class="tu-prog"><i style="width:'+(pg/st.count*100)+'%"></i><span>'+pg+' / '+st.count+'</span></div>'+
       '</section>'; }).join("")
     : '<section class="card mo"><div class="empty"><b>📚</b>아직 학생이 없어요.<br>＋ 학생 으로 추가해 보세요.</div></section>');
