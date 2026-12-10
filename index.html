@@ -539,6 +539,22 @@ body.fit .upc{margin-top:.6rem}
 .c-part .e{width:2.1rem;height:2.1rem;border-radius:11px;background:#F2F4F6;display:grid;place-items:center;flex:none}
 .c-part .m{flex:1;display:flex;flex-direction:column} .c-part .m b{font-size:.95rem} .c-part small{font-size:.75rem;color:var(--sub)}
 .c-since{display:flex;flex-direction:column;align-items:flex-end} .c-since b{font-size:.9rem}
+button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F6;font:inherit;color:inherit;text-align:left;flex-wrap:wrap;cursor:pointer}
+.c-part .c-bar{flex:0 0 100%;height:5px;border-radius:3px;background:#F2F4F6;overflow:hidden;margin:.15rem 0 .1rem}
+.c-part .c-bar i{display:block;height:100%;border-radius:3px;background:#20C997}
+.c-part.soon .c-bar i{background:#FF9F0A} .c-part.due .c-bar i{background:#F04452}
+.c-part.soon .c-since b{color:#E08600} .c-part.due .c-since b{color:#F04452} .c-part.ok .c-since b{color:#12A27A}
+.c-part.due .e{background:#FFEBEE} .c-part.soon .e{background:#FFF4E0}
+.c-cfg{margin-left:auto;border:0;background:#F2F4F6;border-radius:10px;padding:.3rem .6rem;font:inherit;font-size:.8rem;color:var(--sub);font-weight:600}
+.c-note{font-size:.72rem;color:var(--sub);margin-top:.6rem;line-height:1.4}
+.c-alert{border-radius:16px;padding:.75rem .9rem;margin:0 0 .75rem;font-size:.9rem;line-height:1.5;background:#FFF4E0;color:#8A5200}
+.c-alert.due{background:#FFEBEE;color:#B3261E} .c-alert b{font-weight:700}
+.cc-row{display:flex;align-items:center;gap:.5rem;padding:.35rem 0;border-bottom:1px solid #F2F4F6}
+.cc-row .n{flex:1;font-size:.92rem} .cc-row input{width:5.2rem;text-align:right;padding:.45rem .5rem} .cc-row span.u{font-size:.75rem;color:var(--sub);width:1.8rem}
+.gear{position:relative} .gear.dot::after{content:"";position:absolute;top:.3rem;right:.3rem;width:.5rem;height:.5rem;border-radius:50%;background:#F04452}
+.c-badge{display:inline-block;margin-left:.35rem;background:#F04452;color:#fff;border-radius:9px;font-size:.7rem;padding:0 .4rem;font-weight:700;vertical-align:middle}
+.cr-r{padding:.5rem 0;border-bottom:1px solid #F2F4F6;font-size:.95rem} .cr-r small{display:block;color:var(--sub);font-size:.78rem}
+.cr-r.due b{color:#F04452} .cr-r.soon b{color:#E08600}
 .toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(20px);background:#191F28;color:#fff;padding:.7rem 1.1rem;border-radius:12px;font-size:.95rem;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -643,6 +659,24 @@ body.fit .upc{margin-top:.6rem}
     <div class="f"><label for="cfMemo">메모 (선택)</label><input id="cfMemo" maxlength="60" placeholder="예: 셀프주유, 타이어 4개"></div>
     <div class="mbtns"><button type="button" class="del" id="cfDel">삭제</button><button type="button" class="cancel" id="cfCancel">취소</button><button type="submit" class="save">저장</button></div>
   </form>
+</div>
+
+<div class="back" id="ccModal">
+  <form class="modal" id="ccForm" autocomplete="off">
+    <div class="mhead"><h3 id="ccTitle">⚙ 교체 주기</h3></div>
+    <div style="font-size:.78rem;color:var(--sub);margin:-.2rem 0 .5rem">둘 중 먼저 오는 쪽으로 알려 드려요. 0 또는 빈칸 = 사용 안 함</div>
+    <div id="ccList"></div>
+    <div class="mbtns"><button type="button" class="cancel" id="ccReset">기본값</button><button type="button" class="cancel" id="ccCancel">취소</button><button type="submit" class="save">저장</button></div>
+  </form>
+</div>
+
+<div class="back" id="carRem" style="align-items:center">
+  <div class="modal" style="border-radius:24px;max-width:380px;text-align:center">
+    <div style="font-size:2.4rem">🔧</div>
+    <h3 style="margin:.2rem 0 .8rem">차 관리 알림</h3>
+    <div id="carRemList" style="text-align:left"></div>
+    <div class="mbtns"><button type="button" class="cancel" id="carRemGo">자세히 보기</button><button type="button" class="save" id="carRemOk">확인</button></div>
+  </div>
 </div>
 
 <div class="back" id="tfModal">
@@ -792,7 +826,7 @@ body.fit .upc{margin-top:.6rem}
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.10-3</div>
+    <div class="ver">버전 2026.12.10-4</div>
   </div>
 </div>
 
@@ -896,7 +930,7 @@ const S = {
   shopSales: [],
   shCur: null,
   shShowSold: false,
-  cars: [], cCar: null, cP: "month", cCur: null, cSel: -1,
+  cars: [], carCfg: [], cCar: null, cP: "month", cCur: null, cSel: -1,
   tuStudents: [], tuLessons: [], tuPays: [], tuStu: null, tuTab: "cal", tuCur: null, tuSel: null,
   mP: "month",
   mCur: null,
@@ -1106,6 +1140,7 @@ function render(){
   // 감사 입력 중에는 화면을 다시 그리지 않기 (포커스 유지)
   if(S.view==="thanks" && document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("thx-in")) return;
   document.body.classList.toggle("fit", S.view==="month");
+  try{ syncCarBadge(); }catch(_){}
   if(S.view==="month") renderMonth();
   else if(S.view==="thanks") renderThanks();
   else if(S.view==="prayer") renderPrayer();
@@ -1119,7 +1154,7 @@ function render(){
 /* ---------- swipe months on touch ---------- */
 /* ================= 우리 감사 · 우리 기도 ================= */
 function applyExtras(arr){
-  const th = new Map(), pr = [], mo = [], bd = [], si = [], ss = [], ts = [], tl = [], tp = [], cl = [];
+  const th = new Map(), pr = [], mo = [], bd = [], si = [], ss = [], ts = [], tl = [], tp = [], cl = [], cc = [];
   (Array.isArray(arr)?arr:[]).forEach(e=>{
     if(!e || !e.id) return;
     if(e.type==="thanks" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && (e.who==="alex"||e.who==="wang")) th.set(e.date+"|"+e.who, e);
@@ -1129,13 +1164,14 @@ function applyExtras(arr){
     else if(e.type==="tutor_student" && e.title) ts.push(e);
     else if(e.type==="tutor_lesson" && e.place && /^\d{4}-\d{2}-\d{2}$/.test(e.date)) tl.push(e);
     else if(e.type==="car_log" && e.place && /^\d{4}-\d{2}-\d{2}$/.test(e.date)) cl.push(e);
+    else if(e.type==="car_cfg" && e.place) cc.push(e);
     else if(e.type==="tutor_pay" && e.place && /^\d{4}-\d{2}-\d{2}$/.test(e.date)) tp.push(e);
     else if(e.type==="bday" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && e.title) bd.push(e);
     else if(e.type==="money" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && Number(e.note)>0) mo.push(e);
   });
   // 입력 중인 내 감사는 서버 값으로 덮어쓰지 않기
   if(thxDirty){ const k=thxDirty; const mine=S.thanks.get(k); if(mine) th.set(k,mine); }
-  S.thanks = th; S.prayers = pr; S.money = mo; S.bdays = bd; S.shopItems = si; S.shopSales = ss; S.cars = cl; S.tuStudents = ts; S.tuLessons = tl; S.tuPays = tp; BD_CACHE.clear();
+  S.thanks = th; S.prayers = pr; S.money = mo; S.bdays = bd; S.shopItems = si; S.shopSales = ss; S.cars = cl; S.carCfg = cc; S.tuStudents = ts; S.tuLessons = tl; S.tuPays = tp; BD_CACHE.clear();
 }
 const thxLines = doc => doc ? String(doc.note||"").split("\n").slice(0,20) : [];
 const thxCount = doc => thxLines(doc).filter(x=>x.trim()).length;
@@ -1682,9 +1718,32 @@ $("ssDel").addEventListener("click", ()=>{
 
 /* ================= 🚗 우리 차 관리 (설정 메뉴) ================= */
 const CARS = {sm5:{name:"SM5", ic:"🚗", owner:"alex"}, ray:{name:"레이", ic:"🚙", owner:"wang"}};
-const C_SVC = [["🛢️","엔진오일"],["🛞","타이어"],["🛑","브레이크"],["🔋","배터리"],["🧽","세차"],["🪟","와이퍼"],["📋","정기검사"],["🛡️","보험·세금"],["🅿️","주차·통행료"],["🔧","수리"],["📦","기타"]];
+const C_SVC = [["🛢️","엔진오일"],["🛞","타이어"],["🛑","브레이크"],["🔋","배터리"],["🧽","세차"],["🪟","와이퍼"],["🌬️","에어컨필터"],["📋","정기검사"],["🛡️","보험·세금"],["🅿️","주차·통행료"],["🔧","수리"],["📦","기타"]];
 const C_EMO = Object.fromEntries(C_SVC.map(([e,n])=>[n,e]));
-const C_TRACK = ["엔진오일","타이어","브레이크","배터리"];
+// 기본 교체 주기 [km, 개월] (0 = 사용 안 함) — 일반 권장값, 설정에서 차별로 변경 가능
+const C_DEF = {"엔진오일":{sm5:[10000,12], ray:[7000,12]}, "에어컨필터":[10000,12], "와이퍼":[0,12], "타이어":[50000,60], "브레이크":[40000,0], "배터리":[0,36], "정기검사":[0,24], "보험·세금":[0,12]};
+const C_TRACK = Object.keys(C_DEF);
+function cDef(car,cat){ const d=C_DEF[cat]; return Array.isArray(d)?d:d[car]; }
+function cInt(car,cat){ const doc=S.carCfg.find(x=>x.place===car), j=doc?jparse(doc.note):{}; const v=j[cat]; return Array.isArray(v)?[Number(v[0])||0,Number(v[1])||0]:cDef(car,cat); }
+function cAddMo(d,n){ const x=parse(d); const day=x.getDate(); const r=new Date(x.getFullYear(), x.getMonth()+n, 1); r.setDate(Math.min(day, new Date(r.getFullYear(), r.getMonth()+1, 0).getDate())); return dsOf(r); }
+const kmf = n => Math.abs(Math.round(n)).toLocaleString("ko-KR")+"km";
+const dyf = n => { n=Math.abs(n); return n>=60 ? Math.round(n/30.4)+"개월" : n+"일"; };
+function cStatus(car,cat){
+  const t=todayStr(), logs=cLogs(car), last=logs.filter(x=>x.kind==="service"&&x.cat===cat).pop(), [ik,im]=cInt(car,cat);
+  if(!ik && !im) return {cat, lv:"off"};
+  if(!last) return {cat, lv:"none", ik, im};
+  const now=cOdoNow(car), used=(now&&last.odo)?Math.max(0,now.odo-last.odo):null;
+  const due=im?cAddMo(last.date,im):null, leftD=due?dayDiff(t,due):null, leftK=(ik&&used!=null)?ik-used:null;
+  const r=Math.max(leftK!=null?used/ik:0, im?dayDiff(last.date,t)/(dayDiff(last.date,due)||1):0);
+  if(leftK==null && !im) return {cat, lv:"na", last, ik, im};
+  return {cat, lv: r>=1?"due":(r>=0.85?"soon":"ok"), r, last, leftK, leftD, ik, im, used};
+}
+function cLeftTxt(st){
+  const a=[]; if(st.leftK!=null) a.push(kmf(st.leftK)+(st.leftK>=0?" 남음":" 초과"));
+  if(st.leftD!=null) a.push(dyf(st.leftD)+(st.leftD>=0?" 남음":" 지남"));
+  return a.join(" · ");
+}
+function cAlerts(car){ return C_TRACK.map(c=>cStatus(car,c)).filter(x=>x.lv==="due"||x.lv==="soon"); }
 const cv = e => { const j=jparse(e.note); return {id:e.id, car:e.place, kind:e.repeat==="service"?"service":"fuel", date:e.date, amount:Number(j.amount)||0, liters:Number(j.liters)||0, odo:Number(j.odo)||0, cat:j.cat||"", memo:e.title||"", created:Number(e.createdAt)||0}; };
 function cLogs(car){ return S.cars.map(cv).filter(x=>car==="all"||x.car===car).sort((a,b)=>a.date===b.date?(a.odo-b.odo||a.created-b.created):(a.date<b.date?-1:1)); }
 function cOdoNow(car){ const L=cLogs(car).filter(x=>x.odo); return L.length ? L.reduce((m,x)=>x.odo>m.odo?x:m) : null; }
@@ -1724,20 +1783,30 @@ function renderCar(){
   g+='</svg>';
   const sb=B[S.cSel], tip = sb ? '<b>'+sb.full+'</b> · 주유 <b class="c-f">'+won(sb.f)+'</b> · 정비 <b>'+won(sb.s)+'</b>' : (items.length?'막대를 눌러 보세요':'아래 버튼으로 첫 기록을 남겨 보세요');
   const odoNow = car==="all" ? null : cOdoNow(car);
-  // 소모품 상태
-  let parts='';
+  // 소모품 상태 · 교체 알림
+  let parts='', alert='';
+  const aCars = car==="all" ? Object.keys(CARS) : [car];
+  const AL = []; aCars.forEach(c=>cAlerts(c).forEach(x=>AL.push(Object.assign({car:c},x))));
+  if(AL.length){ const dueN=AL.filter(x=>x.lv==="due"); const pick=dueN.length?dueN:AL;
+    alert='<div class="c-alert'+(dueN.length?' due':'')+'">'+(dueN.length?'⚠️ <b>교체 시기예요</b> · ':'🔔 <b>곧 교체할 때예요</b> · ')+
+      pick.map(x=>(car==="all"?CARS[x.car].name+' ':'')+esc(x.cat)).join(", ")+'</div>'; }
   if(car!=="all"){
-    parts = '<section class="card mo"><div class="m-h">소모품 · 정비 상태</div>'+C_TRACK.map(c=>{
-      const last=all.filter(x=>x.kind==="service"&&x.cat===c).pop();
-      if(!last) return '<div class="c-part"><span class="e">'+C_EMO[c]+'</span><span class="m"><b>'+c+'</b><small>기록 없음</small></span></div>';
-      const days=dayDiff(last.date,t), since = (odoNow && last.odo) ? odoNow.odo-last.odo : null;
-      return '<div class="c-part"><span class="e">'+C_EMO[c]+'</span><span class="m"><b>'+c+'</b><small>'+last.date.slice(2).replace(/-/g,".")+(last.odo?' · '+last.odo.toLocaleString("ko-KR")+'km':'')+'</small></span>'+
-        '<span class="c-since">'+(since!=null?'<b>+'+since.toLocaleString("ko-KR")+'km</b>':'')+'<small>'+days+'일 전</small></span></div>';
-    }).join("")+'</section>';
+    parts = '<section class="card mo"><div class="m-h">소모품 · 교체 알림<button class="c-cfg" data-ccfg="'+car+'">⚙ 주기</button></div>'+C_TRACK.map(c=>{
+      const st=cStatus(car,c), [ik,im]=cInt(car,c);
+      if(st.lv==="off") return '';
+      const per=[ik?kmf(ik):"", im?(im%12===0?(im/12)+"년":im+"개월"):""].filter(Boolean).join(" / ");
+      if(st.lv==="none") return '<button class="c-part" data-cpart="'+esc(c)+'"><span class="e">'+C_EMO[c]+'</span><span class="m"><b>'+c+'</b><small>권장 '+per+' · 기록 없음</small></span><span class="c-since"><small>＋ 기록</small></span></button>';
+      const lastTxt=st.last.date.slice(2).replace(/-/g,".")+(st.last.odo?' · '+st.last.odo.toLocaleString("ko-KR")+'km':'');
+      if(st.lv==="na") return '<button class="c-part" data-cpart="'+esc(c)+'"><span class="e">'+C_EMO[c]+'</span><span class="m"><b>'+c+'</b><small>'+lastTxt+'</small></span><span class="c-since"><small>주행거리를 함께<br>기록하면 계산돼요</small></span></button>';
+      const head = st.lv==="due" ? '교체 시기' : (st.lv==="soon" ? '곧 교체' : '양호');
+      return '<button class="c-part '+st.lv+'" data-cpart="'+esc(c)+'"><span class="e">'+C_EMO[c]+'</span><span class="m"><b>'+c+'</b><small>마지막 '+lastTxt+'</small></span>'+
+        '<span class="c-since"><b>'+head+'</b><small>'+cLeftTxt(st)+'</small></span>'+
+        '<span class="c-bar"><i style="width:'+Math.min(100,Math.round(st.r*100))+'%"></i></span></button>';
+    }).join("")+'<div class="c-note">권장 주기는 일반적인 기준이에요. 차량 설명서나 정비소 안내에 맞게 ⚙ 주기에서 바꿀 수 있어요. 항목을 누르면 교체 기록을 남길 수 있어요.</div></section>';
   }
   const rows=items.slice().reverse();
   wrap.className="wrap";
-  wrap.innerHTML=
+  wrap.innerHTML= alert+
     '<section class="card mo">'+
       '<div class="m-seg c-cars">'+[["sm5","🚗 SM5"],["ray","🚙 레이"],["all","전체"]].map(([v,l])=>'<button data-ccar="'+v+'" class="'+(car===v?'on':'')+'">'+l+'</button>').join("")+'</div>'+
       (odoNow?'<div class="c-odo">📏 현재 <b>'+odoNow.odo.toLocaleString("ko-KR")+' km</b> <small>('+odoNow.date.slice(2).replace(/-/g,".")+' 기준)</small></div>':'')+
@@ -1769,16 +1838,18 @@ wrap.addEventListener("click", e=>{
     S.cSel=-1; render(); return; }
   const b=q("[data-ck]"); if(b){ const i=Number(b.dataset.ck); S.cSel=S.cSel===i?-1:i; render(); return; }
   const a=q("[data-cadd]"); if(a){ openCar(null, a.dataset.cadd); return; }
+  const pt=q("[data-cpart]"); if(pt){ openCar(null, "service", pt.dataset.cpart); return; }
+  const cf=q("[data-ccfg]"); if(cf){ openCarCfg(cf.dataset.ccfg); return; }
   const ed=q("[data-cedit]"); if(ed){ openCar(ed.dataset.cedit); return; }
 });
 let cEditing=null, cKind="fuel", cCarSel="sm5", cCat="엔진오일", cDelArm=false;
 function cSetKind(k){ cKind=k; [...$("cfKind").children].forEach(x=>x.classList.toggle("on",x.dataset.k===k)); $("cfFuel").style.display=k==="fuel"?"":"none"; $("cfSvc").style.display=k==="service"?"":"none"; $("cfTitle").textContent=(cEditing?"":"")+(k==="fuel"?"⛽ 주유":"🔧 정비"); }
 function cSetCar(c){ cCarSel=c; [...$("cfCar").children].forEach(x=>x.classList.toggle("on",x.dataset.c===c)); const o=cOdoNow(c); $("cfOdo").placeholder = o ? "마지막 "+o.odo.toLocaleString("ko-KR")+" km" : "예: 85,000"; }
 function cDrawCats(){ $("cfCats").innerHTML=C_SVC.map(([e,n])=>'<button type="button" data-cc="'+n+'" class="'+(n===cCat?'on':'')+'">'+e+' '+n+'</button>').join(""); }
-function openCar(id, kind){
+function openCar(id, kind, cat){
   const doc=id?S.cars.find(x=>x.id===id):null, x=doc?cv(doc):null; cEditing=doc?doc.id:null;
   cSetKind(x?x.kind:(kind||"fuel")); cSetCar(x?x.car:(S.cCar&&S.cCar!=="all"?S.cCar:(ME==="wang"?"ray":"sm5")));
-  cCat = x&&x.cat ? x.cat : "엔진오일"; cDrawCats();
+  cCat = x&&x.cat ? x.cat : (cat||"엔진오일"); cDrawCats();
   $("cfAmt").value = x&&x.amount ? x.amount.toLocaleString("ko-KR") : ""; $("cfLit").value = x&&x.liters ? x.liters : "";
   $("cfOdo").value = x&&x.odo ? x.odo.toLocaleString("ko-KR") : ""; $("cfMemo").value = x ? x.memo : ""; $("cfDate").value = x ? x.date : todayStr();
   $("cfDel").style.display = doc?"":"none"; cDelArm=false; $("cfDel").classList.remove("arm"); $("cfDel").textContent="삭제";
@@ -1802,6 +1873,48 @@ $("cfForm").addEventListener("submit", e=>{
 $("cfDel").addEventListener("click", ()=>{ if(!cEditing) return;
   if(!cDelArm){ cDelArm=true; $("cfDel").classList.add("arm"); $("cfDel").textContent="한 번 더 누르면 삭제"; return; }
   const id=cEditing; $("cfModal").classList.remove("show"); shDelete("cars", id); });
+
+// --- 교체 주기 설정
+let ccCar="sm5";
+function ccDraw(get){ $("ccList").innerHTML=C_TRACK.map(c=>{ const [k,m]=get(c); return '<div class="cc-row"><span class="n">'+C_EMO[c]+' '+c+'</span>'+
+  '<input data-cck="'+c+'" inputmode="numeric" value="'+(k?k.toLocaleString("ko-KR"):"")+'" placeholder="-"><span class="u">km</span>'+
+  '<input data-ccm="'+c+'" inputmode="numeric" value="'+(m||"")+'" placeholder="-" style="width:3.4rem"><span class="u">개월</span></div>'; }).join(""); }
+function openCarCfg(car){ ccCar=car; $("ccTitle").textContent="⚙ 교체 주기 · "+CARS[car].ic+" "+CARS[car].name; ccDraw(c=>cInt(car,c)); $("ccModal").classList.add("show"); }
+$("ccList").addEventListener("input", e=>{ if(e.target.dataset.cck) fmtInput(e.target); });
+$("ccReset").addEventListener("click", ()=>ccDraw(c=>cDef(ccCar,c)));
+$("ccCancel").addEventListener("click", ()=>$("ccModal").classList.remove("show"));
+$("ccModal").addEventListener("click", e=>{ if(e.target===$("ccModal")) $("ccModal").classList.remove("show"); });
+$("ccForm").addEventListener("submit", e=>{
+  e.preventDefault(); const o={};
+  C_TRACK.forEach(c=>{ o[c]=[numOf($("ccList").querySelector('[data-cck="'+c+'"]')), Math.round(numOf($("ccList").querySelector('[data-ccm="'+c+'"]')))]; });
+  const id="carcfg-"+ccCar, prev=S.carCfg.find(x=>x.id===id), now=Date.now();
+  const doc={id, type:"car_cfg", title:"", date:todayStr(), time:"", endTime:"", place:ccCar, repeat:"", note:JSON.stringify(o), who:CARS[ccCar].owner, doneOn:{},
+    by:ME||"", createdAt:prev?(prev.createdAt||now):now, updatedAt:now};
+  $("ccModal").classList.remove("show"); shSave("carCfg", doc, "교체 주기를 저장했어요");
+});
+// --- 교체 알림 (앱 열 때, 항목·단계별 한 번 / 교체 시기는 7일마다 다시)
+function syncCarBadge(){
+  const n=Object.keys(CARS).reduce((a,c)=>a+cAlerts(c).filter(x=>x.lv==="due").length,0);
+  $("gearBtn").classList.toggle("dot", n>0);
+  $("carBtn").innerHTML='🚗 우리 차 관리'+(n?'<span class="c-badge">'+n+'</span>':'');
+}
+let carRemKeys=[];
+function maybeCarReminder(){
+  if(!KEY || !S.cars.length) return false;
+  if(["back","whoModal","newModal","pModal","menuModal","login","remModal","mModal","bModal","bfModal","bdRem","cfModal","ccModal"].some(id=>$(id) && $(id).classList.contains("show"))) return false;
+  const seen=jparse(lsGet("cal-carrem","{}")), t=todayStr(), list=[];
+  Object.keys(CARS).forEach(c=>cAlerts(c).forEach(x=>{ const k=c+"|"+x.cat+"|"+x.lv+"|"+x.last.id;
+    if(seen[k] && !(x.lv==="due" && dayDiff(seen[k],t)>=7)) return; list.push(Object.assign({car:c,key:k},x)); }));
+  if(!list.length) return false;
+  list.sort((a,b)=>(a.lv==="due"?0:1)-(b.lv==="due"?0:1));
+  carRemKeys=list.map(x=>x.key);
+  $("carRemList").innerHTML=list.map(x=>'<div class="cr-r '+x.lv+'">'+CARS[x.car].ic+' '+CARS[x.car].name+' · '+C_EMO[x.cat]+' <b>'+esc(x.cat)+' '+(x.lv==="due"?'교체 시기예요':'곧 교체할 때예요')+'</b>'+
+    '<small>'+cLeftTxt(x)+' · 마지막 '+x.last.date.slice(2).replace(/-/g,".")+'</small></div>').join("");
+  $("carRem").classList.add("show"); return true;
+}
+function carRemClose(){ const seen=jparse(lsGet("cal-carrem","{}")), t=todayStr(); carRemKeys.forEach(k=>seen[k]=t); lsSet("cal-carrem", JSON.stringify(seen)); $("carRem").classList.remove("show"); }
+$("carRemOk").addEventListener("click", ()=>{ carRemClose(); setTimeout(()=>maybeThanksReminder(), 300); });
+$("carRemGo").addEventListener("click", ()=>{ carRemClose(); S.view="car"; S.cCar=null; S.cCur=null; S.cSel=-1; [...$("viewSeg").children].forEach(x=>x.classList.remove("on")); render(); window.scrollTo({top:0}); });
 
 /* ================= 📚 과외 일정 (알렉스 설정 메뉴) ================= */
 const TU_COLORS=["#E0BBE4","#FFD59E","#A8E6CF","#AFCBFF","#FFB3BA","#CFD8DC"];
@@ -2033,7 +2146,7 @@ function maybeBdayReminder(){
     week.map(b=>'<div class="bd-r">🎂 <b>7일 후</b> '+esc(bdayLabel(b))+'<small>'+(parse(addDays(t,7)).getMonth()+1)+'/'+parse(addDays(t,7)).getDate()+' · '+bdOrig(b)+'</small></div>').join("");
   $("bdRem").classList.add("show"); return true;
 }
-$("bdRemOk").addEventListener("click", ()=>{ $("bdRem").classList.remove("show"); setTimeout(()=>maybeThanksReminder(), 300); });
+$("bdRemOk").addEventListener("click", ()=>{ $("bdRem").classList.remove("show"); setTimeout(()=>{ if(!maybeCarReminder()) maybeThanksReminder(); }, 300); });
 // --- 생일 관리
 function openBdayList(){
   const rows = S.bdays.map(b=>[b,nextBday(b)]).sort((a,b)=>(a[1]||"9")<(b[1]||"9")?-1:1);
@@ -2298,7 +2411,7 @@ $("bDel").addEventListener("click", async ()=>{
 const API_URL = "https://script.google.com/macros/s/AKfycbxddxmFbacDxmXM3JbfIf6kPW_sI4MmS67qjRviat5sGQXN8DtUeLjjE0PlPDaKwbVc/exec";
 // ▲▲▲
 
-function cacheEvents(){ lsSet("cal-cache", JSON.stringify({at:Date.now(), events:S.events, marks:[...S.marks], extras:[...S.thanks.values()].concat(S.prayers, S.money, S.bdays, S.shopItems, S.shopSales, S.tuStudents, S.tuLessons, S.tuPays, S.cars)})); }
+function cacheEvents(){ lsSet("cal-cache", JSON.stringify({at:Date.now(), events:S.events, marks:[...S.marks], extras:[...S.thanks.values()].concat(S.prayers, S.money, S.bdays, S.shopItems, S.shopSales, S.tuStudents, S.tuLessons, S.tuPays, S.cars, S.carCfg)})); }
 function applyRaw(arr){
   S.events = cleanEvents(arr);
   applyExtras(arr);
@@ -2502,9 +2615,9 @@ $("newList").addEventListener("click", e=>{
 });
 $("newAll").addEventListener("click", ()=>{
   SEEN = {at: Date.now(), ids: []}; saveSeen();
-  $("newModal").classList.remove("show"); render(); syncNewBadge(); setTimeout(()=>{ if(!maybeBdayReminder()) maybeThanksReminder(); }, 300);
+  $("newModal").classList.remove("show"); render(); syncNewBadge(); setTimeout(()=>{ if(!maybeBdayReminder() && !maybeCarReminder()) maybeThanksReminder(); }, 300);
 });
-$("newLater").addEventListener("click", ()=>{ $("newModal").classList.remove("show"); setTimeout(()=>{ if(!maybeBdayReminder()) maybeThanksReminder(); }, 300); });
+$("newLater").addEventListener("click", ()=>{ $("newModal").classList.remove("show"); setTimeout(()=>{ if(!maybeBdayReminder() && !maybeCarReminder()) maybeThanksReminder(); }, 300); });
 $("newModal").addEventListener("click", e=>{ if(e.target===$("newModal")) $("newModal").classList.remove("show"); });
 $("newBadge").addEventListener("click", e=>{ e.stopPropagation(); showNewList(); });
 let newShownOnce = false, hiddenAt = 0;
@@ -2518,7 +2631,7 @@ function afterFreshLoad(){
   if(!newShownOnce && ME && !$("back").classList.contains("show") && !$("whoModal").classList.contains("show")){
     newShownOnce = true; showNewList();
   }
-  if(!$("newModal").classList.contains("show")) { if(!maybeBdayReminder()) maybeThanksReminder(); }
+  if(!$("newModal").classList.contains("show")) { if(!maybeBdayReminder() && !maybeCarReminder()) maybeThanksReminder(); }
 }
 [...$("viewSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.v===S.view));
 if(location.hash) try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
@@ -2530,7 +2643,7 @@ function maybeThanksReminder(){
   if(lsGet("cal-thxrem","") === t) return;                           // 하루 한 번
   if(thxCount(S.thanks.get(t+"|"+ME))) return;                       // 이미 썼으면 X
   if(S.view==="thanks") return;
-  if(["back","whoModal","newModal","pModal","menuModal","login","bdRem","bModal","bfModal","mModal"].some(id=>$(id) && $(id).classList.contains("show"))) return;
+  if(["back","whoModal","newModal","pModal","menuModal","login","bdRem","carRem","bModal","bfModal","mModal"].some(id=>$(id) && $(id).classList.contains("show"))) return;
   lsSet("cal-thxrem", t);
   $("remModal").classList.add("show");
 }
