@@ -138,7 +138,7 @@ function notifyNew_(ev) {
     if (!ONESIGNAL_APP_ID || !ONESIGNAL_REST_KEY) return;
     const by = ev.by;
     if (!WHO_[by]) return;
-    if (ev.type === 'mark' || ev.type === 'thanks' || ev.type === 'money' || ev.type === 'bday' || String(ev.type).indexOf('shop_') === 0 || String(ev.type).indexOf('tutor_') === 0 || String(ev.type).indexOf('car_') === 0) return;
+    if (ev.type === 'mark' || ev.type === 'thanks' || ev.type === 'money' || ev.type === 'bday' || String(ev.type).indexOf('shop_') === 0 || String(ev.type).indexOf('tutor_') === 0 || String(ev.type).indexOf('car_') === 0 || ev.type === 'plan') return;
     const to = by === 'alex' ? 'wang' : 'alex';
     const title = WHO_[by] + '님이 ' + (TYPE_[ev.type] || '일정') + '을(를) 추가했어요';
     const body = [fmtWhen_(ev), ev.title].filter(String).join(' · ') + (ev.place ? '\n📍 ' + ev.place : '');

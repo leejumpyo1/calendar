@@ -539,6 +539,18 @@ body.fit .upc{margin-top:.6rem}
 .c-part .e{width:2.1rem;height:2.1rem;border-radius:11px;background:#F2F4F6;display:grid;place-items:center;flex:none}
 .c-part .m{flex:1;display:flex;flex-direction:column} .c-part .m b{font-size:.95rem} .c-part small{font-size:.75rem;color:var(--sub)}
 .c-since{display:flex;flex-direction:column;align-items:flex-end} .c-since b{font-size:.9rem}
+.pl-prog{display:flex;align-items:baseline;justify-content:space-between;margin:.2rem 0 .5rem}
+.pl-prog b{font-size:1.5rem} .pl-prog span{color:var(--sub);font-size:.9rem}
+.pl-bar{height:8px;border-radius:4px;background:#F2F4F6;overflow:hidden} .pl-bar i{display:block;height:100%;background:var(--task);border-radius:4px;transition:width .3s}
+.pl-quick{display:flex;gap:.5rem;margin-top:.9rem} .pl-quick input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:.65rem .8rem;background:#FAFBFC;outline:none;font:inherit} .pl-quick input:focus{border-color:var(--blue);background:#fff} .pl-quick button{border:0;border-radius:12px;background:var(--task);color:#fff;font:inherit;font-weight:700;padding:0 1rem}
+.pl-row{display:flex;align-items:flex-start;gap:.65rem;padding:.6rem 0;border-bottom:1px solid #F2F4F6}
+.pl-row:last-child{border-bottom:0}
+.pl-body{flex:1;min-width:0;border:0;background:none;padding:.15rem 0 0;text-align:left;font:inherit;color:inherit}
+.pl-t{font-size:1rem;font-weight:600;word-break:break-word}
+.pl-n{font-size:.82rem;color:var(--sub);margin-top:.15rem;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pl-w{display:inline-block;font-size:.7rem;font-weight:700;border-radius:6px;padding:.05rem .35rem;margin-left:.35rem;vertical-align:middle;background:#F2F4F6;color:var(--sub)}
+.pl-row.done .pl-t{text-decoration:line-through;color:var(--sub)}
+.pl-row.done .pl-d{font-size:.72rem;color:var(--faint)}
 button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F6;font:inherit;color:inherit;text-align:left;flex-wrap:wrap;cursor:pointer}
 .c-part .c-bar{flex:0 0 100%;height:5px;border-radius:3px;background:#F2F4F6;overflow:hidden;margin:.15rem 0 .1rem}
 .c-part .c-bar i{display:block;height:100%;border-radius:3px;background:#20C997}
@@ -658,6 +670,16 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
       <div class="f"><label for="cfDate">날짜</label><input id="cfDate" type="date"></div></div>
     <div class="f"><label for="cfMemo">메모 (선택)</label><input id="cfMemo" maxlength="60" placeholder="예: 셀프주유, 타이어 4개"></div>
     <div class="mbtns"><button type="button" class="del" id="cfDel">삭제</button><button type="button" class="cancel" id="cfCancel">취소</button><button type="submit" class="save">저장</button></div>
+  </form>
+</div>
+
+<div class="back" id="plModal">
+  <form class="modal" id="plForm" autocomplete="off">
+    <div class="mhead"><h3 id="plTitle">🎯 2027 계획</h3><div class="m-seg" id="plWho" style="flex:0 0 12rem"><button type="button" data-w="both" class="on">함께</button><button type="button" data-w="alex">알렉스</button><button type="button" data-w="wang">왕경</button></div></div>
+    <div class="f"><label for="plName">계획</label><input id="plName" class="big" maxlength="120" placeholder="예: 운전면허 따기, 저축 1000만 원"></div>
+    <div class="f"><label for="plNote">메모 (선택)</label><textarea id="plNote" maxlength="3000" style="min-height:6rem" placeholder="방법, 기한, 세부 단계 등을 적어 보세요"></textarea></div>
+    <div class="f" id="plDoneRow" style="display:none"><button type="button" id="plUndo" class="chip" style="width:100%">↺ 다시 진행 중으로</button></div>
+    <div class="mbtns"><button type="button" class="del" id="plDel">삭제</button><button type="button" class="cancel" id="plCancel">취소</button><button type="submit" class="save">저장</button></div>
   </form>
 </div>
 
@@ -823,10 +845,11 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="shopBtn">🛍️ 당근 장사</button>
     <button id="tutorBtn">📚 과외 일정</button>
     <button id="carBtn">🚗 우리 차 관리</button>
+    <button id="planBtn">🎯 2027 계획</button>
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.10-4</div>
+    <div class="ver">버전 2026.12.12-1</div>
   </div>
 </div>
 
@@ -930,7 +953,7 @@ const S = {
   shopSales: [],
   shCur: null,
   shShowSold: false,
-  cars: [], carCfg: [], cCar: null, cP: "month", cCur: null, cSel: -1,
+  cars: [], carCfg: [], plans: [], plShowDone: false, cCar: null, cP: "month", cCur: null, cSel: -1,
   tuStudents: [], tuLessons: [], tuPays: [], tuStu: null, tuTab: "cal", tuCur: null, tuSel: null,
   mP: "month",
   mCur: null,
@@ -1148,13 +1171,14 @@ function render(){
   else if(S.view==="shop") renderShop();
   else if(S.view==="tutor") renderTutor();
   else if(S.view==="car") renderCar();
+  else if(S.view==="plan") renderPlan();
   else renderAgenda();
 }
 
 /* ---------- swipe months on touch ---------- */
 /* ================= 우리 감사 · 우리 기도 ================= */
 function applyExtras(arr){
-  const th = new Map(), pr = [], mo = [], bd = [], si = [], ss = [], ts = [], tl = [], tp = [], cl = [], cc = [];
+  const th = new Map(), pr = [], mo = [], bd = [], si = [], ss = [], ts = [], tl = [], tp = [], cl = [], cc = [], pl = [];
   (Array.isArray(arr)?arr:[]).forEach(e=>{
     if(!e || !e.id) return;
     if(e.type==="thanks" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && (e.who==="alex"||e.who==="wang")) th.set(e.date+"|"+e.who, e);
@@ -1165,13 +1189,14 @@ function applyExtras(arr){
     else if(e.type==="tutor_lesson" && e.place && /^\d{4}-\d{2}-\d{2}$/.test(e.date)) tl.push(e);
     else if(e.type==="car_log" && e.place && /^\d{4}-\d{2}-\d{2}$/.test(e.date)) cl.push(e);
     else if(e.type==="car_cfg" && e.place) cc.push(e);
+    else if(e.type==="plan" && e.title) pl.push(Object.assign({}, e, {doneOn: (e.doneOn && typeof e.doneOn==="object") ? e.doneOn : jparse(e.doneOn)}));
     else if(e.type==="tutor_pay" && e.place && /^\d{4}-\d{2}-\d{2}$/.test(e.date)) tp.push(e);
     else if(e.type==="bday" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && e.title) bd.push(e);
     else if(e.type==="money" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && Number(e.note)>0) mo.push(e);
   });
   // 입력 중인 내 감사는 서버 값으로 덮어쓰지 않기
   if(thxDirty){ const k=thxDirty; const mine=S.thanks.get(k); if(mine) th.set(k,mine); }
-  S.thanks = th; S.prayers = pr; S.money = mo; S.bdays = bd; S.shopItems = si; S.shopSales = ss; S.cars = cl; S.carCfg = cc; S.tuStudents = ts; S.tuLessons = tl; S.tuPays = tp; BD_CACHE.clear();
+  S.thanks = th; S.prayers = pr; S.money = mo; S.bdays = bd; S.shopItems = si; S.shopSales = ss; S.cars = cl; S.carCfg = cc; S.plans = pl; S.tuStudents = ts; S.tuLessons = tl; S.tuPays = tp; BD_CACHE.clear();
 }
 const thxLines = doc => doc ? String(doc.note||"").split("\n").slice(0,20) : [];
 const thxCount = doc => thxLines(doc).filter(x=>x.trim()).length;
@@ -1916,6 +1941,67 @@ function carRemClose(){ const seen=jparse(lsGet("cal-carrem","{}")), t=todayStr(
 $("carRemOk").addEventListener("click", ()=>{ carRemClose(); setTimeout(()=>maybeThanksReminder(), 300); });
 $("carRemGo").addEventListener("click", ()=>{ carRemClose(); S.view="car"; S.cCar=null; S.cCur=null; S.cSel=-1; [...$("viewSeg").children].forEach(x=>x.classList.remove("on")); render(); window.scrollTo({top:0}); });
 
+/* ================= 🎯 2027 계획 (설정 메뉴) ================= */
+const PL_YEAR="2027", PL_CK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+function renderPlan(){
+  const L=S.plans.filter(x=>String(x.place||PL_YEAR)===PL_YEAR);
+  const todo=L.filter(x=>!(x.doneOn&&x.doneOn.done)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const done=L.filter(x=>x.doneOn&&x.doneOn.done).sort((a,b)=>a.doneOn.done<b.doneOn.done?1:-1);
+  const pct=L.length?Math.round(done.length/L.length*100):0;
+  const row=x=>{ const d=x.doneOn&&x.doneOn.done;
+    return '<div class="pl-row'+(d?' done':'')+'"><button class="chk'+(d?' on':'')+'" data-plchk="'+esc(x.id)+'" aria-label="완료">'+PL_CK+'</button>'+
+      '<button class="pl-body" data-pledit="'+esc(x.id)+'"><div class="pl-t">'+esc(x.title)+(x.who&&WHO[x.who]&&x.who!=="both"?'<span class="pl-w">'+WHO[x.who]+'</span>':'')+'</div>'+
+      (x.note?'<div class="pl-n">'+esc(x.note)+'</div>':'')+(d?'<div class="pl-d">✅ '+String(d).slice(2).replace(/-/g,".")+' 완료</div>':'')+'</button></div>'; };
+  wrap.className="wrap";
+  wrap.innerHTML=
+    '<section class="card mo"><div class="m-h">🎯 '+PL_YEAR+' 계획</div>'+
+      '<div class="pl-prog"><b>'+done.length+' / '+L.length+'</b><span>'+(L.length?pct+'% 달성':'새해 계획을 적어 보세요')+'</span></div>'+
+      '<div class="pl-bar"><i style="width:'+pct+'%"></i></div>'+
+      '<form class="pl-quick" id="plQuick"><input id="plQuickIn" maxlength="120" placeholder="계획 추가…" enterkeyhint="done"><button type="submit">추가</button></form>'+
+    '</section>'+
+    '<section class="card mo"><div class="m-h">진행 중 <small>'+todo.length+'</small></div>'+
+      (todo.length?todo.map(row).join(""):'<div class="empty" style="padding:1rem">'+(L.length?'🎉 모든 계획을 이뤘어요!':'위에서 첫 계획을 추가해 보세요.')+'</div>')+
+      (done.length?'<details class="pr-done" data-pldone="1"'+(S.plShowDone?' open':'')+'><summary>✅ 완료 '+done.length+'</summary>'+done.map(row).join("")+'</details>':'')+
+    '</section>';
+}
+$("planBtn").addEventListener("click", ()=>{ $("menuModal").classList.remove("show"); S.view="plan";
+  [...$("viewSeg").children].forEach(x=>x.classList.remove("on")); render(); window.scrollTo({top:0}); });
+function plDoc(prev, patch){ const now=Date.now();
+  return Object.assign({id:prev?prev.id:"pl"+newId(), type:"plan", title:"", date:todayStr(), time:"", endTime:"", place:PL_YEAR, repeat:"", note:"", who:"both", doneOn:{},
+    by:prev?(prev.by||ME||""):(ME||""), createdAt:prev?(prev.createdAt||now):now}, prev||{}, patch, {updatedAt:now}); }
+wrap.addEventListener("submit", e=>{
+  if(S.view!=="plan" || e.target.id!=="plQuick") return; e.preventDefault();
+  const v=$("plQuickIn").value.trim(); if(!v){ $("plQuickIn").focus(); return; }
+  shSave("plans", plDoc(null,{title:v}), "계획을 추가했어요 🎯"); setTimeout(()=>{ const i=$("plQuickIn"); if(i) i.focus(); },50);
+});
+wrap.addEventListener("click", e=>{
+  if(S.view!=="plan") return; const q=x=>e.target.closest(x);
+  const sm=q("summary"); if(sm && sm.parentElement.dataset.pldone){ setTimeout(()=>{ S.plShowDone=sm.parentElement.open; },0); return; }
+  const c=q("[data-plchk]"); if(c){ const x=S.plans.find(p=>p.id===c.dataset.plchk); if(!x) return; const d=x.doneOn&&x.doneOn.done;
+    shSave("plans", plDoc(x,{doneOn: d?{}:{done:todayStr()}}), d?"다시 진행 중으로":"완료! 🎉"); return; }
+  const ed=q("[data-pledit]"); if(ed){ openPlan(ed.dataset.pledit); return; }
+});
+let plEditing=null, plWho="both", plDelArm=false;
+function plSetWho(w){ plWho=w; [...$("plWho").children].forEach(x=>x.classList.toggle("on",x.dataset.w===w)); }
+function openPlan(id){
+  const x=id?S.plans.find(p=>p.id===id):null; plEditing=x?x.id:null;
+  $("plName").value=x?x.title:""; $("plNote").value=x?(x.note||""):""; plSetWho(x&&x.who?x.who:"both");
+  $("plDoneRow").style.display=(x&&x.doneOn&&x.doneOn.done)?"":"none";
+  $("plDel").style.display=x?"":"none"; plDelArm=false; $("plDel").classList.remove("arm"); $("plDel").textContent="삭제";
+  $("plModal").classList.add("show");
+}
+$("plWho").addEventListener("click", e=>{ const b=e.target.closest("[data-w]"); if(b) plSetWho(b.dataset.w); });
+$("plCancel").addEventListener("click", ()=>$("plModal").classList.remove("show"));
+$("plModal").addEventListener("click", e=>{ if(e.target===$("plModal")) $("plModal").classList.remove("show"); });
+$("plUndo").addEventListener("click", ()=>{ const x=S.plans.find(p=>p.id===plEditing); if(!x) return; $("plModal").classList.remove("show"); shSave("plans", plDoc(x,{doneOn:{}}), "다시 진행 중으로"); });
+$("plDel").addEventListener("click", ()=>{ if(!plDelArm){ plDelArm=true; $("plDel").classList.add("arm"); $("plDel").textContent="한 번 더 누르면 삭제"; return; }
+  const id=plEditing; $("plModal").classList.remove("show"); shDelete("plans", id); });
+$("plForm").addEventListener("submit", e=>{
+  e.preventDefault(); const t=$("plName").value.trim(); if(!t){ $("plName").focus(); return; }
+  const prev=plEditing?S.plans.find(p=>p.id===plEditing):null;
+  $("plModal").classList.remove("show"); shSave("plans", plDoc(prev,{title:t, note:$("plNote").value.trim(), who:plWho}), prev?"수정했어요":"계획을 추가했어요 🎯");
+});
+
 /* ================= 📚 과외 일정 (알렉스 설정 메뉴) ================= */
 const TU_COLORS=["#E0BBE4","#FFD59E","#A8E6CF","#AFCBFF","#FFB3BA","#CFD8DC"];
 const TU_LEVELS=["입문","1급","2급","3급","4급","5급","6급"];
@@ -2411,7 +2497,7 @@ $("bDel").addEventListener("click", async ()=>{
 const API_URL = "https://script.google.com/macros/s/AKfycbxddxmFbacDxmXM3JbfIf6kPW_sI4MmS67qjRviat5sGQXN8DtUeLjjE0PlPDaKwbVc/exec";
 // ▲▲▲
 
-function cacheEvents(){ lsSet("cal-cache", JSON.stringify({at:Date.now(), events:S.events, marks:[...S.marks], extras:[...S.thanks.values()].concat(S.prayers, S.money, S.bdays, S.shopItems, S.shopSales, S.tuStudents, S.tuLessons, S.tuPays, S.cars, S.carCfg)})); }
+function cacheEvents(){ lsSet("cal-cache", JSON.stringify({at:Date.now(), events:S.events, marks:[...S.marks], extras:[...S.thanks.values()].concat(S.prayers, S.money, S.bdays, S.shopItems, S.shopSales, S.tuStudents, S.tuLessons, S.tuPays, S.cars, S.carCfg, S.plans)})); }
 function applyRaw(arr){
   S.events = cleanEvents(arr);
   applyExtras(arr);
