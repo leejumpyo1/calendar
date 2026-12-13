@@ -880,7 +880,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.13-2</div>
+    <div class="ver">버전 2026.12.13-3</div>
   </div>
 </div>
 
@@ -1540,7 +1540,7 @@ function renderMoney(){
   B.forEach((b,k)=>g+='<rect data-mk="'+k+'" x="'+(L+k*cw)+'" y="0" width="'+cw+'" height="'+H+'" fill="transparent"/>');
   g+='</svg>';
   const sb=B[S.mSel];
-  const tip = sb ? '<b>'+sb.full+'</b> · 수입 <b class="c-in">'+won(sb.i)+'</b> · 지출 <b class="c-out">'+won(sb.o)+'</b>'+(sb.bal!=null?' · 누적 <b class="c-bal">'+won(sb.bal)+'</b>':'') : (items.length?'막대를 눌러 보세요':'＋ 를 눌러 첫 기록을 남겨 보세요');
+  const tip = sb ? '<b>'+sb.full+'</b> · 수입 <b class="c-in">'+won(sb.i)+'</b> · 지출 <b class="c-out">'+won(sb.o)+'</b>'+(sb.bal!=null?' · 누적 <b class="c-bal">'+won(sb.bal)+'</b>':'') : '';
   // 카테고리
   const byCat={}; items.filter(e=>e.kind==="out").forEach(e=>byCat[e.cat]=(byCat[e.cat]||0)+e.amount);
   const cats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]), cmx=cats.length?cats[0][1]:1;
@@ -1556,8 +1556,7 @@ function renderMoney(){
       '<div class="m-seg">'+[["week","주"],["month","월"],["year","년"]].map(([v,l])=>'<button data-mp="'+v+'" class="'+(S.mP===v?'on':'')+'">'+l+'</button>').join("")+'</div>'+
       '<div class="m-nav"><button class="nav" data-mnav="-1">‹</button><div class="m-ttl">'+R.title+'</div><button class="nav" data-mnav="1"'+(nextDis?' disabled':'')+'>›</button></div>'+
       '<div class="m-sum"><div class="s-in"><span>수입</span><b title="'+won(tin)+'">'+mshort(tin)+'원</b></div><div class="s-out"><span>지출</span><b title="'+won(tout)+'">'+mshort(tout)+'원</b></div><div class="s-bal"><span>남은 돈</span><b>'+mshort(tin-tout)+'원</b></div></div>'+
-      '<div class="m-chart">'+g+'</div><div class="m-tip">'+tip+'</div>'+
-      '<div class="m-leg"><span><i style="background:#3182F6"></i>수입</span><span><i style="background:#F04452"></i>지출</span><span><i style="background:#7B61FF;height:3px;vertical-align:.15rem"></i>남은 돈(누적)</span></div>'+
+      '<div class="m-chart">'+g+'</div>'+(tip?'<div class="m-tip">'+tip+'</div>':'')+
     '</section>'+
     '<div class="m-add"><button class="m-add-in" data-madd="in">＋ 수입</button><button class="m-add-out" data-madd="out">－ 지출</button></div>'+
     budgetHTML(R)+
