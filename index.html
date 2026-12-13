@@ -403,6 +403,13 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .bf-row{display:flex;align-items:center;gap:.5rem;padding:.3rem 0;border-bottom:1px solid #F2F4F6}
 .bf-row .n{flex:1;font-size:.92rem} .bf-row input{width:8rem;text-align:right;border:1.5px solid var(--line);border-radius:10px;padding:.45rem .6rem;background:#FAFBFC;font:inherit;outline:none}
 .bf-row input:focus{border-color:var(--blue);background:#fff}
+.m-fold>summary{list-style:none;cursor:pointer;margin:0;-webkit-tap-highlight-color:transparent}
+.m-fold>summary::-webkit-details-marker{display:none}
+.m-fold>summary .chev{margin-left:.5rem;color:var(--sub);font-size:.8rem;transition:transform .2s;display:inline-block}
+.m-fold[open]>summary .chev{transform:rotate(90deg)}
+.m-fold[open]>summary{margin-bottom:.6rem}
+.m-fold:not([open])>summary.m-h{margin-bottom:0}
+.m-cat.in .bar i{background:#3182F6}
 .m-cat{display:flex;align-items:center;gap:.55rem;padding:.35rem 0}
 .m-cat .e,.m-row .e{width:2.1rem;height:2.1rem;border-radius:11px;background:#F2F4F6;display:grid;place-items:center;flex:none}
 .m-cat .m{flex:1;min-width:0}
@@ -873,7 +880,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.13-1</div>
+    <div class="ver">버전 2026.12.13-2</div>
   </div>
 </div>
 
@@ -977,7 +984,7 @@ const S = {
   shopSales: [],
   shCur: null,
   shShowSold: false,
-  cars: [], carCfg: [], plans: [], budget: [], plShowDone: false, cCar: null, cP: "month", cCur: null, cSel: -1,
+  cars: [], carCfg: [], plans: [], budget: [], mOutOpen: false, mInOpen: false, plShowDone: false, cCar: null, cP: "month", cCur: null, cSel: -1,
   tuStudents: [], tuLessons: [], tuPays: [], tuStu: null, tuTab: "cal", tuCur: null, tuSel: null,
   mP: "month",
   mCur: null,
@@ -1537,6 +1544,8 @@ function renderMoney(){
   // 카테고리
   const byCat={}; items.filter(e=>e.kind==="out").forEach(e=>byCat[e.cat]=(byCat[e.cat]||0)+e.amount);
   const cats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]), cmx=cats.length?cats[0][1]:1;
+  const byIn={}; items.filter(e=>e.kind==="in").forEach(e=>byIn[e.cat]=(byIn[e.cat]||0)+e.amount);
+  const icats=Object.entries(byIn).sort((a,b)=>b[1]-a[1]), imx=icats.length?icats[0][1]:1;
   // 내역
   const days={}; items.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).forEach(e=>(days[e.date]=days[e.date]||[]).push(e));
   const keys=Object.keys(days).slice(0, S.mP==="year"?10:62);
@@ -1552,8 +1561,10 @@ function renderMoney(){
     '</section>'+
     '<div class="m-add"><button class="m-add-in" data-madd="in">＋ 수입</button><button class="m-add-out" data-madd="out">－ 지출</button></div>'+
     budgetHTML(R)+
-    (cats.length?'<section class="card mo"><div class="m-h">어디에 썼나요 <small>지출 '+won(tout)+'</small></div>'+cats.map(([c,v])=>
-      '<div class="m-cat"><span class="e">'+(MEMO_[c]||"📦")+'</span><div class="m"><div class="n"><span>'+esc(c)+'<em>'+Math.round(v/tout*100)+'%</em></span><span>'+won(v)+'</span></div><div class="bar"><i style="width:'+(v/cmx*100)+'%"></i></div></div></div>').join("")+'</section>':'')+
+    (cats.length?'<details class="card mo m-fold" data-mfold="out"'+(S.mOutOpen?' open':'')+'><summary class="m-h">어디에 썼나요 <small>지출 '+won(tout)+'</small><span class="chev">▶</span></summary>'+cats.map(([c,v])=>
+      '<div class="m-cat"><span class="e">'+(MEMO_[c]||"📦")+'</span><div class="m"><div class="n"><span>'+esc(c)+'<em>'+Math.round(v/tout*100)+'%</em></span><span>'+won(v)+'</span></div><div class="bar"><i style="width:'+(v/cmx*100)+'%"></i></div></div></div>').join("")+'</details>':'')+
+    (icats.length?'<details class="card mo m-fold" data-mfold="in"'+(S.mInOpen?' open':'')+'><summary class="m-h">어디서 벌었나요 <small>수입 '+won(tin)+'</small><span class="chev">▶</span></summary>'+icats.map(([c,v])=>
+      '<div class="m-cat in"><span class="e">'+(MEMO_[c]||"📦")+'</span><div class="m"><div class="n"><span>'+esc(c)+'<em>'+Math.round(v/tin*100)+'%</em></span><span>'+won(v)+'</span></div><div class="bar"><i style="width:'+(v/imx*100)+'%"></i></div></div></div>').join("")+'</details>':'')+
     '<section class="card mo"><div class="m-h">내역 <small>'+items.length+'건'+(S.mP==="year"&&Object.keys(days).length>10?' · 최근 10일':'')+'</small></div>'+
       (keys.length?keys.map(k=>{ const L2=days[k], net=L2.reduce((a,e)=>a+(e.kind==="in"?e.amount:-e.amount),0);
         return '<div class="m-day"><span>'+fmtLong(k)+'</span><span>'+(net>0?'+':'')+won(net)+'</span></div>'+
@@ -1569,6 +1580,7 @@ wrap.addEventListener("click", e=>{
   const a=e.target.closest("[data-madd]"); if(a){ openMoney(null, a.dataset.madd); return; }
   const r=e.target.closest("[data-medit]"); if(r){ openMoney(r.dataset.medit); return; }
   if(e.target.closest("[data-bgset]")){ openBudget(); return; }
+  const fs=e.target.closest("summary"); if(fs && fs.parentElement.dataset.mfold){ const d=fs.parentElement; setTimeout(()=>{ if(d.dataset.mfold==="out") S.mOutOpen=d.open; else S.mInOpen=d.open; },0); return; }
 });
 // --- 기록 창 (자체 숫자 키패드)
 let mKind="out", mCat="식비", mEX="", mEditing=null, mDelArmed=false;
