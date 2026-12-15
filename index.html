@@ -895,7 +895,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.15-5</div>
+    <div class="ver">버전 2026.12.15-6</div>
   </div>
 </div>
 
@@ -2132,7 +2132,16 @@ function renderTutor(){
   if(S.tuTab==="cal") body=tuCalHTML(st); else if(S.tuTab==="pay") body=tuPayHTML(st); else body=tuInfoHTML(st);
   wrap.className = S.tuTab==="cal" ? "wrap tu-one" : "wrap";
   wrap.innerHTML='<section class="card mo">'+head+'</section>'+body;
+  if(S.tuTab==="cal") requestAnimationFrame(tuFit);
 }
+// 남는 공간만큼 달력 칸을 늘려 한 화면에 꽉 차게
+function tuFit(){
+  const cells=[...wrap.querySelectorAll(".tu-cell")]; if(!cells.length) return;
+  const rows=Math.ceil(cells.length/7), h0=cells[0].getBoundingClientRect().height;
+  const last=wrap.lastElementChild; if(!last) return; const free=window.innerHeight-(last.getBoundingClientRect().bottom+window.scrollY)-22; if(free<=0) return;
+  const h=Math.min(h0+free/rows, 72); cells.forEach(c=>c.style.height=h+"px");
+}
+window.addEventListener("resize", ()=>{ if(S.view==="tutor" && S.tuStu && S.tuTab==="cal") render(); });
 function renderTutorList(){
   const t=todayStr(), list=S.tuStudents.map(tuS).sort((a,b)=>{ const na=tuNext(a), nb=tuNext(b); return (na?na.d+na.slot.time:"9")<(nb?nb.d+nb.slot.time:"9")?-1:1; });
   const today=list.filter(st=>tuSlotsOn(st,t).length).length;
