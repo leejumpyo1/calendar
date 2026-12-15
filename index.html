@@ -532,6 +532,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .tu-one .tu-dot{width:.55rem;height:.55rem} .tu-one .tu-b{min-width:1rem;height:1rem;font-size:.62rem}
 .tu-one .tu-dayh{margin-bottom:.45rem} .tu-one .tu-dayh b{font-size:.98rem}
 .tu-one .tu-recs{margin-bottom:.45rem} .tu-one .tu-rec{padding:.4rem .6rem} .tu-one .tu-rec .t{font-size:.88rem}
+.tu-ro .tu-addst,.tu-ro .tu-btns,.tu-ro .tu-x,.tu-ro .tu-edit,.tu-ro .tu-acts,.tu-ro .tu-pay{display:none!important}
 .tu-btns{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
 .tu-btns .tu-a,.tu-btns .tu-pay{margin:0;padding:.7rem .2rem;font-size:.9rem;width:auto}
 .tu-leg{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;font-size:.72rem;color:var(--sub);margin-top:.6rem}
@@ -897,7 +898,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.15-7</div>
+    <div class="ver">버전 2026.12.15-8</div>
   </div>
 </div>
 
@@ -2126,13 +2127,13 @@ function tuBday(st){ if(!st.birth) return null; const [,m,d]=st.birth.split("-")
 function relDay(d){ const n=dayDiff(todayStr(),d); return n===0?"오늘":n===1?"내일":n===2?"모레":(parse(d).getMonth()+1)+"/"+parse(d).getDate()+"("+DOW[parse(d).getDay()]+")"; }
 function renderTutor(){
   const st = S.tuStu ? S.tuStudents.map(tuS).find(x=>x.id===S.tuStu) : null;
-  wrap.className="wrap";
+  wrap.className="wrap"+(ME!=="alex"?" tu-ro":"");
   if(!st){ S.tuStu=null; return renderTutorList(); }
   const tabs='<div class="m-seg tu-tabs">'+[["cal","달력"],["pay","수업료"],["info","정보"]].map(([v,l])=>'<button data-tutab="'+v+'" class="'+(S.tuTab===v?'on':'')+'">'+l+'</button>').join("")+'</div>';
   const head='<div class="tu-hrow"><button class="nav" data-tuback="1" aria-label="목록으로">‹</button><span class="tu-color" style="background:'+st.color+'"></span><b>'+esc(st.name)+'</b>'+tabs+'</div>';
   let body='';
   if(S.tuTab==="cal") body=tuCalHTML(st); else if(S.tuTab==="pay") body=tuPayHTML(st); else body=tuInfoHTML(st);
-  wrap.className = S.tuTab==="cal" ? "wrap tu-one" : "wrap";
+  wrap.className = (S.tuTab==="cal" ? "wrap tu-one" : "wrap")+(ME!=="alex"?" tu-ro":"");
   wrap.innerHTML='<section class="card mo">'+head+'</section>'+body;
   if(S.tuTab==="cal") requestAnimationFrame(tuFit);
 }
@@ -2216,6 +2217,7 @@ let tuDelArm=null;
 wrap.addEventListener("click", e=>{
   if(S.view!=="tutor") return;
   const q=sel=>e.target.closest(sel);
+  if(ME!=="alex" && q("[data-tuadd],[data-tust],[data-tupay],[data-tuedit],[data-tudel]")) return; // 왕경: 보기 전용
   if(q("[data-tuadd]")){ openTuForm(null); return; }
   const c=q("[data-tustu]"); if(c){ S.tuStu=c.dataset.tustu; S.tuTab="cal"; S.tuCur=null; S.tuSel=null; render(); window.scrollTo({top:0}); return; }
   if(q("[data-tuback]")){ S.tuStu=null; render(); return; }
@@ -2715,7 +2717,7 @@ $("whoModal").addEventListener("click", async e=>{
   syncFooter();
 });
 $("meBtn").addEventListener("click", ()=>{ $("menuModal").classList.remove("show"); askWho(); });
-$("gearBtn").addEventListener("click", ()=>{ syncFooter(); $("tutorBtn").style.display = ME==="alex" ? "" : "none"; $("menuModal").classList.add("show"); });
+$("gearBtn").addEventListener("click", ()=>{ syncFooter(); $("menuModal").classList.add("show"); });
 $("menuClose").addEventListener("click", ()=>$("menuModal").classList.remove("show"));
 $("menuModal").addEventListener("click", e=>{ if(e.target===$("menuModal")) $("menuModal").classList.remove("show"); });
 
