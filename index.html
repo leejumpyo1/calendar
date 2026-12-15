@@ -890,7 +890,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
 <div class="back" id="menuModal" style="align-items:center">
   <div class="modal menu" style="border-radius:24px;max-width:360px">
     <button id="meBtn"></button>
-    <div class="mrow"><button id="tutorBtn">📚 과외 일정</button><button id="shopBtn">🛍️ 당근 장사</button></div>
+    <div class="mrow"><button id="tutorBtn">📚 과외 일정</button><button id="shopBtn">🥕 당근 장사</button></div>
     <div class="msep"></div>
     <button id="bdBtn">🎂 생일 관리</button>
     <button id="carBtn">🚗 우리 차 관리</button>
@@ -898,7 +898,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.15-8</div>
+    <div class="ver">버전 2026.12.15-9</div>
   </div>
 </div>
 
@@ -1672,7 +1672,7 @@ function upcomingHTML(sel){
   }).join("")+'</div></div>';
 }
 
-/* ================= 🛍️ 당근 장사 (설정 메뉴) ================= */
+/* ================= 🥕 당근 장사 (설정 메뉴) ================= */
 const jparse = s => { try{ return JSON.parse(s||"{}")||{}; }catch(e){ return {}; } };
 const shItem = e => { const j=jparse(e.note); const qty=Math.max(1,Number(j.qty)||1), unit=Number(j.unit)||0, ship=Number(j.ship)||0;
   return {id:e.id, name:e.title, date:e.date, shop:e.place||"", qty, unit, cny:Number(j.cny)||0, rate:Number(j.rate)||0, ship, memo:j.memo||"", cost:(unit*qty+ship)/qty, total:unit*qty+ship}; };
