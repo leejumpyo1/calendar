@@ -895,7 +895,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.15-3</div>
+    <div class="ver">버전 2026.12.15-4</div>
   </div>
 </div>
 
@@ -2142,7 +2142,7 @@ function renderTutorList(){
       return '<section class="card tu-card" data-tustu="'+esc(st.id)+'">'+
         '<div class="tu-h"><b>'+esc(st.name)+'</b>'+(bd!=null&&bd<=7?'<span class="tu-bd">🎂 '+(bd===0?'오늘':'D-'+bd)+'</span>':'')+
           '<span class="tu-info"><span>🔁'+st.count+'회</span><span>💳'+mshort(st.fee)+'원</span><span>📍'+esc(st.place)+'</span></span><span class="tu-color" style="background:'+st.color+'"></span></div>'+
-        (st.slots.length?'<div class="tu-slots"><span class="tu-ic">🕒</span>'+st.slots.map(x=>'<span class="tu-chip">'+tuSlotLab(x)+'</span>').join("")+'</div>':'')+
+        (st.slots.length?'<div class="tu-slots">'+st.slots.map(x=>'<span class="tu-chip">'+tuSlotLab(x)+'</span>').join("")+'</div>':'')+
         (nx?'<div class="tu-next"><span class="tu-ic" title="다음 수업">⏭️</span><span class="tu-chip nx">'+relDay(nx.d)+' '+fmtTime(nx.slot.time)+'<i>|</i>'+(Number(nx.slot.dur)||60)+'분</span></div>':'')+
         '<div class="tu-prog"><i style="width:'+(pg/st.count*100)+'%"></i><span>'+pg+' / '+st.count+'</span></div>'+
       '</section>'; }).join("")
@@ -2195,7 +2195,7 @@ function tuInfoHTML(st){
     r("🔁","회차",st.count+"회")+r("💳","수업료",won(st.fee))+r("📍","장소",esc(st.place))+
     r("🎂","생일",bd)+r("🌏","출신",esc(st.home||"-"))+r("🏙️","사는 곳",esc(st.city||"-"))+r("🇰🇷","한국어 수준",esc(st.level||"-"))+'</section>'+
   '<section class="card mo"><div class="m-h">수업 일정</div><div class="tu-sch"><div>'+parse(st.start).getFullYear()+'년 '+fmtLong(st.start)+' ~</div>'+
-    (st.slots.length?'<div class="tu-slots"><span class="tu-ic">🕒</span>'+st.slots.map(x=>'<span class="tu-chip">'+tuSlotLab(x)+'</span>').join("")+'</div>':'<div class="tu-muted">정해진 요일이 없어요</div>')+'</div></section>'+
+    (st.slots.length?'<div class="tu-slots">'+st.slots.map(x=>'<span class="tu-chip">'+tuSlotLab(x)+'</span>').join("")+'</div>':'<div class="tu-muted">정해진 요일이 없어요</div>')+'</div></section>'+
   '<section class="card mo"><div class="m-h">수업 메모</div>'+(st.memo?'<div class="tu-memo">'+esc(st.memo)+'</div>':'<div class="tu-muted">메모가 없어요</div>')+'</section>'+
   '<button class="tu-edit" data-tuedit="1">✏️ 정보 수정</button>';
 }
