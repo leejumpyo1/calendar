@@ -880,7 +880,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.13-3</div>
+    <div class="ver">버전 2026.12.15-1</div>
   </div>
 </div>
 
@@ -2154,7 +2154,6 @@ function tuCalHTML(st){
   return '<section class="card mo">'+
     '<div class="m-nav" style="margin-top:0"><button class="nav" data-tunav="-1">‹</button><div class="m-ttl">'+y+'년 '+(m+1)+'월</div><button class="nav" data-tunav="1">›</button></div>'+
     '<div class="tu-dow">'+DOW.map(x=>'<span>'+x+'</span>').join("")+'</div><div class="tu-grid">'+cells+'</div>'+
-    '<div class="tu-leg"><span><span class="tu-dot"></span>예정</span><span><span class="tu-b">1</span>수업(회차)</span><span><span class="tu-pm" style="position:static">₩</span>수업료</span></div>'+
   '</section>'+
   '<section class="card mo"><div class="tu-dayh"><b>'+fmtLong(sel)+'</b>'+(slot?'<span>'+tuSlotLab(slot)+'</span>':'')+'</div>'+
     (recs?'<div class="tu-recs">'+recs+'</div>':'')+
