@@ -880,7 +880,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.15-1</div>
+    <div class="ver">버전 2026.12.15-2</div>
   </div>
 </div>
 
@@ -1893,7 +1893,7 @@ function renderCar(){
     if(b.lab) g+='<text x="'+x+'" y="'+(H-5)+'" font-size="8.5" fill="#8B95A1" text-anchor="middle">'+b.lab+'</text>';
     g+='<rect data-ck="'+k+'" x="'+(L+k*cw)+'" y="0" width="'+cw+'" height="'+H+'" fill="transparent"/>'; });
   g+='</svg>';
-  const sb=B[S.cSel], tip = sb ? '<b>'+sb.full+'</b> · 주유 <b class="c-f">'+won(sb.f)+'</b> · 정비 <b>'+won(sb.s)+'</b>' : (items.length?'막대를 눌러 보세요':'아래 버튼으로 첫 기록을 남겨 보세요');
+  const sb=B[S.cSel], tip = sb ? '<b>'+sb.full+'</b> · 주유 <b class="c-f">'+won(sb.f)+'</b> · 정비 <b>'+won(sb.s)+'</b>' : (items.length?'':'아래 버튼으로 첫 기록을 남겨 보세요');
   const odoNow = car==="all" ? null : cOdoNow(car);
   // 소모품 상태 · 교체 알림
   let parts='', alert='';
@@ -1928,8 +1928,7 @@ function renderCar(){
       '<div class="m-nav"><button class="nav" data-cnav="-1">‹</button><div class="m-ttl">'+R.title+'</div><button class="nav" data-cnav="1"'+((R.from<=t&&R.to>=t)?' disabled':'')+'>›</button></div>'+
       '<div class="m-sum"><div class="c-sf"><span>⛽ 주유</span><b>'+mshort(fuelW)+'원</b></div><div class="c-ss"><span>🔧 정비</span><b>'+mshort(svcW)+'원</b></div><div class="c-sk"><span>📏 주행</span><b>'+(km?km.toLocaleString("ko-KR")+'km':'-')+'</b></div></div>'+
       '<div class="c-eff">'+(eff?'연비 <b>'+eff.toFixed(1)+' km/L</b>':'연비 -')+' · 1km당 <b>'+(perKm?won(perKm):'-')+'</b>'+(liters?' · 주유 <b>'+liters.toFixed(1)+'L</b>':'')+'</div>'+
-      '<div class="m-chart">'+g+'</div><div class="m-tip">'+tip+'</div>'+
-      '<div class="m-leg"><span><i style="background:#FF8A00"></i>주유</span><span><i style="background:#6B7684"></i>정비·기타</span></div>'+
+      '<div class="m-chart">'+g+'</div>'+(tip?'<div class="m-tip">'+tip+'</div>':'')+
     '</section>'+
     '<div class="m-add"><button class="c-add-f" data-cadd="fuel">⛽ 주유</button><button class="c-add-s" data-cadd="service">🔧 정비</button></div>'+
     parts+
