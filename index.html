@@ -238,6 +238,8 @@ input,textarea,select{font-family:inherit;color:inherit}
 .gear{order:9;border:0;background:#fff;width:2.3rem;height:2.3rem;border-radius:12px;font-size:1.1rem;color:var(--sub);box-shadow:0 1px 2px rgba(0,0,0,.05);padding:0}
 .menu{display:flex;flex-direction:column;gap:.4rem;padding:1rem}
 .menu button{border:0;background:var(--bg);border-radius:12px;padding:.85rem;font-size:1rem;font-weight:700;text-align:center}
+.menu .mrow{display:flex;gap:.5rem} .menu .mrow button{flex:1;min-width:0;white-space:nowrap}
+.menu .msep{height:1px;background:var(--line);margin:.15rem .3rem}
 .menu .mclose{background:transparent;color:var(--sub);font-weight:500}
 .menu .ver{text-align:center;font-size:.75rem;color:var(--faint)}
 @media(max-width:979px){
@@ -887,15 +889,15 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
 <div class="back" id="menuModal" style="align-items:center">
   <div class="modal menu" style="border-radius:24px;max-width:360px">
     <button id="meBtn"></button>
+    <div class="mrow"><button id="tutorBtn">📚 과외 일정</button><button id="shopBtn">🛍️ 당근 장사</button></div>
+    <div class="msep"></div>
     <button id="bdBtn">🎂 생일 관리</button>
-    <button id="shopBtn">🛍️ 당근 장사</button>
-    <button id="tutorBtn">📚 과외 일정</button>
     <button id="carBtn">🚗 우리 차 관리</button>
     <button id="planBtn">🎯 2027 계획</button>
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.15-6</div>
+    <div class="ver">버전 2026.12.15-7</div>
   </div>
 </div>
 
