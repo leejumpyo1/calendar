@@ -517,6 +517,21 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .tu-b{display:inline-grid;place-items:center;min-width:1.15rem;height:1.15rem;padding:0 .2rem;border-radius:999px;background:#2E8B83;color:#fff;font-size:.68rem;font-weight:700}
 .tu-b.mku{background:var(--both)} .tu-b.abs{background:var(--sun)} .tu-b.cxl{background:var(--faint)} .tu-b.pay{background:#F07C00}
 .tu-pm{position:absolute;top:2px;right:3px;font-size:.6rem;font-weight:700;color:#F07C00}
+.tu-hrow{display:flex;align-items:center;gap:.45rem}
+.tu-hrow .nav{width:2.2rem;height:2.2rem;font-size:1.15rem;flex:none}
+.tu-hrow .tu-color{margin-left:0;width:1rem;height:1rem;border-radius:5px}
+.tu-hrow b{font-size:1.08rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.tu-hrow .tu-tabs{flex:0 0 auto;margin-left:auto;width:11.5rem} .tu-hrow .tu-tabs button{padding:.38rem 0;font-size:.84rem}
+.tu-one{gap:.6rem;padding-top:.6rem;padding-bottom:.6rem} .tu-one .card.mo{padding:.7rem .8rem}
+.tu-one .m-nav .nav{width:2.1rem;height:2.1rem;font-size:1.1rem} .tu-one .m-ttl{font-size:1rem}
+.tu-one .tu-dow{margin:.35rem 0 .2rem;font-size:.75rem}
+.tu-one .tu-cell{height:2.75rem;padding-top:.2rem;gap:.1rem;border-radius:9px}
+.tu-one .tu-cell .n{font-size:.88rem} .tu-one .tu-cell.today .n{width:1.4rem;height:1.4rem}
+.tu-one .tu-dot{width:.55rem;height:.55rem} .tu-one .tu-b{min-width:1rem;height:1rem;font-size:.62rem}
+.tu-one .tu-dayh{margin-bottom:.45rem} .tu-one .tu-dayh b{font-size:.98rem}
+.tu-one .tu-recs{margin-bottom:.45rem} .tu-one .tu-rec{padding:.4rem .6rem} .tu-one .tu-rec .t{font-size:.88rem}
+.tu-btns{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.tu-btns .tu-a,.tu-btns .tu-pay{margin:0;padding:.7rem .2rem;font-size:.9rem;width:auto}
 .tu-leg{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;font-size:.72rem;color:var(--sub);margin-top:.6rem}
 .tu-leg>span{display:flex;align-items:center;gap:.2rem}
 .tu-leg .tu-dot{width:.55rem;height:.55rem}
@@ -880,7 +895,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.15-2</div>
+    <div class="ver">버전 2026.12.15-3</div>
   </div>
 </div>
 
@@ -2112,10 +2127,11 @@ function renderTutor(){
   wrap.className="wrap";
   if(!st){ S.tuStu=null; return renderTutorList(); }
   const tabs='<div class="m-seg tu-tabs">'+[["cal","달력"],["pay","수업료"],["info","정보"]].map(([v,l])=>'<button data-tutab="'+v+'" class="'+(S.tuTab===v?'on':'')+'">'+l+'</button>').join("")+'</div>';
-  const head='<div class="tu-dh"><button class="nav" data-tuback="1" aria-label="목록으로">‹</button><span class="tu-color" style="background:'+st.color+'"></span><b>'+esc(st.name)+'</b></div>';
+  const head='<div class="tu-hrow"><button class="nav" data-tuback="1" aria-label="목록으로">‹</button><span class="tu-color" style="background:'+st.color+'"></span><b>'+esc(st.name)+'</b>'+tabs+'</div>';
   let body='';
   if(S.tuTab==="cal") body=tuCalHTML(st); else if(S.tuTab==="pay") body=tuPayHTML(st); else body=tuInfoHTML(st);
-  wrap.innerHTML='<section class="card mo">'+head+tabs+'</section>'+body;
+  wrap.className = S.tuTab==="cal" ? "wrap tu-one" : "wrap";
+  wrap.innerHTML='<section class="card mo">'+head+'</section>'+body;
 }
 function renderTutorList(){
   const t=todayStr(), list=S.tuStudents.map(tuS).sort((a,b)=>{ const na=tuNext(a), nb=tuNext(b); return (na?na.d+na.slot.time:"9")<(nb?nb.d+nb.slot.time:"9")?-1:1; });
@@ -2156,8 +2172,7 @@ function tuCalHTML(st){
   '</section>'+
   '<section class="card mo"><div class="tu-dayh"><b>'+fmtLong(sel)+'</b>'+(slot?'<span>'+tuSlotLab(slot)+'</span>':'')+'</div>'+
     (recs?'<div class="tu-recs">'+recs+'</div>':'')+
-    '<div class="tu-acts"><button class="tu-a ok" data-tust="normal">✓ 수업 완료</button></div>'+
-    '<button class="tu-pay" data-tupay="1">💰 수업료 받음</button>'+
+    '<div class="tu-btns"><button class="tu-a ok" data-tust="normal">✓ 수업 완료</button><button class="tu-pay" data-tupay="1">💰 수업료 받음</button></div>'+
   '</section>';
 }
 function tuPayHTML(st){
