@@ -391,6 +391,8 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .m-leg i{display:inline-block;width:.65rem;height:.65rem;border-radius:3px;margin-right:.3rem;vertical-align:-.05rem}
 .m-h{font-weight:700;font-size:1rem;margin:0 0 .6rem;display:flex;align-items:center}
 .m-h small{margin-left:auto;font-size:.8rem;color:var(--sub);font-weight:500}
+.sync-tag{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + .8rem);z-index:60;border:0;border-radius:999px;background:#191F28;color:#fff;font:inherit;font-size:.82rem;font-weight:700;padding:.5rem .95rem;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.sync-tag[hidden]{display:none}
 .m-segrow{display:flex;gap:.5rem;align-items:stretch} .m-segrow .m-seg{flex:1}
 .m-flowbtn{flex:none;width:2.9rem;border:0;border-radius:12px;background:var(--bg);font-size:1.25rem}
 .bg-donut{display:block;width:100%;max-width:250px;margin:.2rem auto .4rem}
@@ -707,6 +709,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
 </div>
 
 <div class="toast" id="toast"></div>
+<button id="syncTag" class="sync-tag" hidden></button>
 
 <div class="back" id="cfModal">
   <form class="modal" id="cfForm" autocomplete="off">
@@ -916,7 +919,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.16-1</div>
+    <div class="ver">버전 2026.12.16-2</div>
   </div>
 </div>
 
@@ -2717,24 +2720,71 @@ function cleanEvents(arr){
 }
 async function api(method, payload){
   if(method==="GET"){
-    const r = await fetch(API_URL+"?action=list&key="+encodeURIComponent(KEY)+"&t="+Date.now());
-    return r.json();
+    const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(), 20000);
+    try{ const r = await fetch(API_URL+"?action=list&key="+encodeURIComponent(KEY)+"&t="+Date.now(),{signal:ctl.signal}); return await r.json(); }
+    finally{ clearTimeout(tm); }
   }
-  const r = await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({key:KEY},payload))});
-  return r.json();
+  // 저장·삭제는 먼저 휴대폰에 보관(대기열) → 인터넷 되면 자동 업로드. 오프라인이어도 잃어버리지 않아요.
+  queueOp(payload); flush();
+  return {ok:true, queued:true};
+}
+async function rawPost(payload){
+  const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(), 20000);
+  try{ const r = await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({key:KEY},payload)),signal:ctl.signal}); return await r.json(); }
+  finally{ clearTimeout(tm); }
+}
+/* ===== 업로드 대기열 ===== */
+let OUT = (()=>{ try{ return JSON.parse(lsGet("cal-outbox","[]"))||[]; }catch(e){ return []; } })();
+let outVer = 0, flushing = false, retryT = null, hadOut = false;
+const saveOut = () => { lsSet("cal-outbox", JSON.stringify(OUT)); outVer++; };
+const opId = o => o.action==="save" ? (o.event&&o.event.id) : o.id;
+function queueOp(payload){
+  const op = {action:payload.action, id:payload.id, event:payload.event};
+  const k = opId(op); OUT = OUT.filter(o=>opId(o)!==k); OUT.push(op); saveOut(); syncBadge();
+}
+function overlay(arr){
+  const m = new Map((Array.isArray(arr)?arr:[]).map(e=>[e.id,e]));
+  OUT.forEach(o=>{ if(o.action==="save" && o.event) m.set(o.event.id, o.event); else if(o.action==="delete") m.delete(o.id); });
+  return [...m.values()];
+}
+function syncBadge(){
+  const b=$("syncTag"); if(!b) return;
+  if(!OUT.length || !KEY){ b.hidden=true; return; }
+  b.hidden=false; hadOut=true;
+  b.textContent = flushing ? "⏳ 업로드 중… "+OUT.length : "📱 휴대폰에 저장됨 · 업로드 대기 "+OUT.length;
+}
+async function flush(){
+  if(flushing || !KEY || !OUT.length) return;
+  flushing = true; syncBadge(); clearTimeout(retryT);
+  try{
+    while(OUT.length){
+      const o = OUT[0];
+      const r = await rawPost(o.action==="save" ? {action:"save", event:o.event} : {action:"delete", id:o.id});
+      if(r && r.ok){ OUT.shift(); saveOut(); syncBadge(); continue; }
+      if(r && r.error==="auth"){ showLogin("비밀번호가 맞지 않아요"); break; }
+      if(r && r.error){ console.warn("sync drop", r.error, o); OUT.shift(); saveOut(); continue; } // 서버가 거절한 항목은 건너뜀
+      throw 0;
+    }
+  }catch(e){ retryT = setTimeout(flush, 15000); }
+  finally{
+    flushing = false; syncBadge();
+    if(!OUT.length && hadOut){ hadOut=false; toast("✅ 모두 업로드했어요"); }
+  }
 }
 async function load(silent){
   if(loading || !KEY) return;
   loading = true;
   try{
+    const v0 = outVer;
     const res = await api("GET");
     if(res && res.ok){
-      if(pending===0){ applyRaw(res.events); cacheEvents(); render(); afterFreshLoad(); }
+      if(pending===0 && !flushing && v0===outVer){ applyRaw(overlay(res.events)); cacheEvents(); render(); afterFreshLoad(); }
+      if(OUT.length) flush();
       lastLoad = Date.now(); setStatus("");
     } else if(res && res.error==="auth"){ showLogin("비밀번호가 맞지 않아요"); }
     else if(!silent) setStatus("일정을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
   }catch(e){
-    if(!silent || !lastLoad) setStatus(S.events.length ? "오프라인이에요. 마지막으로 저장된 일정을 보여 드려요. 추가·수정은 인터넷 연결 후에 할 수 있어요." : "인터넷 연결을 확인해 주세요.");
+    if(!silent || !lastLoad) setStatus(S.events.length ? "오프라인이에요. 휴대폰에 저장된 내용을 보여 드려요. 새로 쓴 내용은 휴대폰에 보관되고, 인터넷이 연결되면 자동으로 올라가요." : "인터넷 연결을 확인해 주세요.");
   }finally{ loading = false; }
 }
 async function save(id,data,msg){
@@ -2966,7 +3016,11 @@ $("loginForm").addEventListener("submit", async e=>{
     } else { KEY=""; $("loginErr").textContent = res && res.error==="auth" ? "비밀번호가 맞지 않아요" : "서버 오류가 있어요"; }
   }catch(err){ KEY=""; $("loginErr").textContent="연결하지 못했어요. 인터넷을 확인해 주세요."; }
 });
-$("logoutBtn").addEventListener("click",()=>{ $("menuModal").classList.remove("show"); lsSet("cal-key",""); lsSet("cal-cache",""); KEY=""; syncFooter(); S.events=[]; render(); showLogin(""); });
+$("logoutBtn").addEventListener("click",()=>{
+  const lb=$("logoutBtn");
+  if(OUT.length && !lb.classList.contains("arm")){ lb.classList.add("arm"); lb.textContent="⚠️ 아직 안 올라간 기록 "+OUT.length+"개! 한 번 더 누르면 지워져요"; flush(); setTimeout(()=>{ lb.classList.remove("arm"); lb.textContent="로그아웃"; }, 5000); return; }
+  lb.classList.remove("arm"); lb.textContent="로그아웃"; OUT=[]; saveOut(); syncBadge();
+  $("menuModal").classList.remove("show"); lsSet("cal-key",""); lsSet("cal-cache",""); KEY=""; syncFooter(); S.events=[]; render(); showLogin(""); });
 
 /* ---------- connect ---------- */
 render();
@@ -2982,8 +3036,11 @@ else {
   load(false);
 }
 // 다른 사람이 바꾼 내용 자동 반영
-setInterval(()=>{ if(document.visibilityState==="visible" && KEY && pending===0) load(true); }, 20000);
-document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && KEY && Date.now()-lastLoad>5000) load(true); });
+setInterval(()=>{ if(document.visibilityState==="visible" && KEY && pending===0){ if(OUT.length) flush(); else load(true); } }, 20000);
+window.addEventListener("online", ()=>{ flush(); setTimeout(()=>load(true), 1500); });
+$("syncTag").addEventListener("click", ()=>{ toast(OUT.length+"개가 휴대폰에 있어요. 지금 올리는 중…"); flush(); });
+syncBadge(); if(KEY && OUT.length) flush();
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && KEY){ if(OUT.length) flush(); if(Date.now()-lastLoad>5000) load(true); } });
 
 })();
 </script>
