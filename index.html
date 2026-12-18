@@ -404,8 +404,9 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .rl-spin{width:100%;border:0;border-radius:14px;background:#FF6B6B;color:#fff;font:inherit;font-weight:800;font-size:1.05rem;padding:.85rem;margin-top:.5rem}
 .rl-spin:disabled{opacity:.5}
 .rl-items{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem}
-.rl-items span{display:inline-flex;align-items:center;gap:.25rem;background:var(--bg);border-radius:999px;padding:.35rem .4rem .35rem .7rem;font-size:.85rem}
-.rl-items span.off{opacity:.4;text-decoration:line-through}
+.rl-items>span{display:inline-flex;align-items:center;justify-content:center;gap:.2rem;background:var(--bg);border-radius:999px;padding:.4rem .8rem;font-size:.85rem;line-height:1.2}
+.rl-items>span.x{padding-right:.35rem}
+.rl-items>span.off{opacity:.4;text-decoration:line-through}
 .rl-items button{border:0;background:none;color:var(--sub);font-size:.85rem;padding:0 .2rem}
 .rl-add{display:flex;gap:.4rem;margin-top:.7rem} .rl-add input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:.6rem .75rem;background:#FAFBFC;font:inherit;outline:none}
 .rl-add button{border:0;border-radius:12px;background:#191F28;color:#fff;font:inherit;font-weight:700;padding:0 .9rem}
@@ -938,7 +939,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.19-2</div>
+    <div class="ver">버전 2026.12.19-3</div>
   </div>
 </div>
 
@@ -2248,6 +2249,7 @@ function rlWheel(items){
 function renderRoulette(){
   const L=rlLists(), cur=rlGet(); S.rlCur=cur.id;
   const items=cur.items.filter(x=>!rlOff.has(x));
+  if(!rlRes && !rlSpinning) rlRot=0; // 결과가 없으면 휠을 똑바로
   wrap.className="wrap";
   wrap.innerHTML=
     '<section class="card mo"><div class="m-h">🎡 룰렛</div>'+
@@ -2257,7 +2259,7 @@ function renderRoulette(){
       '<button class="rl-spin" data-rlspin="1"'+(items.length<2?' disabled':'')+'>🎡 돌리기</button>'+
     '</section>'+
     '<section class="card mo"><div class="m-h">'+esc(cur.title)+' <small>'+cur.items.length+'개</small></div>'+
-      '<div class="rl-items">'+cur.items.map(x=>'<span class="'+(rlOff.has(x)?'off':'')+'"><span data-rloff="'+esc(x)+'">'+esc(x)+'</span>'+(cur.mine?'<button data-rldel="'+esc(x)+'" aria-label="삭제">✕</button>':'')+'</span>').join("")+'</div>'+
+      '<div class="rl-items">'+cur.items.map(x=>'<span class="'+(rlOff.has(x)?'off':'')+(cur.mine?' x':'')+'"><span data-rloff="'+esc(x)+'">'+esc(x)+'</span>'+(cur.mine?'<button data-rldel="'+esc(x)+'" aria-label="삭제">✕</button>':'')+'</span>').join("")+'</div>'+
       (cur.mine?'<form class="rl-add" id="rlAddF"><input id="rlAddIn" maxlength="30" placeholder="메뉴·장소 추가 (예: 순대국)" enterkeyhint="done"><button type="submit">추가</button></form>':'')+
       '<div class="rl-tools">'+(cur.mine?'<button data-rlren="1">✏️ 이름 바꾸기</button><button data-rlrm="1" class="'+(rlDelArm?'arm':'')+'">'+(rlDelArm?'한 번 더 누르면 삭제':'🗑 목록 삭제')+'</button>':'<button data-rlcopy="1">📋 내 목록으로 복사해서 수정</button>')+
         (rlOff.size?'<button data-rlreset="1">↺ 제외 해제</button>':'')+'</div>'+
