@@ -396,7 +396,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .rl-lists{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.2rem;scrollbar-width:none} .rl-lists::-webkit-scrollbar{display:none}
 .rl-lists button{flex:none;border:0;border-radius:999px;background:var(--bg);padding:.5rem .8rem;font:inherit;font-size:.85rem;font-weight:700;color:var(--sub);white-space:nowrap}
 .rl-lists button.on{background:#191F28;color:#fff} .rl-lists button.add{background:#FFF4E0;color:#B86E00}
-.rl-wheel{position:relative;width:100%;max-width:310px;margin:.4rem auto .2rem;aspect-ratio:1}
+.rl-wheel{position:relative;width:100%;max-width:min(300px,42vh);margin:.4rem auto .2rem;aspect-ratio:1}
 .rl-wheel svg.w{width:100%;height:100%;display:block;transition:transform 4.2s cubic-bezier(.12,.75,.12,1)}
 .rl-ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid #191F28;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));z-index:2}
 .rl-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:22%;aspect-ratio:1;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);font:inherit;font-weight:800;font-size:.95rem;color:#191F28;z-index:2}
@@ -938,7 +938,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.19-1</div>
+    <div class="ver">버전 2026.12.19-2</div>
   </div>
 </div>
 
@@ -2241,7 +2241,8 @@ function rlWheel(items){
     const d = n===1 ? '' : 'M0 0L'+(r*Math.cos(a0)).toFixed(2)+' '+(r*Math.sin(a0)).toFixed(2)+'A'+r+' '+r+' 0 '+(seg>180?1:0)+' 1 '+(r*Math.cos(a1)).toFixed(2)+' '+(r*Math.sin(a1)).toFixed(2)+'Z';
     g += n===1 ? '<circle r="104" fill="'+RL_COL[0]+'"/>' : '<path d="'+d+'" fill="'+RL_COL[i%RL_COL.length]+'" stroke="#fff" stroke-width="1.5"/>';
     const mid=i*seg+seg/2, lab=t.length>max?t.slice(0,max)+"…":t;
-    g+='<g transform="rotate('+(mid-90)+')"><text x="64" y="'+(fs*0.35)+'" text-anchor="middle" font-size="'+fs+'" font-weight="700" fill="#191F28">'+esc(lab)+'</text></g>'; });
+    const flip = mid>180; // 왼쪽 반은 글자가 뒤집히지 않게
+    g+='<g transform="rotate('+(flip?mid+90:mid-90)+')"><text x="'+(flip?-64:64)+'" y="'+(fs*0.35)+'" text-anchor="middle" font-size="'+fs+'" font-weight="700" fill="#191F28">'+esc(lab)+'</text></g>'; });
   return g+'<circle r="104" fill="none" stroke="#fff" stroke-width="4"/></svg>';
 }
 function renderRoulette(){
