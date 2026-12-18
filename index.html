@@ -393,6 +393,24 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .m-h small{margin-left:auto;font-size:.8rem;color:var(--sub);font-weight:500}
 .sync-tag{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + .8rem);z-index:60;border:0;border-radius:999px;background:#191F28;color:#fff;font:inherit;font-size:.82rem;font-weight:700;padding:.5rem .95rem;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .sync-tag[hidden]{display:none}
+.rl-lists{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.2rem;scrollbar-width:none} .rl-lists::-webkit-scrollbar{display:none}
+.rl-lists button{flex:none;border:0;border-radius:999px;background:var(--bg);padding:.5rem .8rem;font:inherit;font-size:.85rem;font-weight:700;color:var(--sub);white-space:nowrap}
+.rl-lists button.on{background:#191F28;color:#fff} .rl-lists button.add{background:#FFF4E0;color:#B86E00}
+.rl-wheel{position:relative;width:100%;max-width:310px;margin:.4rem auto .2rem;aspect-ratio:1}
+.rl-wheel svg.w{width:100%;height:100%;display:block;transition:transform 4.2s cubic-bezier(.12,.75,.12,1)}
+.rl-ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid #191F28;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));z-index:2}
+.rl-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:22%;aspect-ratio:1;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);font:inherit;font-weight:800;font-size:.95rem;color:#191F28;z-index:2}
+.rl-res{text-align:center;min-height:3.2rem;margin-top:.5rem} .rl-res small{display:block;color:var(--sub);font-size:.8rem} .rl-res b{font-size:1.5rem}
+.rl-spin{width:100%;border:0;border-radius:14px;background:#FF6B6B;color:#fff;font:inherit;font-weight:800;font-size:1.05rem;padding:.85rem;margin-top:.5rem}
+.rl-spin:disabled{opacity:.5}
+.rl-items{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem}
+.rl-items span{display:inline-flex;align-items:center;gap:.25rem;background:var(--bg);border-radius:999px;padding:.35rem .4rem .35rem .7rem;font-size:.85rem}
+.rl-items span.off{opacity:.4;text-decoration:line-through}
+.rl-items button{border:0;background:none;color:var(--sub);font-size:.85rem;padding:0 .2rem}
+.rl-add{display:flex;gap:.4rem;margin-top:.7rem} .rl-add input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:.6rem .75rem;background:#FAFBFC;font:inherit;outline:none}
+.rl-add button{border:0;border-radius:12px;background:#191F28;color:#fff;font:inherit;font-weight:700;padding:0 .9rem}
+.rl-tools{display:flex;gap:.4rem;margin-top:.7rem;flex-wrap:wrap} .rl-tools button{border:0;border-radius:10px;background:var(--bg);font:inherit;font-size:.8rem;font-weight:700;color:var(--sub);padding:.45rem .7rem}
+.rl-tools button.arm{background:#FFEBEE;color:#F04452}
 .m-segrow{display:flex;gap:.5rem;align-items:stretch} .m-segrow .m-seg{flex:1}
 .m-flowbtn{flex:none;width:2.9rem;border:0;border-radius:12px;background:var(--bg);font-size:1.25rem}
 .bg-donut{display:block;width:100%;max-width:250px;margin:.2rem auto .4rem}
@@ -916,10 +934,11 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bdBtn">🎂 생일 관리</button>
     <button id="carBtn">🚗 우리 차 관리</button>
     <button id="planBtn">🎯 2027 계획</button>
+    <button id="rlBtn">🎡 룰렛</button>
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.16-2</div>
+    <div class="ver">버전 2026.12.19-1</div>
   </div>
 </div>
 
@@ -1023,7 +1042,7 @@ const S = {
   shopSales: [],
   shCur: null,
   shShowSold: false,
-  cars: [], carCfg: [], plans: [], budget: [], mOutOpen: false, mInOpen: false, plShowDone: false, cCar: null, cP: "month", cCur: null, cSel: -1,
+  cars: [], carCfg: [], plans: [], budget: [], roulettes: [], rlCur: null, mOutOpen: false, mInOpen: false, plShowDone: false, cCar: null, cP: "month", cCur: null, cSel: -1,
   tuStudents: [], tuLessons: [], tuPays: [], tuStu: null, tuTab: "cal", tuCur: null, tuSel: null,
   mP: "month",
   mCur: null,
@@ -1242,13 +1261,14 @@ function render(){
   else if(S.view==="tutor") renderTutor();
   else if(S.view==="car") renderCar();
   else if(S.view==="plan") renderPlan();
+  else if(S.view==="roulette") renderRoulette();
   else renderAgenda();
 }
 
 /* ---------- swipe months on touch ---------- */
 /* ================= 우리 감사 · 우리 기도 ================= */
 function applyExtras(arr){
-  const th = new Map(), pr = [], mo = [], bd = [], si = [], ss = [], ts = [], tl = [], tp = [], cl = [], cc = [], pl = [], bg = [];
+  const th = new Map(), pr = [], mo = [], bd = [], si = [], ss = [], ts = [], tl = [], tp = [], cl = [], cc = [], pl = [], bg = [], rl = [];
   (Array.isArray(arr)?arr:[]).forEach(e=>{
     if(!e || !e.id) return;
     if(e.type==="thanks" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && (e.who==="alex"||e.who==="wang")) th.set(e.date+"|"+e.who, e);
@@ -1260,6 +1280,7 @@ function applyExtras(arr){
     else if(e.type==="car_log" && e.place && /^\d{4}-\d{2}-\d{2}$/.test(e.date)) cl.push(e);
     else if(e.type==="car_cfg" && e.place) cc.push(e);
     else if(e.type==="budget") bg.push(e);
+    else if(e.type==="roulette" && e.title) rl.push(e);
     else if(e.type==="plan" && e.title) pl.push(Object.assign({}, e, {doneOn: (e.doneOn && typeof e.doneOn==="object") ? e.doneOn : jparse(e.doneOn)}));
     else if(e.type==="tutor_pay" && e.place && /^\d{4}-\d{2}-\d{2}$/.test(e.date)) tp.push(e);
     else if(e.type==="bday" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && e.title) bd.push(e);
@@ -1267,7 +1288,7 @@ function applyExtras(arr){
   });
   // 입력 중인 내 감사는 서버 값으로 덮어쓰지 않기
   if(thxDirty){ const k=thxDirty; const mine=S.thanks.get(k); if(mine) th.set(k,mine); }
-  S.thanks = th; S.prayers = pr; S.money = mo; S.bdays = bd; S.shopItems = si; S.shopSales = ss; S.cars = cl; S.carCfg = cc; S.plans = pl; S.budget = bg; S.tuStudents = ts; S.tuLessons = tl; S.tuPays = tp; BD_CACHE.clear();
+  S.thanks = th; S.prayers = pr; S.money = mo; S.bdays = bd; S.shopItems = si; S.shopSales = ss; S.cars = cl; S.carCfg = cc; S.plans = pl; S.budget = bg; S.roulettes = rl; S.tuStudents = ts; S.tuLessons = tl; S.tuPays = tp; BD_CACHE.clear();
 }
 const thxLines = doc => doc ? String(doc.note||"").split("\n").slice(0,20) : [];
 const thxCount = doc => thxLines(doc).filter(x=>x.trim()).length;
@@ -2200,6 +2221,89 @@ $("plForm").addEventListener("submit", e=>{
   $("plModal").classList.remove("show"); shSave("plans", plDoc(prev,{title:t, note:$("plNote").value.trim(), who:plWho}), prev?"수정했어요":"계획을 추가했어요 🎯");
 });
 
+/* ================= 🎡 룰렛 (설정 메뉴) ================= */
+const RL_PRE=[
+  {id:"pre-food", title:"🍚 오늘 뭐 먹지", items:["김치찌개","삼겹살","치킨","짜장면","떡볶이","초밥","국밥","파스타","마라탕","부대찌개"]},
+  {id:"pre-deliv", title:"🛵 배달 메뉴", items:["치킨","피자","족발·보쌈","짬뽕","햄버거","찜닭","분식","회","쌀국수","돈가스"]},
+  {id:"pre-trip", title:"🗺️ 국내 여행지", items:["제주","부산","강릉","경주","전주","여수","속초","통영","안동","남해"]},
+  {id:"pre-seoul", title:"🏙️ 서울 데이트", items:["성수동","익선동","한강공원","북촌 한옥마을","남산타워","롯데월드","망원동","경복궁","연남동","별마당 도서관"]},
+  {id:"pre-do", title:"🎲 데이트 뭐하지", items:["영화","볼링","노래방","카페 투어","드라이브","산책","전시회","방탈출","찜질방","집에서 요리"]}
+];
+const RL_COL=["#FF8A80","#FFB74D","#FFD54F","#AED581","#4DD0E1","#64B5F6","#9575CD","#F48FB1","#80CBC4","#FFAB91","#B39DDB","#90CAF9"];
+let rlRot=0, rlSpinning=false, rlRes=null, rlOff=new Set(), rlDelArm=false;
+function rlLists(){ return S.roulettes.map(x=>({id:x.id, title:x.title, items:(()=>{ const a=jparse(x.note); return Array.isArray(a)?a:[]; })(), mine:true})).sort((a,b)=>a.title<b.title?-1:1).concat(RL_PRE); }
+function rlGet(){ const L=rlLists(); return L.find(x=>x.id===S.rlCur) || L[0]; }
+function rlWheel(items){
+  const n=items.length; if(!n) return '<svg class="w" viewBox="-110 -110 220 220"><circle r="104" fill="#F2F4F6"/><text y="-38" text-anchor="middle" font-size="11" fill="#8B95A1">항목을 추가해 주세요</text></svg>';
+  const seg=360/n, fs=n<=6?14:(n<=10?12:(n<=16?10:8)), max=n<=8?8:6;
+  let g='<svg class="w" viewBox="-110 -110 220 220" style="transform:rotate('+rlRot+'deg)">';
+  items.forEach((t,i)=>{ const a0=(i*seg-90)*Math.PI/180, a1=((i+1)*seg-90)*Math.PI/180, r=104;
+    const d = n===1 ? '' : 'M0 0L'+(r*Math.cos(a0)).toFixed(2)+' '+(r*Math.sin(a0)).toFixed(2)+'A'+r+' '+r+' 0 '+(seg>180?1:0)+' 1 '+(r*Math.cos(a1)).toFixed(2)+' '+(r*Math.sin(a1)).toFixed(2)+'Z';
+    g += n===1 ? '<circle r="104" fill="'+RL_COL[0]+'"/>' : '<path d="'+d+'" fill="'+RL_COL[i%RL_COL.length]+'" stroke="#fff" stroke-width="1.5"/>';
+    const mid=i*seg+seg/2, lab=t.length>max?t.slice(0,max)+"…":t;
+    g+='<g transform="rotate('+(mid-90)+')"><text x="64" y="'+(fs*0.35)+'" text-anchor="middle" font-size="'+fs+'" font-weight="700" fill="#191F28">'+esc(lab)+'</text></g>'; });
+  return g+'<circle r="104" fill="none" stroke="#fff" stroke-width="4"/></svg>';
+}
+function renderRoulette(){
+  const L=rlLists(), cur=rlGet(); S.rlCur=cur.id;
+  const items=cur.items.filter(x=>!rlOff.has(x));
+  wrap.className="wrap";
+  wrap.innerHTML=
+    '<section class="card mo"><div class="m-h">🎡 룰렛</div>'+
+      '<div class="rl-lists">'+L.map(x=>'<button data-rllist="'+esc(x.id)+'" class="'+(x.id===cur.id?'on':'')+'">'+esc(x.title)+'</button>').join("")+'<button class="add" data-rlnew="1">＋ 새 목록</button></div>'+
+      '<div class="rl-wheel"><div class="rl-ptr"></div>'+rlWheel(items)+'<button class="rl-hub" data-rlspin="1">GO</button></div>'+
+      '<div class="rl-res" id="rlRes">'+(rlRes?'<small>🎉 결정!</small><b>'+esc(rlRes)+'</b>':'<small>'+items.length+'개 중 하나를 골라요</small>')+'</div>'+
+      '<button class="rl-spin" data-rlspin="1"'+(items.length<2?' disabled':'')+'>🎡 돌리기</button>'+
+    '</section>'+
+    '<section class="card mo"><div class="m-h">'+esc(cur.title)+' <small>'+cur.items.length+'개</small></div>'+
+      '<div class="rl-items">'+cur.items.map(x=>'<span class="'+(rlOff.has(x)?'off':'')+'"><span data-rloff="'+esc(x)+'">'+esc(x)+'</span>'+(cur.mine?'<button data-rldel="'+esc(x)+'" aria-label="삭제">✕</button>':'')+'</span>').join("")+'</div>'+
+      (cur.mine?'<form class="rl-add" id="rlAddF"><input id="rlAddIn" maxlength="30" placeholder="메뉴·장소 추가 (예: 순대국)" enterkeyhint="done"><button type="submit">추가</button></form>':'')+
+      '<div class="rl-tools">'+(cur.mine?'<button data-rlren="1">✏️ 이름 바꾸기</button><button data-rlrm="1" class="'+(rlDelArm?'arm':'')+'">'+(rlDelArm?'한 번 더 누르면 삭제':'🗑 목록 삭제')+'</button>':'<button data-rlcopy="1">📋 내 목록으로 복사해서 수정</button>')+
+        (rlOff.size?'<button data-rlreset="1">↺ 제외 해제</button>':'')+'</div>'+
+      '<div style="font-size:.75rem;color:var(--sub);margin-top:.5rem">항목을 누르면 이번에는 빼고 돌려요</div>'+
+    '</section>';
+}
+function rlSaveList(id, title, items, msg){
+  const prev=S.roulettes.find(x=>x.id===id), now=Date.now();
+  const doc={id, type:"roulette", title, date:todayStr(), time:"", endTime:"", place:"", repeat:"", note:JSON.stringify(items), who:"both", doneOn:{}, by:ME||"", createdAt:prev?(prev.createdAt||now):now, updatedAt:now};
+  shSave("roulettes", doc, msg);
+}
+function rlSpin(){
+  const cur=rlGet(), items=cur.items.filter(x=>!rlOff.has(x)); if(rlSpinning || items.length<2) return;
+  rlSpinning=true; rlRes=null; const n=items.length, seg=360/n, idx=Math.floor(Math.random()*n);
+  const target=(360-(idx+0.5)*seg + (Math.random()-.5)*seg*0.7 + 360)%360, base=rlRot-(rlRot%360);
+  rlRot = base + 360*6 + target + (target<=rlRot%360?360:0);
+  const w=wrap.querySelector(".rl-wheel svg.w"); if(w) w.style.transform='rotate('+rlRot+'deg)';
+  const r=$("rlRes"); if(r) r.innerHTML='<small>두근두근…</small><b>🎡</b>';
+  wrap.querySelectorAll("[data-rlspin]").forEach(b=>b.disabled=true);
+  setTimeout(()=>{ rlSpinning=false; rlRes=items[idx]; try{ navigator.vibrate && navigator.vibrate(60); }catch(_){}
+    const r2=$("rlRes"); if(r2) r2.innerHTML='<small>🎉 결정!</small><b>'+esc(rlRes)+'</b>';
+    wrap.querySelectorAll("[data-rlspin]").forEach(b=>b.disabled=false); }, 4300);
+}
+$("rlBtn").addEventListener("click", ()=>{ $("menuModal").classList.remove("show"); S.view="roulette"; rlRes=null; rlOff.clear(); rlDelArm=false;
+  [...$("viewSeg").children].forEach(x=>x.classList.remove("on")); render(); window.scrollTo({top:0}); });
+wrap.addEventListener("submit", e=>{
+  if(S.view!=="roulette" || e.target.id!=="rlAddF") return; e.preventDefault();
+  const cur=rlGet(), v=$("rlAddIn").value.trim(); if(!v||!cur.mine) return;
+  if(cur.items.includes(v)){ toast("이미 있어요"); return; }
+  rlRes=null; rlSaveList(cur.id, cur.title, cur.items.concat(v), "추가했어요"); setTimeout(()=>{ const i=$("rlAddIn"); if(i) i.focus(); },50);
+});
+wrap.addEventListener("click", e=>{
+  if(S.view!=="roulette") return; const q=x=>e.target.closest(x);
+  if(q("[data-rlspin]")){ rlSpin(); return; }
+  if(rlSpinning) return;
+  const ls=q("[data-rllist]"); if(ls){ S.rlCur=ls.dataset.rllist; rlRes=null; rlOff.clear(); rlDelArm=false; render(); return; }
+  if(q("[data-rlnew]")){ const t=(prompt("새 룰렛 이름 (예: 이번 주말 맛집)")||"").trim(); if(!t) return; const id="rl"+newId(); S.rlCur=id; rlOff.clear(); rlRes=null; rlSaveList(id, t, [], "목록을 만들었어요 — 항목을 추가해 보세요"); return; }
+  const cur=rlGet();
+  if(q("[data-rlcopy]")){ const id="rl"+newId(); S.rlCur=id; rlOff.clear(); rlRes=null; rlSaveList(id, cur.title.replace(/^\S+\s/,"")+" (우리)", cur.items.slice(), "내 목록으로 복사했어요"); return; }
+  const dl=q("[data-rldel]"); if(dl && cur.mine){ rlOff.delete(dl.dataset.rldel); rlRes=null; rlSaveList(cur.id, cur.title, cur.items.filter(x=>x!==dl.dataset.rldel), "뺐어요"); return; }
+  const of=q("[data-rloff]"); if(of){ const v=of.dataset.rloff; if(rlOff.has(v)) rlOff.delete(v); else if(cur.items.length-rlOff.size>2) rlOff.add(v); else toast("최소 2개는 남겨 주세요"); rlRes=null; render(); return; }
+  if(q("[data-rlreset]")){ rlOff.clear(); rlRes=null; render(); return; }
+  if(q("[data-rlren]") && cur.mine){ const t=(prompt("목록 이름", cur.title)||"").trim(); if(t && t!==cur.title) rlSaveList(cur.id, t, cur.items, "이름을 바꿨어요"); return; }
+  if(q("[data-rlrm]") && cur.mine){ if(!rlDelArm){ rlDelArm=true; render(); setTimeout(()=>{ if(rlDelArm){ rlDelArm=false; if(S.view==="roulette") render(); } },4000); return; }
+    rlDelArm=false; S.rlCur=null; shDelete("roulettes", cur.id); return; }
+});
+
 /* ================= 📚 과외 일정 (알렉스 설정 메뉴) ================= */
 const TU_COLORS=["#E0BBE4","#FFD59E","#A8E6CF","#AFCBFF","#FFB3BA","#CFD8DC"];
 const TU_LEVELS=["입문","1급","2급","3급","4급","5급","6급"];
@@ -2704,7 +2808,7 @@ $("bDel").addEventListener("click", async ()=>{
 const API_URL = "https://script.google.com/macros/s/AKfycbxddxmFbacDxmXM3JbfIf6kPW_sI4MmS67qjRviat5sGQXN8DtUeLjjE0PlPDaKwbVc/exec";
 // ▲▲▲
 
-function cacheEvents(){ lsSet("cal-cache", JSON.stringify({at:Date.now(), events:S.events, marks:[...S.marks], extras:[...S.thanks.values()].concat(S.prayers, S.money, S.bdays, S.shopItems, S.shopSales, S.tuStudents, S.tuLessons, S.tuPays, S.cars, S.carCfg, S.plans, S.budget)})); }
+function cacheEvents(){ lsSet("cal-cache", JSON.stringify({at:Date.now(), events:S.events, marks:[...S.marks], extras:[...S.thanks.values()].concat(S.prayers, S.money, S.bdays, S.shopItems, S.shopSales, S.tuStudents, S.tuLessons, S.tuPays, S.cars, S.carCfg, S.plans, S.budget, S.roulettes)})); }
 function applyRaw(arr){
   S.events = cleanEvents(arr);
   applyExtras(arr);
