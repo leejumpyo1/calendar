@@ -736,7 +736,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <div class="f"><div class="m-seg" id="cfCar"><button type="button" data-c="sm5" class="on">🚗 SM5</button><button type="button" data-c="ray">🚙 레이</button></div></div>
     <div id="cfSvc" style="display:none"><div class="f"><label>항목</label><div class="m-cats" id="cfCats" style="justify-content:flex-start"></div></div></div>
     <div class="row2"><div class="f"><label for="cfAmt">금액 (원)</label><input id="cfAmt" class="big" inputmode="numeric" placeholder="0"></div>
-      <div class="f" id="cfFuel"><label for="cfLit">리터 (선택)</label><input id="cfLit" inputmode="decimal" placeholder="예: 35.2"></div></div>
+      <div class="f" id="cfFuel"><label for="cfLit">리터당 가격 (선택) <small id="cfLitCalc" style="color:var(--sub);font-weight:600"></small></label><input id="cfLit" inputmode="numeric" placeholder="예: 1,689원"></div></div>
     <div class="row2"><div class="f"><label for="cfOdo">주행거리 (km, 선택)</label><input id="cfOdo" inputmode="numeric"></div>
       <div class="f"><label for="cfDate">날짜</label><input id="cfDate" type="date"></div></div>
     <div class="f"><label for="cfMemo">메모 (선택)</label><input id="cfMemo" maxlength="60" placeholder="예: 셀프주유, 타이어 4개"></div>
@@ -939,7 +939,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.21-1</div>
+    <div class="ver">버전 2026.12.21-2</div>
   </div>
 </div>
 
@@ -1990,7 +1990,7 @@ function cLeftTxt(st){
   return a.join(" · ");
 }
 function cAlerts(car){ return C_TRACK.map(c=>cStatus(car,c)).filter(x=>x.lv==="due"||x.lv==="soon"); }
-const cv = e => { const j=jparse(e.note); return {id:e.id, car:e.place, kind:e.repeat==="service"?"service":"fuel", date:e.date, amount:Number(j.amount)||0, liters:Number(j.liters)||0, odo:Number(j.odo)||0, cat:j.cat||"", memo:e.title||"", created:Number(e.createdAt)||0}; };
+const cv = e => { const j=jparse(e.note); return {id:e.id, car:e.place, kind:e.repeat==="service"?"service":"fuel", date:e.date, amount:Number(j.amount)||0, liters:Number(j.liters)||0, ppl:Number(j.ppl)||0, odo:Number(j.odo)||0, cat:j.cat||"", memo:e.title||"", created:Number(e.createdAt)||0}; };
 function cLogs(car){ return S.cars.map(cv).filter(x=>car==="all"||x.car===car).sort((a,b)=>a.date===b.date?(a.odo-b.odo||a.created-b.created):(a.date<b.date?-1:1)); }
 function cOdoNow(car){ const L=cLogs(car).filter(x=>x.odo); return L.length ? L.reduce((m,x)=>x.odo>m.odo?x:m) : null; }
 function cKm(logs, from, to){ // 기간 주행거리: 차별로 (기간 안 최대 odo - 기간 직전/첫 odo)
@@ -2067,7 +2067,7 @@ function renderCar(){
     '</section>'+
     '<div class="m-add"><button class="c-add-f" data-cadd="fuel">⛽ 주유</button><button class="c-add-s" data-cadd="service">🔧 정비</button></div>'+
     '<section class="card mo"><div class="m-h">기록 <small>'+items.length+'건</small></div>'+
-      (rows.length?rows.map(x=>'<button class="m-row" data-cedit="'+esc(x.id)+'"><span class="e">'+(x.kind==="fuel"?"⛽":(C_EMO[x.cat]||"🔧"))+'</span><span class="m"><span class="t">'+(x.kind==="fuel"?'주유'+(x.liters?' · '+x.liters+'L':''):esc(x.cat||"정비"))+(x.memo?' · '+esc(x.memo):'')+'</span>'+
+      (rows.length?rows.map(x=>'<button class="m-row" data-cedit="'+esc(x.id)+'"><span class="e">'+(x.kind==="fuel"?"⛽":(C_EMO[x.cat]||"🔧"))+'</span><span class="m"><span class="t">'+(x.kind==="fuel"?'주유'+(x.ppl?' · '+x.ppl.toLocaleString("ko-KR")+'원/L':'')+(x.liters?' · '+x.liters+'L':''):esc(x.cat||"정비"))+(x.memo?' · '+esc(x.memo):'')+'</span>'+
         '<span class="s">'+x.date.slice(5).replace("-","/")+(car==="all"?' · '+CARS[x.car].name:'')+(x.odo?' · '+x.odo.toLocaleString("ko-KR")+'km':'')+'</span></span><span class="a">'+won(x.amount)+'</span></button>').join("")
         :'<div class="empty" style="padding:1rem">이 기간에는 기록이 없어요.</div>')+
     '</section>'+parts;
@@ -2092,11 +2092,14 @@ let cEditing=null, cKind="fuel", cCarSel="sm5", cCat="엔진오일", cDelArm=fal
 function cSetKind(k){ cKind=k; [...$("cfKind").children].forEach(x=>x.classList.toggle("on",x.dataset.k===k)); $("cfFuel").style.display=k==="fuel"?"":"none"; $("cfSvc").style.display=k==="service"?"":"none"; $("cfTitle").textContent=(cEditing?"":"")+(k==="fuel"?"⛽ 주유":"🔧 정비"); }
 function cSetCar(c){ cCarSel=c; [...$("cfCar").children].forEach(x=>x.classList.toggle("on",x.dataset.c===c)); const o=cOdoNow(c); $("cfOdo").placeholder = o ? "마지막 "+o.odo.toLocaleString("ko-KR")+" km" : "예: 85,000"; }
 function cDrawCats(){ $("cfCats").innerHTML=C_SVC.map(([e,n])=>'<button type="button" data-cc="'+n+'" class="'+(n===cCat?'on':'')+'">'+e+' '+n+'</button>').join(""); }
+function cfLitCalc(){ const a=numOf($("cfAmt")), p=numOf($("cfLit")), el=$("cfLitCalc"); if(el) el.textContent = (a&&p) ? "→ 약 "+(Math.round(a/p*10)/10)+"L" : ""; }
+$("cfLit").addEventListener("input", ()=>{ fmtInput($("cfLit")); cfLitCalc(); });
+$("cfAmt").addEventListener("input", cfLitCalc);
 function openCar(id, kind, cat){
   const doc=id?S.cars.find(x=>x.id===id):null, x=doc?cv(doc):null; cEditing=doc?doc.id:null;
   cSetKind(x?x.kind:(kind||"fuel")); cSetCar(x?x.car:(S.cCar&&S.cCar!=="all"?S.cCar:(ME==="wang"?"ray":"sm5")));
   cCat = x&&x.cat ? x.cat : (cat||"엔진오일"); cDrawCats();
-  $("cfAmt").value = x&&x.amount ? x.amount.toLocaleString("ko-KR") : ""; $("cfLit").value = x&&x.liters ? x.liters : "";
+  $("cfAmt").value = x&&x.amount ? x.amount.toLocaleString("ko-KR") : ""; $("cfLit").value = x&&x.ppl ? x.ppl.toLocaleString("ko-KR") : (x&&x.liters&&x.amount ? Math.round(x.amount/x.liters).toLocaleString("ko-KR") : ""); cfLitCalc();
   $("cfOdo").value = x&&x.odo ? x.odo.toLocaleString("ko-KR") : ""; $("cfMemo").value = x ? x.memo : ""; $("cfDate").value = x ? x.date : todayStr();
   $("cfDel").style.display = doc?"":"none"; cDelArm=false; $("cfDel").classList.remove("arm"); $("cfDel").textContent="삭제";
   $("cfModal").classList.add("show"); if(!doc) setTimeout(()=>$("cfAmt").focus(),60);
@@ -2108,11 +2111,11 @@ $("cfCats").addEventListener("click", e=>{ const b=e.target.closest("[data-cc]")
 $("cfCancel").addEventListener("click", ()=>$("cfModal").classList.remove("show"));
 $("cfModal").addEventListener("click", e=>{ if(e.target===$("cfModal")) $("cfModal").classList.remove("show"); });
 $("cfForm").addEventListener("submit", e=>{
-  e.preventDefault(); const amount=numOf($("cfAmt")), odo=numOf($("cfOdo")), liters=Number(String($("cfLit").value).replace(/[^\d.]/g,""))||0;
+  e.preventDefault(); const amount=numOf($("cfAmt")), odo=numOf($("cfOdo")), ppl=numOf($("cfLit")), liters=(ppl&&amount)?Math.round(amount/ppl*10)/10:0;
   if(!amount && !odo){ $("cfAmt").focus(); return; }
   const prev=cEditing?S.cars.find(x=>x.id===cEditing):null, now=Date.now();
   const doc={id:prev?prev.id:"car"+newId(), type:"car_log", title:$("cfMemo").value.trim(), date:$("cfDate").value||todayStr(), time:"", endTime:"", place:cCarSel,
-    repeat:cKind, note:JSON.stringify({amount, liters: cKind==="fuel"?liters:0, odo, cat: cKind==="service"?cCat:""}), who:CARS[cCarSel].owner, doneOn:{},
+    repeat:cKind, note:JSON.stringify({amount, liters: cKind==="fuel"?liters:0, ppl: cKind==="fuel"?ppl:0, odo, cat: cKind==="service"?cCat:""}), who:CARS[cCarSel].owner, doneOn:{},
     by:prev?(prev.by||ME||""):(ME||""), createdAt:prev?(prev.createdAt||now):now, updatedAt:now};
   $("cfModal").classList.remove("show"); shSave("cars", doc, prev?"수정했어요":(cKind==="fuel"?"주유를 기록했어요 ⛽":"정비를 기록했어요 🔧"));
 });
