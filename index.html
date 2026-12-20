@@ -939,7 +939,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.19-3</div>
+    <div class="ver">버전 2026.12.21-1</div>
   </div>
 </div>
 
@@ -1043,7 +1043,7 @@ const S = {
   shopSales: [],
   shCur: null,
   shShowSold: false,
-  cars: [], carCfg: [], plans: [], budget: [], roulettes: [], rlCur: null, mOutOpen: false, mInOpen: false, plShowDone: false, cCar: null, cP: "month", cCur: null, cSel: -1,
+  cars: [], carCfg: [], plans: [], budget: [], cPartsOpen: false, roulettes: [], rlCur: null, mOutOpen: false, mInOpen: false, plShowDone: false, cCar: null, cP: "month", cCur: null, cSel: -1,
   tuStudents: [], tuLessons: [], tuPays: [], tuStu: null, tuTab: "cal", tuCur: null, tuSel: null,
   mP: "month",
   mCur: null,
@@ -2037,7 +2037,8 @@ function renderCar(){
     alert='<div class="c-alert'+(dueN.length?' due':'')+'">'+(dueN.length?'⚠️ <b>교체 시기예요</b> · ':'🔔 <b>곧 교체할 때예요</b> · ')+
       pick.map(x=>(car==="all"?CARS[x.car].name+' ':'')+esc(x.cat)).join(", ")+'</div>'; }
   if(car!=="all"){
-    parts = '<section class="card mo"><div class="m-h">소모품 · 교체 알림<button class="c-cfg" data-ccfg="'+car+'">⚙ 주기</button></div>'+C_TRACK.map(c=>{
+    const nAl=cAlerts(car).length;
+    parts = '<details class="card mo m-fold" data-cfold="1"'+(S.cPartsOpen?' open':'')+'><summary class="m-h">소모품 · 교체 알림'+(nAl?' <span class="c-badge">'+nAl+'</span>':'')+'<button class="c-cfg" data-ccfg="'+car+'">⚙ 주기</button><span class="chev">▶</span></summary>'+C_TRACK.map(c=>{
       const st=cStatus(car,c), [ik,im]=cInt(car,c);
       if(st.lv==="off") return '';
       const per=[ik?kmf(ik):"", im?(im%12===0?(im/12)+"년":im+"개월"):""].filter(Boolean).join(" / ");
@@ -2048,7 +2049,7 @@ function renderCar(){
       return '<button class="c-part '+st.lv+'" data-cpart="'+esc(c)+'"><span class="e">'+C_EMO[c]+'</span><span class="m"><b>'+c+'</b><small>마지막 '+lastTxt+'</small></span>'+
         '<span class="c-since"><b>'+head+'</b><small>'+cLeftTxt(st)+'</small></span>'+
         '<span class="c-bar"><i style="width:'+Math.min(100,Math.round(st.r*100))+'%"></i></span></button>';
-    }).join("")+'<div class="c-note">권장 주기는 일반적인 기준이에요. 차량 설명서나 정비소 안내에 맞게 ⚙ 주기에서 바꿀 수 있어요. 항목을 누르면 교체 기록을 남길 수 있어요.</div></section>';
+    }).join("")+'<div class="c-note">권장 주기는 일반적인 기준이에요. 차량 설명서나 정비소 안내에 맞게 ⚙ 주기에서 바꿀 수 있어요. 항목을 누르면 교체 기록을 남길 수 있어요.</div></details>';
   }
   const rows=items.slice().reverse();
   wrap.className="wrap";
@@ -2065,12 +2066,11 @@ function renderCar(){
       '<div class="m-chart">'+g+'</div>'+(tip?'<div class="m-tip">'+tip+'</div>':'')+
     '</section>'+
     '<div class="m-add"><button class="c-add-f" data-cadd="fuel">⛽ 주유</button><button class="c-add-s" data-cadd="service">🔧 정비</button></div>'+
-    parts+
     '<section class="card mo"><div class="m-h">기록 <small>'+items.length+'건</small></div>'+
       (rows.length?rows.map(x=>'<button class="m-row" data-cedit="'+esc(x.id)+'"><span class="e">'+(x.kind==="fuel"?"⛽":(C_EMO[x.cat]||"🔧"))+'</span><span class="m"><span class="t">'+(x.kind==="fuel"?'주유'+(x.liters?' · '+x.liters+'L':''):esc(x.cat||"정비"))+(x.memo?' · '+esc(x.memo):'')+'</span>'+
         '<span class="s">'+x.date.slice(5).replace("-","/")+(car==="all"?' · '+CARS[x.car].name:'')+(x.odo?' · '+x.odo.toLocaleString("ko-KR")+'km':'')+'</span></span><span class="a">'+won(x.amount)+'</span></button>').join("")
         :'<div class="empty" style="padding:1rem">이 기간에는 기록이 없어요.</div>')+
-    '</section>';
+    '</section>'+parts;
 }
 $("carBtn").addEventListener("click", ()=>{ $("menuModal").classList.remove("show"); S.view="car"; S.cCar=null; S.cCur=null; S.cSel=-1;
   [...$("viewSeg").children].forEach(x=>x.classList.remove("on")); render(); window.scrollTo({top:0}); });
@@ -2084,7 +2084,8 @@ wrap.addEventListener("click", e=>{
   const b=q("[data-ck]"); if(b){ const i=Number(b.dataset.ck); S.cSel=S.cSel===i?-1:i; render(); return; }
   const a=q("[data-cadd]"); if(a){ openCar(null, a.dataset.cadd); return; }
   const pt=q("[data-cpart]"); if(pt){ openCar(null, "service", pt.dataset.cpart); return; }
-  const cf=q("[data-ccfg]"); if(cf){ openCarCfg(cf.dataset.ccfg); return; }
+  const cf=q("[data-ccfg]"); if(cf){ e.preventDefault(); openCarCfg(cf.dataset.ccfg); return; }
+  const fs=q("summary"); if(fs && fs.parentElement.dataset.cfold){ const d=fs.parentElement; setTimeout(()=>{ S.cPartsOpen=d.open; },0); return; }
   const ed=q("[data-cedit]"); if(ed){ openCar(ed.dataset.cedit); return; }
 });
 let cEditing=null, cKind="fuel", cCarSel="sm5", cCat="엔진오일", cDelArm=false;
