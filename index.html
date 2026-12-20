@@ -939,7 +939,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.21-3</div>
+    <div class="ver">버전 2026.12.21-4</div>
   </div>
 </div>
 
@@ -2009,7 +2009,7 @@ function cRange(){
   return {from:y+"-01-01",to:y+"-12-31",title:y+"년",b};
 }
 function renderCar(){
-  const car = S.cCar || (ME==="wang"?"ray":"sm5"), t=todayStr(), R=cRange();
+  const car = (S.cCar && S.cCar!=="all") ? S.cCar : (ME==="wang"?"ray":"sm5"), t=todayStr(), R=cRange();
   const all=cLogs(car), items=all.filter(x=>x.date>=R.from&&x.date<=R.to);
   const fuel=items.filter(x=>x.kind==="fuel"), svc=items.filter(x=>x.kind==="service");
   const fuelW=fuel.reduce((a,x)=>a+x.amount,0), svcW=svc.reduce((a,x)=>a+x.amount,0), km=cKm(all,R.from,R.to);
@@ -2055,7 +2055,7 @@ function renderCar(){
   wrap.className="wrap";
   wrap.innerHTML= alert+
     '<section class="card mo">'+
-      '<div class="m-seg c-cars">'+[["sm5","🚗 SM5"],["ray","🚙 레이"],["all","전체"]].map(([v,l])=>'<button data-ccar="'+v+'" class="'+(car===v?'on':'')+'">'+l+'</button>').join("")+'</div>'+
+      '<div class="m-seg c-cars">'+[["sm5","🚗 SM5"],["ray","🚙 레이"]].map(([v,l])=>'<button data-ccar="'+v+'" class="'+(car===v?'on':'')+'">'+l+'</button>').join("")+'</div>'+
       (odoNow?'<div class="c-odo">📏 현재 <b>'+odoNow.odo.toLocaleString("ko-KR")+' km</b> <small>('+odoNow.date.slice(2).replace(/-/g,".")+' 기준)</small></div>':'')+
     '</section>'+
     '<section class="card mo">'+
