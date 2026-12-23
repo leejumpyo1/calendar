@@ -939,7 +939,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.21-4</div>
+    <div class="ver">버전 2026.12.23-1</div>
   </div>
 </div>
 
@@ -2812,7 +2812,10 @@ $("bDel").addEventListener("click", async ()=>{
 
 /* ---------- data layer: Google Sheets via Apps Script ---------- */
 // ▼▼▼ Apps Script 웹 앱 URL (배포 후 여기에 붙여넣기) ▼▼▼
-const API_URL = "https://script.google.com/macros/s/AKfycbxddxmFbacDxmXM3JbfIf6kPW_sI4MmS67qjRviat5sGQXN8DtUeLjjE0PlPDaKwbVc/exec";
+// 데이터 저장소: Supabase (2026.12 구글 시트에서 이전). 구글 시트는 백업으로 남아 있어요.
+const SB_URL = "https://ijdhifgxkvqopoqalspw.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqZGhpZmd4a3Zxb3BvcWFsc3B3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5Njg3NjMsImV4cCI6MjExMzU0NDc2M30.yoQjPzhQbkuEq4hHTDIWx5VXMYHCBSgmNhBJ7XCL21U";
+const API_URL = SB_URL; // (호환용)
 // ▲▲▲
 
 function cacheEvents(){ lsSet("cal-cache", JSON.stringify({at:Date.now(), events:S.events, marks:[...S.marks], extras:[...S.thanks.values()].concat(S.prayers, S.money, S.bdays, S.shopItems, S.shopSales, S.tuStudents, S.tuLessons, S.tuPays, S.cars, S.carCfg, S.plans, S.budget, S.roulettes)})); }
@@ -2829,24 +2832,66 @@ function cleanEvents(arr){
   return (Array.isArray(arr)?arr:[]).filter(e=>e && e.id && typeof e.date==="string" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && TYPES[e.type])
     .map(e=>Object.assign({}, e, {doneOn: (e.doneOn && typeof e.doneOn==="object") ? e.doneOn : {}, createdAt:Number(e.createdAt)||0, updatedAt:Number(e.updatedAt)||0}));
 }
+async function sbRpc(fn, body){
+  const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(), 20000);
+  try{
+    const r = await fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",signal:ctl.signal,
+      headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},body:JSON.stringify(body)});
+    if(!r.ok) throw new Error("http "+r.status);
+    return await r.json();
+  } finally{ clearTimeout(tm); }
+}
+// 처음 한 번: 구글 시트 → Supabase 이전 (서버가 기존 비밀번호를 구글 시트로 확인)
+let setupP = null, setupDone = false;
+function ensureSetup(){
+  if(setupDone) return Promise.resolve(false);
+  if(!setupP) setupP = (async()=>{
+    const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(), 60000);
+    try{
+      setStatus("데이터를 새 서버로 옮기는 중… (처음 한 번만)", true);
+      const r = await fetch(SB_URL+"/functions/v1/cal-setup",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","apikey":SB_KEY},body:JSON.stringify({key:KEY})});
+      const j = await r.json();
+      if(!j || (!j.ok && j.error!=="auth")){ setStatus("새 서버로 옮기지 못했어요. 잠시 후 다시 시도해요. ("+(j&&j.error||"error")+")"); throw new Error("setup"); }
+      setupDone = true;
+      if(j && j.ok && !j.already) toast("✅ 새 서버로 옮겼어요 ("+(j.imported||0)+"개)");
+      return !!(j && j.ok);
+    } catch(e){ setupP = null; throw e; }
+    finally{ clearTimeout(tm); }
+  })();
+  return setupP;
+}
 async function api(method, payload){
   if(method==="GET"){
-    const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(), 20000);
-    try{ const r = await fetch(API_URL+"?action=list&key="+encodeURIComponent(KEY)+"&t="+Date.now(),{signal:ctl.signal}); return await r.json(); }
-    finally{ clearTimeout(tm); }
+    let res = await sbRpc("cal_list",{p_key:KEY});
+    if(res && res.error==="auth" && await ensureSetup()) res = await sbRpc("cal_list",{p_key:KEY});
+    return res;
   }
   // 저장·삭제는 먼저 휴대폰에 보관(대기열) → 인터넷 되면 자동 업로드. 오프라인이어도 잃어버리지 않아요.
   queueOp(payload); flush();
   return {ok:true, queued:true};
 }
 async function rawPost(payload){
-  const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(), 20000);
-  try{ const r = await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({key:KEY},payload)),signal:ctl.signal}); return await r.json(); }
-  finally{ clearTimeout(tm); }
+  const call = () => payload.action==="save" ? sbRpc("cal_save",{p_key:KEY, p_ev:payload.event}) : sbRpc("cal_delete",{p_key:KEY, p_id:payload.id});
+  let r = await call();
+  if(r && r.error==="auth" && await ensureSetup()) r = await call();
+  return r;
+}
+/* ===== 실시간: 상대방이 바꾸면 바로 반영 (Supabase Realtime 신호만 받고 내용은 다시 불러옴) ===== */
+let rtWs=null, rtHb=null, rtRef=0, rtT=null, rtBack=2000;
+function rtConnect(){
+  if(!KEY || (rtWs && rtWs.readyState<2)) return;
+  try{ rtWs = new WebSocket(SB_URL.replace("https://","wss://")+"/realtime/v1/websocket?apikey="+SB_KEY+"&vsn=1.0.0"); }catch(e){ return; }
+  rtWs.onopen = ()=>{ rtBack=2000;
+    rtWs.send(JSON.stringify({topic:"realtime:cal-changes", event:"phx_join", payload:{config:{broadcast:{self:false}, presence:{key:""}, private:false}}, ref:String(++rtRef)}));
+    clearInterval(rtHb); rtHb=setInterval(()=>{ try{ rtWs.send(JSON.stringify({topic:"phoenix", event:"heartbeat", payload:{}, ref:String(++rtRef)})); }catch(_){} }, 25000); };
+  rtWs.onmessage = ev=>{ let m; try{ m=JSON.parse(ev.data); }catch(_){ return; }
+    if(m.event==="broadcast"){ clearTimeout(rtT); rtT=setTimeout(()=>{ if(KEY && !flushing && document.visibilityState==="visible") load(true); }, 600); } };
+  rtWs.onclose = ()=>{ clearInterval(rtHb); if(KEY) setTimeout(rtConnect, rtBack=Math.min(rtBack*2, 60000)); };
+  rtWs.onerror = ()=>{ try{ rtWs.close(); }catch(_){} };
 }
 /* ===== 업로드 대기열 ===== */
 let OUT = (()=>{ try{ return JSON.parse(lsGet("cal-outbox","[]"))||[]; }catch(e){ return []; } })();
-let outVer = 0, flushing = false, retryT = null, hadOut = false;
+let skippedLoad = false, outVer = 0, flushing = false, retryT = null, hadOut = false;
 const saveOut = () => { lsSet("cal-outbox", JSON.stringify(OUT)); outVer++; };
 const opId = o => o.action==="save" ? (o.event&&o.event.id) : o.id;
 function queueOp(payload){
@@ -2880,6 +2925,7 @@ async function flush(){
   finally{
     flushing = false; syncBadge();
     if(!OUT.length && hadOut){ hadOut=false; toast("✅ 모두 업로드했어요"); }
+    if(!OUT.length && skippedLoad){ skippedLoad=false; setTimeout(()=>load(true), 300); }
   }
 }
 async function load(silent){
@@ -2890,6 +2936,7 @@ async function load(silent){
     const res = await api("GET");
     if(res && res.ok){
       if(pending===0 && !flushing && v0===outVer){ applyRaw(overlay(res.events)); cacheEvents(); render(); afterFreshLoad(); }
+      else skippedLoad=true;
       if(OUT.length) flush();
       lastLoad = Date.now(); setStatus("");
     } else if(res && res.error==="auth"){ showLogin("비밀번호가 맞지 않아요"); }
@@ -3121,7 +3168,7 @@ $("loginForm").addEventListener("submit", async e=>{
   try{
     const res = await api("GET");
     if(res && res.ok){
-      lsSet("cal-key",k); $("login").classList.remove("show"); $("iKey").value="";
+      lsSet("cal-key",k); $("login").classList.remove("show"); $("iKey").value=""; rtConnect();
       applyRaw(res.events); cacheEvents(); lastLoad=Date.now(); setStatus(""); render(); afterFreshLoad();
       if(!ME) askWho(); syncFooter();
     } else { KEY=""; $("loginErr").textContent = res && res.error==="auth" ? "비밀번호가 맞지 않아요" : "서버 오류가 있어요"; }
@@ -3135,9 +3182,7 @@ $("logoutBtn").addEventListener("click",()=>{
 
 /* ---------- connect ---------- */
 render();
-if(!/^https:\/\/script\.google\.com\//.test(API_URL)){
-  setStatus("아직 Google 시트와 연결되지 않았어요. index.html의 API_URL에 Apps Script 웹 앱 주소를 넣어 주세요.");
-} else if(!KEY){ showLogin(""); }
+if(!KEY){ showLogin(""); } else rtConnect();
 syncFooter();
 if(KEY && !ME) setTimeout(askWho, 600);
 else {
@@ -3147,7 +3192,8 @@ else {
   load(false);
 }
 // 다른 사람이 바꾼 내용 자동 반영
-setInterval(()=>{ if(document.visibilityState==="visible" && KEY && pending===0){ if(OUT.length) flush(); else load(true); } }, 20000);
+setInterval(()=>{ if(document.visibilityState==="visible" && KEY && pending===0){ if(OUT.length) flush(); else if(!(rtWs && rtWs.readyState===1) || Date.now()-lastLoad>60000) load(true); } }, 20000);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") rtConnect(); });
 window.addEventListener("online", ()=>{ flush(); setTimeout(()=>load(true), 1500); });
 $("syncTag").addEventListener("click", ()=>{ toast(OUT.length+"개가 휴대폰에 있어요. 지금 올리는 중…"); flush(); });
 syncBadge(); if(KEY && OUT.length) flush();
