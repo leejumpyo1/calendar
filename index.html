@@ -412,6 +412,19 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .rl-add button{border:0;border-radius:12px;background:#191F28;color:#fff;font:inherit;font-weight:700;padding:0 .9rem}
 .rl-tools{display:flex;gap:.4rem;margin-top:.7rem;flex-wrap:wrap} .rl-tools button{border:0;border-radius:10px;background:var(--bg);font:inherit;font-size:.8rem;font-weight:700;color:var(--sub);padding:.45rem .7rem}
 .rl-tools button.arm{background:#FFEBEE;color:#F04452}
+.st-segs{display:flex;flex-direction:column;gap:.4rem;margin-bottom:.6rem}
+.st-segs .m-seg button{font-size:.8rem;padding:.4rem 0}
+.st-ins{display:flex;flex-direction:column;gap:.3rem;background:#FFF8F0;border-radius:12px;padding:.6rem .75rem;margin-bottom:.6rem;font-size:.84rem;line-height:1.45}
+.st-ins b{font-weight:700}
+.st-row{display:flex;align-items:center;gap:.55rem;padding:.45rem 0;border-bottom:1px solid #F2F4F6}
+.st-row:last-child{border-bottom:0}
+.st-rk{width:1.5rem;text-align:center;font-weight:800;color:var(--sub);font-size:.85rem;flex:none}
+.st-row:nth-child(1) .st-rk{color:#E5A100} .st-row:nth-child(2) .st-rk{color:#8B95A1} .st-row:nth-child(3) .st-rk{color:#B87333}
+.st-m{flex:1;min-width:0} .st-n{display:flex;justify-content:space-between;gap:.5rem;font-size:.9rem;font-weight:600}
+.st-n span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .st-n span:last-child{flex:none}
+.st-s{font-size:.74rem;color:var(--sub);margin-top:.1rem}
+.st-bar{height:6px;border-radius:3px;background:#F2F4F6;margin-top:.25rem;overflow:hidden} .st-bar i{display:block;height:100%;border-radius:3px;background:#FF8A3D}
+.st-bar.neg i{background:#F04452}
 .m-segrow{display:flex;gap:.5rem;align-items:stretch} .m-segrow .m-seg{flex:1}
 .m-flowbtn{flex:none;width:2.9rem;border:0;border-radius:12px;background:var(--bg);font-size:1.25rem}
 .bg-donut{display:block;width:100%;max-width:250px;margin:.2rem auto .4rem}
@@ -939,7 +952,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.23-2</div>
+    <div class="ver">버전 2026.12.24-1</div>
   </div>
 </div>
 
@@ -1801,6 +1814,37 @@ function shData(){
   sales.forEach(s=>{ const i=byId[s.item]; s.cost = i ? s.qty*i.cost : 0; s.profit = s.price - s.cost; });
   return {items, sales, byId};
 }
+// --- 📊 판매 분석: 무엇이 잘 팔리고 무엇이 이익이 큰지
+function shStatsHTML(items, sales, from, to){
+  const P=S.shStP||"month", M=S.shStM||"profit", t=todayStr();
+  const L = P==="all" ? sales : sales.filter(x=>x.date>=from && x.date<=to);
+  const byId=Object.fromEntries(items.map(i=>[i.id,i])), g={};
+  L.forEach(x=>{ const i=byId[x.item]; if(!i) return; const a=g[i.id]||(g[i.id]={id:i.id,name:i.name,qty:0,rev:0,prof:0,days:0,left:i.left});
+    a.qty+=x.qty; a.rev+=x.price; a.prof+=x.profit; a.days+=Math.max(0,dayDiff(i.date,x.date))*x.qty; });
+  const A=Object.values(g).map(a=>Object.assign(a,{margin:a.rev?a.prof/a.rev:0, speed:a.qty?a.days/a.qty:0}));
+  const slow=items.filter(i=>i.left>0).map(i=>({i,d:dayDiff(i.date,t)})).sort((a,b)=>b.d-a.d)[0];
+  const head='<div class="st-segs"><div class="m-seg">'+[["month","이번 달"],["all","전체 기간"]].map(([v,l])=>'<button data-shstp="'+v+'" class="'+(P===v?'on':'')+'">'+l+'</button>').join("")+'</div>'+
+    '<div class="m-seg">'+[["profit","💰 이익"],["qty","📦 판매량"],["margin","📈 이익률"],["speed","⚡ 속도"]].map(([v,l])=>'<button data-shstm="'+v+'" class="'+(M===v?'on':'')+'">'+l+'</button>').join("")+'</div></div>';
+  if(!A.length) return head+'<div class="empty" style="padding:1rem">'+(P==="month"?'이번 달 판매 기록이 없어요.':'판매 기록이 없어요.')+'</div>'+
+    (slow?'<div class="st-ins"><div>🐢 가장 오래 남은 재고: <b>'+esc(slow.i.name)+'</b> · '+slow.d+'일째 '+slow.i.left+'개</div></div>':'');
+  const top=(k,dir)=>A.slice().sort((a,b)=>dir*(b[k]-a[k]))[0];
+  const tp=top("prof",1), tq=top("qty",1), ts=A.filter(a=>a.qty>0).sort((a,b)=>a.speed-b.speed)[0], tm=top("margin",1);
+  const pct=v=>Math.round(v*100)+"%", dd=v=>v<1?"당일":Math.round(v)+"일";
+  const ins='<div class="st-ins">'+
+    '<div>🏆 이익 1위 <b>'+esc(tp.name)+'</b> · '+(tp.prof>=0?'+':'')+won(tp.prof)+'</div>'+
+    (tq.id!==tp.id?'<div>📦 제일 많이 팔림 <b>'+esc(tq.name)+'</b> · '+tq.qty+'개</div>':'')+
+    (tm && tm.id!==tp.id && tm.margin>0?'<div>📈 이익률 최고 <b>'+esc(tm.name)+'</b> · '+pct(tm.margin)+'</div>':'')+
+    (ts?'<div>⚡ 가장 빨리 팔림 <b>'+esc(ts.name)+'</b> · '+(ts.speed<1?'당일 판매':'평균 '+Math.round(ts.speed)+'일 만에')+'</div>':'')+
+    (slow?'<div>🐢 오래 남은 재고 <b>'+esc(slow.i.name)+'</b> · '+slow.d+'일째 '+slow.i.left+'개</div>':'')+'</div>';
+  const key={profit:"prof",qty:"qty",margin:"margin",speed:"speed"}[M];
+  const R2=A.slice().sort((a,b)=> M==="speed" ? a.speed-b.speed : b[key]-a[key]).slice(0,10);
+  const mx=Math.max(...R2.map(a=>Math.abs(a[key])))||1, mxS=Math.max(...R2.map(a=>a.speed))||1;
+  const val=a=> M==="profit" ? (a.prof>=0?'+':'')+won(a.prof) : M==="qty" ? a.qty+'개' : M==="margin" ? pct(a.margin) : dd(a.speed);
+  const w=a=> M==="speed" ? Math.max(8,100-(a.speed/mxS)*85) : Math.abs(a[key])/mx*100;
+  return head+ins+R2.map((a,ix)=>'<div class="st-row"><span class="st-rk">'+(ix+1)+'</span><div class="st-m"><div class="st-n"><span>'+esc(a.name)+'</span><span>'+val(a)+'</span></div>'+
+    '<div class="st-s">'+a.qty+'개 판매 · 매출 '+mshort(a.rev)+'원 · 이익률 '+pct(a.margin)+' · '+(a.speed<1?'당일 판매':'평균 '+Math.round(a.speed)+'일 만에')+'</div>'+
+    '<div class="st-bar'+(a[key]<0?' neg':'')+'"><i style="width:'+w(a)+'%"></i></div></div></div>').join("");
+}
 function renderShop(){
   const cur = S.shCur || parse(todayStr()), y=cur.getFullYear(), m=cur.getMonth();
   const from=ds(y,m,1), to=dsOf(new Date(y,m+1,0)), t=todayStr();
@@ -1823,6 +1867,7 @@ function renderShop(){
       '<div class="sh-stock">📦 재고 <b>'+stockN+'개</b> · 원가 <b>'+won(stockV)+'</b>'+(mSales.length?' · 이번 달 판매 <b>'+mSales.reduce((a,s)=>a+s.qty,0)+'개</b>':'')+'</div>'+
     '</section>'+
     '<div class="m-add"><button class="sh-add-buy" data-shbuy="1">＋ 매입</button><button class="sh-add-sell" data-shsell="">🥕 판매</button></div>'+
+    '<details class="card mo m-fold" data-shstat="1"'+(S.shStatOpen!==false?' open':'')+'><summary class="m-h">📊 판매 분석<span class="chev" style="margin-left:auto">▶</span></summary>'+shStatsHTML(items, sales, from, to)+'</details>'+
     '<section class="card mo"><div class="m-h">재고 <small>'+stock.length+'개 상품</small></div>'+
       (stock.length ? stock.map(itemCard).join("") : '<div class="empty" style="padding:1.2rem"><b>📦</b>재고가 없어요. ＋ 매입으로 상품을 추가해 보세요.</div>')+
       (sold.length ? '<details class="pr-done"'+(S.shShowSold?' open':'')+' data-shsold="1"><summary>✅ 다 팔린 상품 '+sold.length+'</summary>'+sold.map(itemCard).join("")+'</details>' : '')+
@@ -1840,6 +1885,9 @@ wrap.addEventListener("click", e=>{
   if(e.target.closest("[data-shback]")){ S.view="month"; [...$("viewSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.v==="month")); render(); return; }
   const n=e.target.closest("[data-shnav]"); if(n){ const c=S.shCur||parse(todayStr()); S.shCur=new Date(c.getFullYear(),c.getMonth()+Number(n.dataset.shnav),1); render(); return; }
   const sold=e.target.closest("summary"); if(sold && sold.parentElement.dataset.shsold){ setTimeout(()=>{ S.shShowSold = sold.parentElement.open; },0); return; }
+  if(sold && sold.parentElement.dataset.shstat){ setTimeout(()=>{ S.shStatOpen = sold.parentElement.open; },0); return; }
+  const sp=e.target.closest("[data-shstp]"); if(sp){ S.shStP=sp.dataset.shstp; render(); return; }
+  const sm=e.target.closest("[data-shstm]"); if(sm){ S.shStM=sm.dataset.shstm; render(); return; }
   if(e.target.closest("[data-shbuy]")){ openShItem(null); return; }
   const sl=e.target.closest("[data-shsell]"); if(sl){ openShSale(null, sl.dataset.shsell||null); return; }
   const it=e.target.closest("[data-shitem]"); if(it){ openShItem(it.dataset.shitem); return; }
