@@ -1,0 +1,14 @@
+.git
+.github
+.assetsignore
+wrangler.jsonc
+node_modules
+.wrangler
+README.md
+*.gs
+*.sql
+*.py
+sheets
+legacy-apps-script
+src
+brand

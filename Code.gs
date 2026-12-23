@@ -14,7 +14,7 @@
 const PASSWORD = 'CHANGE-ME';
 const ONESIGNAL_APP_ID = '';     // 예: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
 const ONESIGNAL_REST_KEY = '';   // 예: 'os_v2_app_...'  (절대 다른 곳에 공유하지 마세요)
-const SITE_URL = 'https://leejumpyo1.github.io/calendar/';
+const SITE_URL = 'https://calendar.guide1.workers.dev/';
 
 const SHEET_NAME = 'events';
 const COLS = ['id','type','title','date','time','endTime','place','note','who','repeat','doneOn','createdAt','updatedAt','by'];
