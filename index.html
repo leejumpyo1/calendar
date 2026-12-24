@@ -961,7 +961,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.24-9</div>
+    <div class="ver">버전 2026.12.24-10</div>
   </div>
 </div>
 
@@ -1132,7 +1132,6 @@ function evCardHTML(ev, s){
         (time?'<span class="time">'+esc(time)+'</span>':'')+
         (ev.repeat?'<span class="rep">↻ '+REP[ev.repeat]+'</span>':'')+
         (isUnseen(ev)?'<span class="newtag">NEW</span>':'')+
-        (WHO[ev.who]?'<span class="who '+ev.who+'">'+(ev.who==="both"?"♥ ":"")+WHO[ev.who]+'</span>':'')+
       '</div>'+
       '<div class="title">'+esc(ev.title||"(제목 없음)")+'</div>'+
       (ev.place?'<div class="place">📍 '+esc(ev.place)+'</div>':'')+
