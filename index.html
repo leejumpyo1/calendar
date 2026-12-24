@@ -412,6 +412,11 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .rl-add button{border:0;border-radius:12px;background:#191F28;color:#fff;font:inherit;font-weight:700;padding:0 .9rem}
 .rl-tools{display:flex;gap:.4rem;margin-top:.7rem;flex-wrap:wrap} .rl-tools button{border:0;border-radius:10px;background:var(--bg);font:inherit;font-size:.8rem;font-weight:700;color:var(--sub);padding:.45rem .7rem}
 .rl-tools button.arm{background:#FFEBEE;color:#F04452}
+.sh-buys{display:flex;flex-direction:column;gap:.2rem;margin-top:.45rem;border-top:1px dashed var(--line);padding-top:.4rem}
+.sh-buy{display:flex;justify-content:space-between;gap:.5rem;border:0;background:#F7F8FA;border-radius:8px;padding:.32rem .5rem;font:inherit;font-size:.76rem;color:#4E5968;text-align:left}
+.sh-buy span:last-child{color:var(--sub);white-space:nowrap}
+.sh-rebuy{align-self:flex-start;border:0;background:none;padding:.2rem .1rem 0;font:inherit;font-size:.78rem;font-weight:700;color:#FF6F0F}
+.sh-name[data-shitem]{cursor:pointer}
 .sh-ship{font-size:.72rem;font-weight:700;color:#3182F6;background:#E8F3FF;border-radius:6px;padding:.08rem .35rem;margin-left:.3rem;vertical-align:middle;white-space:nowrap}
 .sh-sell.sh-arrive{background:#E8F3FF;color:#3182F6}
 .sh-date{font-size:.72rem;font-weight:600;color:var(--sub);background:#F2F4F6;border-radius:6px;padding:.08rem .35rem;margin-left:.4rem;vertical-align:middle;white-space:nowrap}
@@ -837,8 +842,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
   <form class="modal" id="shForm" autocomplete="off">
     <h3 id="shTitle">매입 (구매)</h3>
     <div class="f"><label for="shName">상품명</label><input id="shName" maxlength="60" placeholder="예: 머리핀 세트, 블루투스 이어폰"></div>
-    <div class="row2"><div class="f"><label for="shDate">🛒 구매 날짜</label><input id="shDate" type="date"></div>
-      <div class="f"><label for="shArr">🏠 도착 날짜 <small style="color:var(--sub);font-weight:500">비우면 배송 중</small></label><input id="shArr" type="date"></div></div>
+    <div class="f"><label for="shDate">🛒 구매 날짜</label><input id="shDate" type="date"></div>
     <div class="row2"><div class="f"><label for="shQty">수량</label><input id="shQty" class="sh-num" inputmode="numeric" value="1"></div>
       <div class="f"><label>통화</label><div class="m-seg" id="shCur"><button type="button" data-c="cny" class="on">¥ 위안</button><button type="button" data-c="krw">₩ 원</button></div></div></div>
     <div class="row2"><div class="f"><label for="shUnit" id="shUnitLab">개당 가격 (위안 ¥)</label><input id="shUnit" class="sh-num dec" inputmode="decimal" placeholder="0"></div>
@@ -956,7 +960,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.24-3</div>
+    <div class="ver">버전 2026.12.24-4</div>
   </div>
 </div>
 
@@ -1824,7 +1828,8 @@ function shStatsHTML(items, sales, from, to){
   const P=S.shStP||"month", M=S.shStM||"profit", t=todayStr();
   const L = P==="all" ? sales : sales.filter(x=>x.date>=from && x.date<=to);
   const byId=Object.fromEntries(items.map(i=>[i.id,i])), g={};
-  L.forEach(x=>{ const i=byId[x.item]; if(!i) return; const a=g[i.id]||(g[i.id]={id:i.id,name:i.name,qty:0,rev:0,prof:0,days:0,left:i.left});
+  const nk = n => String(n||"").trim().toLowerCase().replace(/\s+/g," ");
+  L.forEach(x=>{ const i=byId[x.item]; if(!i) return; const k=nk(i.name); const a=g[k]||(g[k]={id:i.id,name:i.name,qty:0,rev:0,prof:0,days:0,left:0});
     a.qty+=x.qty; a.rev+=x.price; a.prof+=x.profit; a.days+=Math.max(0,dayDiff(i.date,x.date))*x.qty; });
   const A=Object.values(g).map(a=>Object.assign(a,{margin:a.rev?a.prof/a.rev:0, speed:a.qty?a.days/a.qty:0}));
   const slow=items.filter(i=>i.left>0).map(i=>({i,d:dayDiff(i.date,t)})).sort((a,b)=>b.d-a.d)[0];
@@ -1847,7 +1852,7 @@ function shStatsHTML(items, sales, from, to){
   const val=a=> M==="profit" ? (a.prof>=0?'+':'')+won(a.prof) : M==="qty" ? a.qty+'개' : M==="margin" ? pct(a.margin) : dd(a.speed);
   const w=a=> M==="speed" ? Math.max(8,100-(a.speed/mxS)*85) : Math.abs(a[key])/mx*100;
   return head+ins+R2.map((a,ix)=>'<div class="st-row"><span class="st-rk">'+(ix+1)+'</span><div class="st-m"><div class="st-n"><span>'+esc(a.name)+'</span><span>'+val(a)+'</span></div>'+
-     '<div class="st-s">'+(byId[a.id]?shD(byId[a.id].date)+' 구매 · ':'')+a.qty+'개 판매 · 매출 '+mshort(a.rev)+'원 · 이익률 '+pct(a.margin)+' · '+(a.speed<1?'당일 판매':'평균 '+Math.round(a.speed)+'일 만에')+'</div>'+
+     '<div class="st-s">'+a.qty+'개 판매 · 매출 '+mshort(a.rev)+'원 · 이익률 '+pct(a.margin)+' · '+(a.speed<1?'당일 판매':'평균 '+Math.round(a.speed)+'일 만에')+'</div>'+
     '<div class="st-bar'+(a[key]<0?' neg':'')+'"><i style="width:'+w(a)+'%"></i></div></div></div>').join("");
 }
 function renderShop(){
@@ -1857,13 +1862,22 @@ function renderShop(){
   const mSales = sales.filter(s=>s.date>=from && s.date<=to).sort((a,b)=>a.date<b.date?1:-1);
   const rev = mSales.reduce((a,s)=>a+s.price,0), prof = mSales.reduce((a,s)=>a+s.profit,0);
   const buy = items.filter(i=>i.date>=from && i.date<=to).reduce((a,i)=>a+i.total,0);
-  const stock = items.filter(i=>i.left>0).sort((a,b)=>a.date<b.date?1:-1), sold = items.filter(i=>i.left===0).sort((a,b)=>(a.lastSale<b.lastSale?1:-1));
-  const stockN = stock.reduce((a,i)=>a+i.left,0), stockV = stock.reduce((a,i)=>a+i.left*i.cost,0);
-  const itemCard = i => '<div class="sh-item'+(i.left?'':' done')+'"><div class="sh-body" data-shitem="'+esc(i.id)+'">'+
-      '<div class="sh-name">'+esc(i.name)+'<span class="sh-date">'+shD(i.date)+' 구매'+(i.arr?' · '+shD(i.arr).slice(3)+' 도착':'')+'</span>'+(i.arr===""&&i.left?'<span class="sh-ship">🚚 배송 중</span>':'')+'</div>'+
-      '<div class="sh-meta">'+(i.left?'<b class="sh-left">남은 '+i.left+'</b>/'+i.qty+'개':'<b>판매 완료</b> '+i.qty+'개')+' · 개당 원가 '+won(i.cost)+'</div>'+
-      (i.sold?'<div class="sh-meta">판매 '+i.sold+'개 · 매출 '+won(i.revenue)+' · 이익 <b class="'+(i.profit>=0?'pos':'neg')+'">'+(i.profit>=0?'+':'')+won(i.profit)+'</b></div>':'')+
-    '</div>'+(i.arr===""&&i.left?'<button class="sh-sell sh-arrive" data-sharr="'+esc(i.id)+'">도착</button>':(i.left?'<button class="sh-sell" data-shsell="'+esc(i.id)+'">판매</button>':''))+'</div>';
+  // 같은 이름 = 같은 상품 → 구매 날짜별(구매 1, 2, 3…)로 묶어서 보여 줌
+  const gk = n => String(n||"").trim().toLowerCase().replace(/\s+/g," ");
+  const G = {}; items.forEach(i=>{ (G[gk(i.name)] = G[gk(i.name)] || []).push(i); });
+  const groups = Object.values(G).map(bs=>{ bs.sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:0));
+    const g={key:gk(bs[0].name), name:bs[bs.length-1].name, bs, qty:0, left:0, sold:0, revenue:0, profit:0, cost:0, last:bs[bs.length-1].date, lastSale:""};
+    bs.forEach(b=>{ g.qty+=b.qty; g.left+=b.left; g.sold+=b.sold; g.revenue+=b.revenue; g.profit+=b.profit; g.cost+=b.total; if(b.lastSale>g.lastSale) g.lastSale=b.lastSale; });
+    g.avg = g.qty ? g.cost/g.qty : 0; g.sellId = (bs.find(b=>b.left>0)||{}).id; return g; });
+  const stock = groups.filter(g=>g.left>0).sort((a,b)=>a.last<b.last?1:-1), sold = groups.filter(g=>g.left===0).sort((a,b)=>(a.lastSale<b.lastSale?1:-1));
+  const stockN = stock.reduce((a,g)=>a+g.left,0), stockV = items.filter(i=>i.left>0).reduce((a,i)=>a+i.left*i.cost,0);
+  const itemCard = g => '<div class="sh-item'+(g.left?'':' done')+'"><div class="sh-body">'+
+      '<div class="sh-name" data-shitem="'+esc(g.bs[g.bs.length-1].id)+'">'+esc(g.name)+(g.bs.length>1?'<span class="sh-date">구매 '+g.bs.length+'회</span>':'')+'</div>'+
+      '<div class="sh-meta">'+(g.left?'<b class="sh-left">남은 '+g.left+'</b>/'+g.qty+'개':'<b>판매 완료</b> '+g.qty+'개')+' · '+(g.bs.length>1?'평균 ':'')+'개당 원가 '+won(g.avg)+'</div>'+
+      (g.sold?'<div class="sh-meta">판매 '+g.sold+'개 · 매출 '+won(g.revenue)+' · 이익 <b class="'+(g.profit>=0?'pos':'neg')+'">'+(g.profit>=0?'+':'')+won(g.profit)+'</b></div>':'')+
+      '<div class="sh-buys">'+g.bs.map((b,ix)=>'<button class="sh-buy" data-shitem="'+esc(b.id)+'"><span>🛒 '+(g.bs.length>1?'구매 '+(ix+1)+' · ':'')+shD(b.date)+'</span><span>'+b.qty+'개 · '+won(b.cost)+(g.bs.length>1?' · 남은 '+b.left:'')+'</span></button>').join("")+
+        '<button class="sh-rebuy" data-shrebuy="'+esc(g.bs[g.bs.length-1].id)+'">＋ 구매 날짜 추가</button></div>'+
+    '</div>'+(g.left?'<button class="sh-sell" data-shsell="'+esc(g.sellId)+'">판매</button>':'')+'</div>';
   wrap.className="wrap";
   wrap.innerHTML =
     '<section class="card mo">'+
@@ -1894,6 +1908,7 @@ wrap.addEventListener("click", e=>{
   const sp=e.target.closest("[data-shstp]"); if(sp){ S.shStP=sp.dataset.shstp; render(); return; }
   const sm=e.target.closest("[data-shstm]"); if(sm){ S.shStM=sm.dataset.shstm; render(); return; }
   if(e.target.closest("[data-shbuy]")){ openShItem(null); return; }
+  const rb=e.target.closest("[data-shrebuy]"); if(rb){ openShItem(null, rb.dataset.shrebuy); return; }
   const ar=e.target.closest("[data-sharr]"); if(ar){ const doc=S.shopItems.find(x=>x.id===ar.dataset.sharr); if(!doc) return; const j=jparse(doc.note); j.arr=todayStr();
     shSave("shopItems", Object.assign({}, doc, {note:JSON.stringify(j), updatedAt:Date.now()}), "📦 도착 처리했어요 — 이제 판매할 수 있어요"); return; }
   const sl=e.target.closest("[data-shsell]"); if(sl){ openShSale(null, sl.dataset.shsell||null); return; }
@@ -1911,18 +1926,21 @@ function shCalc(){
   const unitKRW = shCny ? u*r : u, total=unitKRW*q+ship;
   $("shCalc").innerHTML = u ? '총 <b>'+won(total)+'</b> · 개당 원가 <b>'+won(total/q)+'</b>' : '';
 }
-function openShItem(id){
+function openShItem(id, copyFrom){
   const doc = id ? S.shopItems.find(x=>x.id===id) : null, i = doc ? shItem(doc) : null;
+  const src = !doc && copyFrom ? S.shopItems.find(x=>x.id===copyFrom) : null, c = src ? shItem(src) : null;
   shEditing = doc ? doc.id : null;
-  $("shTitle").textContent = i ? "상품 수정" : "매입 (구매)";
+  $("shTitle").textContent = i ? "구매 수정" : (c ? "＋ 구매 추가 · "+c.name : "매입 (구매)");
   $("shName").value = i ? i.name : ""; $("shQty").value = i ? i.qty : "1";
   $("shRate").value = i && i.rate ? i.rate : (lsGet("shop-rate","200")==="195" ? "200" : lsGet("shop-rate","200"));
   const useCny = i ? i.cny>0 : lsGet("shop-cur","cny")==="cny";
   $("shUnit").value = i ? (i.cny>0 ? i.cny : Math.round(i.unit).toLocaleString("ko-KR")) : "";
   $("shShip").value = i && i.ship ? Math.round(i.ship).toLocaleString("ko-KR") : "";
-  $("shShop").value = i ? (i.shop||"핀둬둬") : "핀둬둬"; $("shMemo").value = i ? i.memo : ""; $("shDate").value = i ? i.date : todayStr(); $("shArr").value = i && i.arr ? i.arr : "";
+  $("shShop").value = i ? (i.shop||"핀둬둬") : "핀둬둬"; $("shMemo").value = i ? i.memo : ""; $("shDate").value = i ? i.date : todayStr();
   $("shDel").style.display = doc ? "" : "none"; shDelArmed=false; $("shDel").classList.remove("arm"); $("shDel").textContent="삭제";
-  shSetCur(useCny); $("shModal").classList.add("show"); if(!doc) setTimeout(()=>$("shName").focus(),60);
+  shSetCur(useCny); $("shModal").classList.add("show"); 
+  if(c){ $("shName").value=c.name; $("shQty").value="1"; shSetCur(c.cny>0); $("shUnit").value = c.cny>0 ? c.cny : Math.round(c.unit).toLocaleString("ko-KR"); if(c.rate) $("shRate").value=c.rate; $("shShip").value=""; $("shShop").value=c.shop||"핀둬둬"; shCalcBoth&&shCalcBoth(); setTimeout(()=>$("shQty").select(),60); }
+  else if(!doc) setTimeout(()=>$("shName").focus(),60);
 }
 $("shCur").addEventListener("click", e=>{ const b=e.target.closest("button"); if(b) shSetCur(b.dataset.c==="cny"); });
 $("shShops").addEventListener("click", e=>{ const b=e.target.closest("button"); if(b){ $("shShop").value=b.textContent; } });
@@ -1948,7 +1966,7 @@ $("shForm").addEventListener("submit", e=>{
   const q=Math.max(1,Math.round(numOf($("shQty")))), r=numOf($("shRate"))||200, ship=numOf($("shShip"));
   if(shCny) lsSet("shop-rate", String(r)); lsSet("shop-cur", shCny?"cny":"krw");
   const prev = shEditing ? S.shopItems.find(x=>x.id===shEditing) : null, now=Date.now();
-  const note = {qty:q, unit: shCny? Math.round(u*r*100)/100 : u, cny: shCny? u : 0, rate: shCny? r : 0, ship, memo:$("shMemo").value.trim(), arr:$("shArr").value||""};
+  const note = {qty:q, unit: shCny? Math.round(u*r*100)/100 : u, cny: shCny? u : 0, rate: shCny? r : 0, ship, memo:$("shMemo").value.trim()};
   const doc = {id: prev?prev.id:"si"+newId(), type:"shop_item", title:name, date:$("shDate").value||todayStr(), place:$("shShop").value.trim(),
     note: JSON.stringify(note), time:"", endTime:"", repeat:"", who: prev?(prev.who||ME||"wang"):(ME||"wang"), doneOn:{}, by: prev?(prev.by||ME||""):(ME||""),
     createdAt: prev?(prev.createdAt||now):now, updatedAt: now};
@@ -1974,7 +1992,7 @@ $("shDel").addEventListener("click", async ()=>{
 let ssEditing=null, ssDelArmed=false;
 function ssFillItems(sel){
   const {items} = shData();
-  const avail = items.filter(i=>i.left>0 || i.id===sel).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+  const avail = items.filter(i=>i.left>0 || i.id===sel).sort((a,b)=>a.name.localeCompare(b.name,"ko") || (a.date<b.date?-1:1));
   $("ssItem").innerHTML = avail.length ? avail.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.name)+' · '+shD(i.date)+' 구매 (남은 '+i.left+'개 · 원가 '+won(i.cost)+')</option>').join("") : '<option value="">재고가 없어요</option>';
   if(sel) $("ssItem").value = sel;
 }
