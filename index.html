@@ -961,7 +961,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.24-8</div>
+    <div class="ver">버전 2026.12.24-9</div>
   </div>
 </div>
 
@@ -1126,8 +1126,7 @@ function filtersHTML(){
 function evCardHTML(ev, s){
   const done = isDone(ev,s);
   const time = ev.time ? fmtTime(ev.time)+(ev.endTime?" ~ "+fmtTime(ev.endTime):"") : "";
-  return '<div class="ev '+ev.type+' w-'+(ev.who||'both')+(done?' isdone':'')+'">'+
-    (ev.type==="task" ? '<button class="chk'+(done?' on':'')+'" data-done="'+esc(ev.id)+'" data-d="'+s+'" aria-label="완료 표시"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>' : '')+
+  return '<div class="ev '+ev.type+' w-'+(ev.who||'both')+'">'+
     '<div class="body" data-edit="'+esc(ev.id)+'">'+
       '<div class="meta">'+
         (time?'<span class="time">'+esc(time)+'</span>':'')+
@@ -1806,7 +1805,7 @@ function upcomingHTML(sel){
     if(e.bday) return '<button class="up" data-day="'+d+'"><span class="ud">'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+DOW[dt.getDay()]+'</span>'+
       '<span class="ub">🎂</span><span class="ut">'+esc(bdayLabel(e.bday))+'</span><span class="udd">D-'+dayDiff(todayStr(),d)+'</span></button>';
     return '<button class="up" data-day="'+d+'"><span class="ud">'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+DOW[dt.getDay()]+'</span>'+
-      '<i style="background:'+WHO_COLOR(e.who)+'"></i><span class="ut'+(isDone(e,d)?' done':'')+'">'+(e.time?esc(fmtTime(e.time))+' · ':'')+esc(e.title)+'</span></button>';
+      '<i style="background:'+WHO_COLOR(e.who)+'"></i><span class="ut">'+(e.time?esc(fmtTime(e.time))+' · ':'')+esc(e.title)+'</span></button>';
   }).join("")+'</div></div>';
 }
 
