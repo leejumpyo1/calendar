@@ -412,6 +412,8 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .rl-add button{border:0;border-radius:12px;background:#191F28;color:#fff;font:inherit;font-weight:700;padding:0 .9rem}
 .rl-tools{display:flex;gap:.4rem;margin-top:.7rem;flex-wrap:wrap} .rl-tools button{border:0;border-radius:10px;background:var(--bg);font:inherit;font-size:.8rem;font-weight:700;color:var(--sub);padding:.45rem .7rem}
 .rl-tools button.arm{background:#FFEBEE;color:#F04452}
+.sh-ship{font-size:.72rem;font-weight:700;color:#3182F6;background:#E8F3FF;border-radius:6px;padding:.08rem .35rem;margin-left:.3rem;vertical-align:middle;white-space:nowrap}
+.sh-sell.sh-arrive{background:#E8F3FF;color:#3182F6}
 .sh-date{font-size:.72rem;font-weight:600;color:var(--sub);background:#F2F4F6;border-radius:6px;padding:.08rem .35rem;margin-left:.4rem;vertical-align:middle;white-space:nowrap}
 .st-segs{display:flex;flex-direction:column;gap:.4rem;margin-bottom:.6rem}
 .st-segs .m-seg button{font-size:.8rem;padding:.4rem 0}
@@ -835,6 +837,8 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
   <form class="modal" id="shForm" autocomplete="off">
     <h3 id="shTitle">매입 (구매)</h3>
     <div class="f"><label for="shName">상품명</label><input id="shName" maxlength="60" placeholder="예: 머리핀 세트, 블루투스 이어폰"></div>
+    <div class="row2"><div class="f"><label for="shDate">🛒 구매 날짜</label><input id="shDate" type="date"></div>
+      <div class="f"><label for="shArr">🏠 도착 날짜 <small style="color:var(--sub);font-weight:500">비우면 배송 중</small></label><input id="shArr" type="date"></div></div>
     <div class="row2"><div class="f"><label for="shQty">수량</label><input id="shQty" class="sh-num" inputmode="numeric" value="1"></div>
       <div class="f"><label>통화</label><div class="m-seg" id="shCur"><button type="button" data-c="cny" class="on">¥ 위안</button><button type="button" data-c="krw">₩ 원</button></div></div></div>
     <div class="row2"><div class="f"><label for="shUnit" id="shUnitLab">개당 가격 (위안 ¥)</label><input id="shUnit" class="sh-num dec" inputmode="decimal" placeholder="0"></div>
@@ -842,7 +846,6 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <div class="f"><label for="shShip">배송비·관세 (전체, 원)</label><input id="shShip" class="sh-num" inputmode="numeric" placeholder="0"></div>
     <div class="sh-calc" id="shCalc"></div>
     <input id="shShop" type="hidden"><div id="shShops" hidden></div>
-    <div class="f"><label for="shDate">구매 날짜</label><input id="shDate" type="date"></div>
     <input id="shMemo" type="hidden">
     <div class="mbtns"><button type="button" class="del" id="shDel">삭제</button><button type="button" class="cancel" id="shCancel">취소</button><button type="submit" class="save">저장</button></div>
   </form>
@@ -953,7 +956,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.24-2</div>
+    <div class="ver">버전 2026.12.24-3</div>
   </div>
 </div>
 
@@ -1805,7 +1808,7 @@ function upcomingHTML(sel){
 /* ================= 🥕 당근 장사 (설정 메뉴) ================= */
 const jparse = s => { try{ return JSON.parse(s||"{}")||{}; }catch(e){ return {}; } };
 const shItem = e => { const j=jparse(e.note); const qty=Math.max(1,Number(j.qty)||1), unit=Number(j.unit)||0, ship=Number(j.ship)||0;
-  return {id:e.id, name:e.title, date:e.date, shop:e.place||"", qty, unit, cny:Number(j.cny)||0, rate:Number(j.rate)||0, ship, memo:j.memo||"", cost:(unit*qty+ship)/qty, total:unit*qty+ship}; };
+  return {id:e.id, name:e.title, date:e.date, arr:(j.arr===undefined?null:String(j.arr||"")), shop:e.place||"", qty, unit, cny:Number(j.cny)||0, rate:Number(j.rate)||0, ship, memo:j.memo||"", cost:(unit*qty+ship)/qty, total:unit*qty+ship}; };
 const shSale = e => { const j=jparse(e.note); return {id:e.id, item:e.place, name:e.title, date:e.date, qty:Math.max(1,Number(j.qty)||1), price:Number(j.price)||0, memo:j.memo||""}; };
 const shD = d => d ? d.slice(2).replace(/-/g,".") : "";
 function shData(){
@@ -1857,10 +1860,10 @@ function renderShop(){
   const stock = items.filter(i=>i.left>0).sort((a,b)=>a.date<b.date?1:-1), sold = items.filter(i=>i.left===0).sort((a,b)=>(a.lastSale<b.lastSale?1:-1));
   const stockN = stock.reduce((a,i)=>a+i.left,0), stockV = stock.reduce((a,i)=>a+i.left*i.cost,0);
   const itemCard = i => '<div class="sh-item'+(i.left?'':' done')+'"><div class="sh-body" data-shitem="'+esc(i.id)+'">'+
-      '<div class="sh-name">'+esc(i.name)+'<span class="sh-date">'+shD(i.date)+' 구매</span></div>'+
+      '<div class="sh-name">'+esc(i.name)+'<span class="sh-date">'+shD(i.date)+' 구매'+(i.arr?' · '+shD(i.arr).slice(3)+' 도착':'')+'</span>'+(i.arr===""&&i.left?'<span class="sh-ship">🚚 배송 중</span>':'')+'</div>'+
       '<div class="sh-meta">'+(i.left?'<b class="sh-left">남은 '+i.left+'</b>/'+i.qty+'개':'<b>판매 완료</b> '+i.qty+'개')+' · 개당 원가 '+won(i.cost)+'</div>'+
       (i.sold?'<div class="sh-meta">판매 '+i.sold+'개 · 매출 '+won(i.revenue)+' · 이익 <b class="'+(i.profit>=0?'pos':'neg')+'">'+(i.profit>=0?'+':'')+won(i.profit)+'</b></div>':'')+
-    '</div>'+(i.left?'<button class="sh-sell" data-shsell="'+esc(i.id)+'">판매</button>':'')+'</div>';
+    '</div>'+(i.arr===""&&i.left?'<button class="sh-sell sh-arrive" data-sharr="'+esc(i.id)+'">도착</button>':(i.left?'<button class="sh-sell" data-shsell="'+esc(i.id)+'">판매</button>':''))+'</div>';
   wrap.className="wrap";
   wrap.innerHTML =
     '<section class="card mo">'+
@@ -1891,6 +1894,8 @@ wrap.addEventListener("click", e=>{
   const sp=e.target.closest("[data-shstp]"); if(sp){ S.shStP=sp.dataset.shstp; render(); return; }
   const sm=e.target.closest("[data-shstm]"); if(sm){ S.shStM=sm.dataset.shstm; render(); return; }
   if(e.target.closest("[data-shbuy]")){ openShItem(null); return; }
+  const ar=e.target.closest("[data-sharr]"); if(ar){ const doc=S.shopItems.find(x=>x.id===ar.dataset.sharr); if(!doc) return; const j=jparse(doc.note); j.arr=todayStr();
+    shSave("shopItems", Object.assign({}, doc, {note:JSON.stringify(j), updatedAt:Date.now()}), "📦 도착 처리했어요 — 이제 판매할 수 있어요"); return; }
   const sl=e.target.closest("[data-shsell]"); if(sl){ openShSale(null, sl.dataset.shsell||null); return; }
   const it=e.target.closest("[data-shitem]"); if(it){ openShItem(it.dataset.shitem); return; }
   const sa=e.target.closest("[data-shsale]"); if(sa){ openShSale(sa.dataset.shsale); return; }
@@ -1915,7 +1920,7 @@ function openShItem(id){
   const useCny = i ? i.cny>0 : lsGet("shop-cur","cny")==="cny";
   $("shUnit").value = i ? (i.cny>0 ? i.cny : Math.round(i.unit).toLocaleString("ko-KR")) : "";
   $("shShip").value = i && i.ship ? Math.round(i.ship).toLocaleString("ko-KR") : "";
-  $("shShop").value = i ? (i.shop||"핀둬둬") : "핀둬둬"; $("shMemo").value = i ? i.memo : ""; $("shDate").value = i ? i.date : todayStr();
+  $("shShop").value = i ? (i.shop||"핀둬둬") : "핀둬둬"; $("shMemo").value = i ? i.memo : ""; $("shDate").value = i ? i.date : todayStr(); $("shArr").value = i && i.arr ? i.arr : "";
   $("shDel").style.display = doc ? "" : "none"; shDelArmed=false; $("shDel").classList.remove("arm"); $("shDel").textContent="삭제";
   shSetCur(useCny); $("shModal").classList.add("show"); if(!doc) setTimeout(()=>$("shName").focus(),60);
 }
@@ -1943,7 +1948,7 @@ $("shForm").addEventListener("submit", e=>{
   const q=Math.max(1,Math.round(numOf($("shQty")))), r=numOf($("shRate"))||200, ship=numOf($("shShip"));
   if(shCny) lsSet("shop-rate", String(r)); lsSet("shop-cur", shCny?"cny":"krw");
   const prev = shEditing ? S.shopItems.find(x=>x.id===shEditing) : null, now=Date.now();
-  const note = {qty:q, unit: shCny? Math.round(u*r*100)/100 : u, cny: shCny? u : 0, rate: shCny? r : 0, ship, memo:$("shMemo").value.trim()};
+  const note = {qty:q, unit: shCny? Math.round(u*r*100)/100 : u, cny: shCny? u : 0, rate: shCny? r : 0, ship, memo:$("shMemo").value.trim(), arr:$("shArr").value||""};
   const doc = {id: prev?prev.id:"si"+newId(), type:"shop_item", title:name, date:$("shDate").value||todayStr(), place:$("shShop").value.trim(),
     note: JSON.stringify(note), time:"", endTime:"", repeat:"", who: prev?(prev.who||ME||"wang"):(ME||"wang"), doneOn:{}, by: prev?(prev.by||ME||""):(ME||""),
     createdAt: prev?(prev.createdAt||now):now, updatedAt: now};
