@@ -122,7 +122,7 @@ input,textarea,select{font-family:inherit;color:inherit}
 .ev{position:relative;display:flex;gap:.8rem;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:.95rem 1rem .95rem 1.15rem;text-align:left;width:100%;overflow:hidden}
 .ev::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px}
 .ev.task::before{background:var(--task)} .ev.meet::before{background:var(--meet)} .ev.note::before{background:var(--note)}
-.ev.note{background:#FFFCF2}
+.ev.w-alex::before{background:var(--alex)} .ev.w-wang::before{background:var(--wang)} .ev.w-both::before{background:var(--both)}
 .ev .body{flex:1;min-width:0;cursor:pointer}
 .ev .meta{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;font-size:.85rem;font-weight:700;margin-bottom:.2rem}
 .pill{padding:.08rem .5rem;border-radius:999px;font-size:.78rem}
@@ -961,7 +961,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.24-7</div>
+    <div class="ver">버전 2026.12.24-8</div>
   </div>
 </div>
 
@@ -1126,10 +1126,10 @@ function filtersHTML(){
 function evCardHTML(ev, s){
   const done = isDone(ev,s);
   const time = ev.time ? fmtTime(ev.time)+(ev.endTime?" ~ "+fmtTime(ev.endTime):"") : "";
-  return '<div class="ev '+ev.type+(done?' isdone':'')+'">'+
+  return '<div class="ev '+ev.type+' w-'+(ev.who||'both')+(done?' isdone':'')+'">'+
     (ev.type==="task" ? '<button class="chk'+(done?' on':'')+'" data-done="'+esc(ev.id)+'" data-d="'+s+'" aria-label="완료 표시"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>' : '')+
     '<div class="body" data-edit="'+esc(ev.id)+'">'+
-      '<div class="meta"><span class="pill '+ev.type+'">'+TYPES[ev.type]+'</span>'+
+      '<div class="meta">'+
         (time?'<span class="time">'+esc(time)+'</span>':'')+
         (ev.repeat?'<span class="rep">↻ '+REP[ev.repeat]+'</span>':'')+
         (isUnseen(ev)?'<span class="newtag">NEW</span>':'')+
