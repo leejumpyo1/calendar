@@ -961,7 +961,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.24-6</div>
+    <div class="ver">버전 2026.12.24-7</div>
   </div>
 </div>
 
@@ -1011,6 +1011,7 @@ const REP = {weekly:"매주", monthly:"매월", yearly:"매년"};
 const DOW = ["일","월","화","수","목","금","토"];
 const TYPE_ORDER = {meet:0, task:1, note:2};
 const TYPE_COLOR = {task:"var(--task)", meet:"var(--meet)", note:"var(--note)"};
+const WHO_COLOR = w => w==="alex" ? "var(--alex)" : w==="wang" ? "var(--wang)" : "var(--both)"; // 점 색 = 누구 (나·아내·함께)
 
 // 대한민국 공휴일 (대체공휴일 포함)
 const HOLIDAYS = {
@@ -1232,7 +1233,7 @@ function stripHTML(y,m,t){
     h += '<button class="'+cls.join(" ")+'" data-day="'+s+'"'+(hol?' title="'+hol+'"':'')+'>'+
       '<span class="wd">'+(s===t?"오늘":DOW[wd])+'</span>'+
       '<span class="dn">'+d+'</span>'+
-      '<span class="sdots">'+evs.slice(0,3).map(e=>'<i style="background:'+TYPE_COLOR[e.type]+'"></i>').join("")+(evs.length>3?'<em>+</em>':'')+'</span>'+
+      '<span class="sdots">'+evs.slice(0,3).map(e=>'<i style="background:'+WHO_COLOR(e.who)+'"></i>').join("")+(evs.length>3?'<em>+</em>':'')+'</span>'+
     '</button>';
   }
   return h + '<button class="sday edge" data-nav="1">›<small>'+nm+'월</small></button></div>';
@@ -1805,8 +1806,7 @@ function upcomingHTML(sel){
     if(e.bday) return '<button class="up" data-day="'+d+'"><span class="ud">'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+DOW[dt.getDay()]+'</span>'+
       '<span class="ub">🎂</span><span class="ut">'+esc(bdayLabel(e.bday))+'</span><span class="udd">D-'+dayDiff(todayStr(),d)+'</span></button>';
     return '<button class="up" data-day="'+d+'"><span class="ud">'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+DOW[dt.getDay()]+'</span>'+
-      '<i style="background:'+TYPE_COLOR[e.type]+'"></i><span class="ut'+(isDone(e,d)?' done':'')+'">'+(e.time?esc(fmtTime(e.time))+' · ':'')+esc(e.title)+'</span>'+
-      '<span class="uw '+e.who+'"></span></button>';
+      '<i style="background:'+WHO_COLOR(e.who)+'"></i><span class="ut'+(isDone(e,d)?' done':'')+'">'+(e.time?esc(fmtTime(e.time))+' · ':'')+esc(e.title)+'</span></button>';
   }).join("")+'</div></div>';
 }
 
