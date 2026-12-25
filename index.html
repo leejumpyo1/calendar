@@ -429,7 +429,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .sh-buy.sh-gb .c4,.sh-buy.sh-gb .c5,.sh-buy.sh-gb .c6,.sh-buy.sh-gs .c5,.sh-buy.sh-gs .c6{text-align:right;color:var(--sub)}
 .sh-buy.sh-gb .c1{color:var(--sub)} .sh-buy.sh-gs .c2,.sh-buy.sh-gs .c3{color:var(--sub)}
 .sh-sthumb{width:1.6em;height:1.6em;border-radius:5px;object-fit:cover;vertical-align:middle;margin-right:.2rem;cursor:zoom-in}
-.sh-buy.sh-gs .c4{overflow:visible!important}
+.sh-buy.sh-gb .c3{overflow:visible!important}
 .sh-prow{display:flex;gap:.35rem;align-items:center} .sh-prow input{flex:1;min-width:0}
 .sh-cur[hidden]{display:none!important} .sh-cur{flex:none;width:4.6rem} .sh-cur button{padding:.45rem 0;font-size:.85rem}
 .sh-more{margin:.1rem 0 .4rem} .sh-more>summary{cursor:pointer;font-size:.82rem;color:var(--sub);font-weight:600;padding:.3rem 0}
@@ -898,8 +898,8 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <div class="row2"><div class="f"><label for="ssPrice">판매 금액 (원)</label><input id="ssPrice" class="sh-num" inputmode="numeric" placeholder="0"></div>
       <div class="f"><label for="ssQty">수량</label><input id="ssQty" class="sh-num" inputmode="numeric" value="1"></div></div>
     <div class="sh-calc" id="ssCalc"></div>
-    <div class="f"><label for="ssDate">판매 날짜 · 사진</label><div class="sh-nmrow"><button type="button" class="sh-ph-box" id="ssPhBtn" aria-label="사진">📷</button><input id="ssDate" type="date"></div>
-      <input type="file" id="ssPhIn" accept="image/*" hidden><button type="button" id="ssPhDel" class="sh-ph-del" hidden>사진 삭제</button></div>
+    <div class="f"><label for="ssDate">판매 날짜</label><input id="ssDate" type="date"></div>
+    <button type="button" id="ssPhBtn" hidden></button><input type="file" id="ssPhIn" accept="image/*" hidden><button type="button" id="ssPhDel" hidden></button>
     <input id="ssMemo" type="hidden">
     <div class="mbtns"><button type="button" class="del" id="ssDel">삭제</button><button type="button" class="cancel" id="ssCancel">취소</button><button type="submit" class="save">저장</button></div>
   </form>
@@ -997,7 +997,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.26-4</div>
+    <div class="ver">버전 2026.12.26-5</div>
   </div>
 </div>
 
@@ -1913,7 +1913,7 @@ function renderShop(){
         '<div class="sh-meta">'+(g.left?'<b class="sh-left">남은 '+g.left+'</b>/'+g.qty+'개':'<b>판매 완료</b> '+g.qty+'개')+' · '+(g.bs.length>1?'평균 ':'')+'원가 '+wn(g.avg)+'</div>'+
         (g.sold?'<div class="sh-meta">판매 '+g.sold+'개 · 이익 <b class="'+(g.profit>=0?'pos':'neg')+'">'+(g.profit>=0?'+':'')+wn(g.profit)+'</b></div>':'')+'</div>'+
         (g.left?'<button class="sh-sell" data-shsell="'+esc(g.sellId)+'">판매</button>':'')+'</div>'+
-      '<div class="sh-buys">'+g.bs.map((b,ix)=>'<button class="sh-buy sh-gb" data-shitem="'+esc(b.id)+'"><span class="c1">🛒</span><span class="c2">'+shD(b.date)+'</span><span class="c3">'+(b.opt?'<i class="sh-opt">'+esc(b.opt)+'</i>':'')+'</span><span class="c4">'+b.qty+'개</span><span class="c5">'+wn(b.cost)+'</span><span class="c6">'+(g.bs.length>1||b.left!==b.qty?'남은 '+b.left:'')+'</span></button>').join("")+
+      '<div class="sh-buys">'+g.bs.map((b,ix)=>'<button class="sh-buy sh-gb" data-shitem="'+esc(b.id)+'"><span class="c1">🛒</span><span class="c2">'+shD(b.date)+'</span><span class="c3">'+(b.photo?'<img class="sh-sthumb" src="'+esc(b.photo)+'" loading="lazy" alt="" data-shph="'+esc(b.photo)+'">':'')+(b.opt?'<i class="sh-opt">'+esc(b.opt)+'</i>':'')+'</span><span class="c4">'+b.qty+'개</span><span class="c5">'+wn(b.cost)+'</span><span class="c6">'+(g.bs.length>1||b.left!==b.qty?'남은 '+b.left:'')+'</span></button>').join("")+
         (g.left?'<button class="sh-rebuy" data-shrebuy="'+esc(g.bs[g.bs.length-1].id)+'">＋ 구매 날짜 추가</button>':'')+'</div>'+
     '</div></div>';
   // 판매 중 = 아직 재고가 남은 상품의 판매만 (다 팔린 상품은 '다 팔린 상품'에서)
@@ -1940,7 +1940,7 @@ function renderShop(){
           '<div class="sh-meta">판매 <b>'+g.qty+'개</b> · 매출 '+wn(g.rev)+' · 이익 <b class="'+(g.prof>=0?'pos':'neg')+'">'+(g.prof>=0?'+':'')+wn(g.prof)+'</b></div></div></div>'+
           '<div class="sh-buys">'+g.list.map(x=>{ const it=items.find(i=>i.id===x.item);
             return '<button class="sh-buy sh-gs" data-shsale="'+esc(x.id)+'"><span class="c1">'+shD(x.date)+'</span>'+
-              '<span class="c3">'+(it?'<span class="ic">🛒</span>'+shD(it.date).slice(3):'')+'</span><span class="c4">'+(x.photo?'<img class="sh-sthumb" src="'+esc(x.photo)+'" loading="lazy" alt="" data-shph="'+esc(x.photo)+'">':'')+(it&&it.opt?'<i class="sh-opt">'+esc(it.opt)+'</i>':'')+(x.memo?esc(x.memo):'')+'</span>'+
+              '<span class="c3">'+(it?'<span class="ic">🛒</span>'+shD(it.date).slice(3):'')+'</span><span class="c4">'+(it&&it.opt?'<i class="sh-opt">'+esc(it.opt)+'</i>':'')+(x.memo?esc(x.memo):'')+'</span>'+
               '<span class="cq">'+(x.qty>1?'x'+x.qty:'')+'</span><span class="c5">'+wn(x.price)+'</span><span class="c6"><b class="'+(x.profit>=0?'pos':'neg')+'">'+(x.profit>=0?'+':'')+wn(x.profit)+'</b></span></button>'; }).join("")+'</div>'+
         '</div></div>').join("")
       : '<div class="empty" style="padding:1.2rem"><b>🥕</b>재고 상품의 판매 기록이 없어요.</div>')+
