@@ -677,7 +677,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <nav class="tabs" id="viewSeg">
       <button data-v="month" aria-label="우리 달력" title="우리 달력"><span class="ti">📅</span><span class="tl">우리 달력</span><span class="newbadge" id="newBadge"></span></button>
       <button data-v="thanks" aria-label="우리 감사" title="우리 감사"><span class="ti">💛</span><span class="tl">우리 감사</span></button>
-      <button data-v="prayer" aria-label="우리 기도" title="우리 기도"><span class="ti">🙏</span><span class="tl">우리 기도</span></button>
+      <button data-v="shop" aria-label="당근 장사" title="당근 장사"><span class="ti">🥕</span><span class="tl">당근 장사</span></button>
       <button data-v="money" aria-label="우리 가계부" title="우리 가계부"><span class="ti">💰</span><span class="tl">우리 가계부</span></button>
     </nav>
     <button class="gear" id="gearBtn" aria-label="설정">⚙︎</button>
@@ -959,7 +959,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
 <div class="back" id="menuModal" style="align-items:center">
   <div class="modal menu" style="border-radius:24px;max-width:360px">
     <button id="meBtn"></button>
-    <div class="mrow"><button id="tutorBtn">📚 과외 일정</button><button id="shopBtn">🥕 당근 장사</button></div>
+    <div class="mrow"><button id="tutorBtn">📚 과외 일정</button><button id="prayerBtn">🙏 우리 기도</button></div>
     <div class="msep"></div>
     <button id="carBtn">🚗 우리 차 관리</button>
     <button id="planBtn">🎯 2027 계획</button>
@@ -968,7 +968,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.25-13</div>
+    <div class="ver">버전 2026.12.25-14</div>
   </div>
 </div>
 
@@ -1918,7 +1918,7 @@ function renderShop(){
     '<details class="sh-fold" data-shstat="1"'+(S.shStatOpen?' open':'')+'><summary>📊 판매 분석</summary>'+shStatsHTML(items, sales, from, to)+'</details>'+
     '</section>';
 }
-$("shopBtn").addEventListener("click", ()=>{ $("menuModal").classList.remove("show"); S.view="shop"; S.shCur=null;
+$("prayerBtn").addEventListener("click", ()=>{ $("menuModal").classList.remove("show"); S.view="prayer";
   [...$("viewSeg").children].forEach(x=>x.classList.remove("on")); render(); window.scrollTo({top:0}); });
 wrap.addEventListener("click", e=>{
   if(S.view!=="shop") return;
