@@ -418,7 +418,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .rl-tools button.arm{background:#FFEBEE;color:#F04452}
 .sh-item.sold-g{border-left-color:#20C997;cursor:pointer} .sh-buy b.pos{color:#12A27A} .sh-buy b.neg{color:#F04452}
 .sh-prow{display:flex;gap:.35rem;align-items:center} .sh-prow input{flex:1;min-width:0}
-.sh-cur{flex:none;width:4.6rem} .sh-cur button{padding:.45rem 0;font-size:.85rem}
+.sh-cur[hidden]{display:none!important} .sh-cur{flex:none;width:4.6rem} .sh-cur button{padding:.45rem 0;font-size:.85rem}
 .sh-more{margin:.1rem 0 .4rem} .sh-more>summary{cursor:pointer;font-size:.82rem;color:var(--sub);font-weight:600;padding:.3rem 0}
 .sh-more[open]>summary{margin-bottom:.3rem}
 .sh-nmrow{display:flex;gap:.5rem;align-items:center} .sh-nmrow input{flex:1;min-width:0}
@@ -863,7 +863,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <div class="f"><label for="shName">상품명</label><div class="sh-nmrow"><button type="button" class="sh-ph-box" id="shPhBtn" aria-label="사진">📷</button><input id="shName" maxlength="60" placeholder="예: 머리핀 세트, 블루투스 이어폰"></div>
       <input type="file" id="shPhIn" accept="image/*" hidden><button type="button" id="shPhDel" class="sh-ph-del" hidden>사진 삭제</button></div>
     <div class="row2"><div class="f"><label for="shUnit" id="shUnitLab">개당 가격 (위안 ¥)</label><div class="sh-prow"><input id="shUnit" class="sh-num dec" inputmode="decimal" placeholder="0">
-        <div class="m-seg sh-cur" id="shCur"><button type="button" data-c="cny" class="on">¥</button><button type="button" data-c="krw">₩</button></div></div></div>
+        <div class="m-seg sh-cur" id="shCur" hidden><button type="button" data-c="cny" class="on">¥</button><button type="button" data-c="krw">₩</button></div></div></div>
       <div class="f"><label for="shQty">수량</label><input id="shQty" class="sh-num" inputmode="numeric" value="1"></div></div>
     <div class="f"><label for="shDate">🛒 구매 날짜</label><input id="shDate" type="date"></div>
     <details class="sh-more" id="shMore"><summary id="shMoreSum">더보기</summary>
@@ -982,7 +982,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.25-16</div>
+    <div class="ver">버전 2026.12.25-17</div>
   </div>
 </div>
 
@@ -1992,7 +1992,7 @@ function openShItem(id, copyFrom){
   $("shTitle").textContent = i ? "구매 수정" : (c ? "＋ 구매 추가 · "+c.name : "매입 (구매)");
   $("shName").value = i ? i.name : ""; $("shQty").value = i ? i.qty : "1";
   $("shRate").value = i && i.rate ? i.rate : (lsGet("shop-rate","200")==="195" ? "200" : lsGet("shop-rate","200"));
-  const useCny = i ? i.cny>0 : lsGet("shop-cur","cny")==="cny";
+  const useCny = i ? i.cny>0 : true; // 새 매입은 항상 위안. 예전 원화 기록만 원으로 수정
   $("shUnit").value = i ? (i.cny>0 ? i.cny : Math.round(i.unit).toLocaleString("ko-KR")) : "";
   $("shShip").value = i && i.ship ? Math.round(i.ship).toLocaleString("ko-KR") : "";
   $("shShop").value = i ? (i.shop||"핀둬둬") : "핀둬둬"; $("shMemo").value = i ? i.memo : ""; $("shDate").value = i ? i.date : todayStr();
