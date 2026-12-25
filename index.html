@@ -965,7 +965,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.25-2</div>
+    <div class="ver">버전 2026.12.25-3</div>
   </div>
 </div>
 
@@ -1892,7 +1892,7 @@ function renderShop(){
       '<div class="sh-stock">📦 재고 <b>'+stockN+'개</b> · 원가 <b>'+won(stockV)+'</b>'+(mSales.length?' · 이번 달 판매 <b>'+mSales.reduce((a,s)=>a+s.qty,0)+'개</b>':'')+'</div>'+
     '</section>'+
     '<div class="m-add"><button class="sh-add-buy" data-shbuy="1">＋ 매입</button><button class="sh-add-sell" data-shsell="">🥕 판매</button></div>'+
-    '<details class="card mo m-fold" data-shstat="1"'+(S.shStatOpen!==false?' open':'')+'><summary class="m-h">📊 판매 분석<span class="chev" style="margin-left:auto">▶</span></summary>'+shStatsHTML(items, sales, from, to)+'</details>'+
+    '<details class="card mo sh-fold" data-shstat="1"'+(S.shStatOpen!==false?' open':'')+'><summary>📊 판매 분석</summary>'+shStatsHTML(items, sales, from, to)+'</details>'+
     '<details class="card mo sh-fold" data-shfold="stock"'+(S.shStockOpen!==false?' open':'')+'><summary>📦 재고 <small>'+stock.length+'개 상품</small></summary>'+
       (stock.length ? stock.map(itemCard).join("") : '<div class="empty" style="padding:1.2rem"><b>📦</b>재고가 없어요. ＋ 매입으로 상품을 추가해 보세요.</div>')+
       (sold.length ? '<details class="pr-done"'+(S.shShowSold?' open':'')+' data-shsold="1"><summary>✅ 다 팔린 상품 '+sold.length+'</summary>'+sold.map(itemCard).join("")+'</details>' : '')+
