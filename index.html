@@ -430,7 +430,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .sh-sum>div{text-align:center;align-items:center}
 .sh-hd{flex:1;min-width:0} .sh-hd .sh-meta{margin-top:.1rem}
 .sh-buy.sh-gb,.sh-buy.sh-gs{display:grid;gap:.3rem;align-items:center;font-variant-numeric:tabular-nums}
-.sh-buy.sh-gb{grid-template-columns:1.1rem max-content minmax(1.5rem,1fr) max-content 3.6rem 3.3rem;font-size:.84rem;padding:.62rem .55rem;border-radius:10px}
+.sh-buy.sh-gb{grid-template-columns:1.1rem max-content minmax(1.9rem,1fr) max-content 4rem;font-size:.84rem;padding:.62rem .55rem;border-radius:10px}
 .sh-buys:has(>.sh-gb){gap:.45rem}
 .sh-buy.sh-gs{grid-template-columns:max-content max-content minmax(0,1fr) 8% 19% 20%;gap:.3rem;overflow:hidden;font-size:.84rem;padding:.62rem .55rem;border-radius:10px}
 .sh-sl{gap:.45rem!important} .sh-buy.sh-gs .c3{margin-left:.5rem} @media(max-width:350px){.sh-buy.sh-gs{font-size:.76rem}} .sh-sl-h{font-size:.78rem;font-weight:700;color:var(--sub);margin:.1rem 0 -.1rem}
@@ -439,7 +439,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .sh-buy.sh-gb span,.sh-buy.sh-gs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sh-buy.sh-gb .c4,.sh-buy.sh-gb .c5,.sh-buy.sh-gb .c6,.sh-buy.sh-gs .c5,.sh-buy.sh-gs .c6{text-align:right;color:var(--sub)}
 .sh-buy.sh-gb .c1{color:var(--sub)} .sh-buy.sh-gs .c2,.sh-buy.sh-gs .c3{color:var(--sub)}
-.sh-sthumb{width:1.45em;height:1.45em;border-radius:5px;object-fit:cover;vertical-align:middle;margin-right:.2rem;cursor:zoom-in}
+.sh-sthumb{width:1.6em;height:1.6em;border-radius:5px;object-fit:cover;vertical-align:middle;margin-right:.2rem;cursor:zoom-in}
 .sh-buy.sh-gb .c3{overflow:visible!important}
 .sh-prow{display:flex;gap:.35rem;align-items:center} .sh-prow input{flex:1;min-width:0}
 .sh-cur[hidden]{display:none!important} .sh-cur{flex:none;width:4.6rem} .sh-cur button{padding:.45rem 0;font-size:.85rem}
@@ -1008,7 +1008,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.26-16</div>
+    <div class="ver">버전 2026.12.26-17</div>
   </div>
 </div>
 
@@ -1932,7 +1932,7 @@ function renderShop(){
         '<div class="sh-meta">'+(g.left?'<b class="sh-left">남은 '+g.left+'</b>/'+g.qty+'개':g.qty+'개')+' · '+(g.bs.length>1?'평균 ':'')+'원가 '+wn(g.avg)+(g.left?'':' · '+'이익 <b class="'+(g.profit>=0?'pos':'neg')+'">'+wn(g.profit)+'</b>')+'</div>'+
         (g.sold&&g.left?'<div class="sh-meta">판매 '+g.sold+'개 · '+'이익 <b class="'+(g.profit>=0?'pos':'neg')+'">'+wn(g.profit)+'</b>'+'</div>':'')+'</div>'+
         (g.left?'<button class="sh-sell" data-shsell="'+esc(g.sellId)+'">판매</button>':'')+'</div>'+
-      (!g.left?'':'<div class="sh-buys">'+g.bs.map((b,ix)=>'<button class="sh-buy sh-gb" data-shitem="'+esc(b.id)+'"><span class="c1">🛒</span><span class="c2">'+shD(b.date)+'</span><span class="c3">'+(b.photo?'<img class="sh-sthumb" src="'+esc(b.photo)+'" loading="lazy" alt="" data-shph="'+esc(b.photo)+'">':'')+(b.opt?'<i class="sh-opt">'+esc(b.opt)+'</i>':'')+'</span><span class="c4">'+b.qty+'개</span><span class="c5">'+wn(b.cost)+'</span><span class="c6">'+(g.bs.length>1||b.left!==b.qty?'남은 '+b.left:'')+'</span></button>').join("")+
+      (!g.left?'':'<div class="sh-buys">'+g.bs.map((b,ix)=>'<button class="sh-buy sh-gb" data-shitem="'+esc(b.id)+'"><span class="c1">🛒</span><span class="c2">'+shD(b.date)+'</span><span class="c3">'+(b.photo?'<img class="sh-sthumb" src="'+esc(b.photo)+'" loading="lazy" alt="" data-shph="'+esc(b.photo)+'">':'')+(b.opt?'<i class="sh-opt">'+esc(b.opt)+'</i>':'')+'</span><span class="c4">'+b.left+'/'+b.qty+'개</span><span class="c5">'+wn(b.cost)+'</span></button>').join("")+
         '<button class="sh-rebuy" data-shrebuy="'+esc(g.bs[g.bs.length-1].id)+'">＋ 구매 날짜 추가</button></div>')+
       (g.left?'':soldRows(g))+
     '</div></div>';
