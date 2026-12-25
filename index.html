@@ -968,7 +968,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.25-8</div>
+    <div class="ver">버전 2026.12.25-9</div>
   </div>
 </div>
 
@@ -2009,9 +2009,10 @@ $("shDel").addEventListener("click", async ()=>{
 });
 // --- 판매
 let ssEditing=null, ssDelArmed=false;
-function ssFillItems(sel){
-  const {items} = shData();
-  const avail = items.filter(i=>i.left>0 || i.id===sel).sort((a,b)=>a.name.localeCompare(b.name,"ko") || (a.date<b.date?-1:1));
+function ssFillItems(sel, onlyGroup){
+  const {items} = shData(), nk = n => String(n||"").trim().toLowerCase().replace(/\s+/g," ");
+  const cur = onlyGroup ? items.find(i=>i.id===sel) : null; // 판매 기록 수정: 같은 상품(구매분)만
+  const avail = items.filter(i=>(i.left>0 || i.id===sel) && (!cur || nk(i.name)===nk(cur.name))).sort((a,b)=>a.name.localeCompare(b.name,"ko") || (a.date<b.date?-1:1));
   $("ssItem").innerHTML = avail.length ? avail.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.name)+' · '+shD(i.date)+' 구매 (남은 '+i.left+'개 · 원가 '+won(i.cost)+')</option>').join("") : '<option value="">재고가 없어요</option>';
   if(sel) $("ssItem").value = sel;
 }
@@ -2026,7 +2027,7 @@ function openShSale(id, itemId){
   ssEditing = doc ? doc.id : null;
   if(!s && !S.shopItems.length){ toast("먼저 ＋ 매입으로 상품을 추가해 주세요"); return; }
   $("ssTitle").textContent = s ? "판매 수정" : "🥕 판매";
-  ssFillItems(s ? s.item : itemId);
+  ssFillItems(s ? s.item : itemId, !!s);
   $("ssQty").value = s ? s.qty : "1"; $("ssPrice").value = s ? Math.round(s.price).toLocaleString("ko-KR") : "";
   $("ssMemo").value = s ? s.memo : ""; $("ssDate").value = s ? s.date : todayStr();
   $("ssDel").style.display = doc ? "" : "none"; ssDelArmed=false; $("ssDel").classList.remove("arm"); $("ssDel").textContent="삭제";
