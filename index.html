@@ -417,6 +417,10 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .rl-tools{display:flex;gap:.4rem;margin-top:.7rem;flex-wrap:wrap} .rl-tools button{border:0;border-radius:10px;background:var(--bg);font:inherit;font-size:.8rem;font-weight:700;color:var(--sub);padding:.45rem .7rem}
 .rl-tools button.arm{background:#FFEBEE;color:#F04452}
 .sh-item.sold-g{border-left-color:#20C997;cursor:pointer} .sh-buy b.pos{color:#12A27A} .sh-buy b.neg{color:#F04452}
+.sh-prow{display:flex;gap:.35rem;align-items:center} .sh-prow input{flex:1;min-width:0}
+.sh-cur{flex:none;width:4.6rem} .sh-cur button{padding:.45rem 0;font-size:.85rem}
+.sh-more{margin:.1rem 0 .4rem} .sh-more>summary{cursor:pointer;font-size:.82rem;color:var(--sub);font-weight:600;padding:.3rem 0}
+.sh-more[open]>summary{margin-bottom:.3rem}
 .sh-nmrow{display:flex;gap:.5rem;align-items:center} .sh-nmrow input{flex:1;min-width:0}
 .sh-ph-box{flex:none;width:3.2rem;height:3.2rem;border-radius:12px;border:1.5px dashed var(--line);background:#FAFBFC center/cover no-repeat;font-size:1.2rem;color:var(--sub)}
 .sh-ph-box.has{border-style:solid;font-size:0}
@@ -858,12 +862,14 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <h3 id="shTitle">매입 (구매)</h3>
     <div class="f"><label for="shName">상품명</label><div class="sh-nmrow"><button type="button" class="sh-ph-box" id="shPhBtn" aria-label="사진">📷</button><input id="shName" maxlength="60" placeholder="예: 머리핀 세트, 블루투스 이어폰"></div>
       <input type="file" id="shPhIn" accept="image/*" hidden><button type="button" id="shPhDel" class="sh-ph-del" hidden>사진 삭제</button></div>
+    <div class="row2"><div class="f"><label for="shUnit" id="shUnitLab">개당 가격 (위안 ¥)</label><div class="sh-prow"><input id="shUnit" class="sh-num dec" inputmode="decimal" placeholder="0">
+        <div class="m-seg sh-cur" id="shCur"><button type="button" data-c="cny" class="on">¥</button><button type="button" data-c="krw">₩</button></div></div></div>
+      <div class="f"><label for="shQty">수량</label><input id="shQty" class="sh-num" inputmode="numeric" value="1"></div></div>
     <div class="f"><label for="shDate">🛒 구매 날짜</label><input id="shDate" type="date"></div>
-    <div class="row2"><div class="f"><label for="shQty">수량</label><input id="shQty" class="sh-num" inputmode="numeric" value="1"></div>
-      <div class="f"><label>통화</label><div class="m-seg" id="shCur"><button type="button" data-c="cny" class="on">¥ 위안</button><button type="button" data-c="krw">₩ 원</button></div></div></div>
-    <div class="row2"><div class="f"><label for="shUnit" id="shUnitLab">개당 가격 (위안 ¥)</label><input id="shUnit" class="sh-num dec" inputmode="decimal" placeholder="0"></div>
-      <div class="f" id="shRateRow"><label for="shRate">환율 (1¥ = ?원)</label><input id="shRate" class="sh-num dec" inputmode="decimal"></div></div>
-    <div class="f"><label for="shShip">배송비·관세 (전체, 원)</label><input id="shShip" class="sh-num" inputmode="numeric" placeholder="0"></div>
+    <details class="sh-more" id="shMore"><summary id="shMoreSum">더보기</summary>
+      <div class="row2"><div class="f" id="shRateRow"><label for="shRate">환율 (1¥ = ?원)</label><input id="shRate" class="sh-num dec" inputmode="decimal"></div>
+        <div class="f"><label for="shShip">배송비·관세 (전체, 원)</label><input id="shShip" class="sh-num" inputmode="numeric" placeholder="0"></div></div>
+    </details>
     <div class="sh-calc" id="shCalc"></div>
     <input id="shShop" type="hidden"><div id="shShops" hidden></div>
     <input id="shMemo" type="hidden">
@@ -976,7 +982,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.25-15</div>
+    <div class="ver">버전 2026.12.25-16</div>
   </div>
 </div>
 
@@ -1952,11 +1958,11 @@ function fmtInput(el){ const raw=String(el.value).replace(/[^\d]/g,""); el.value
 document.querySelectorAll(".sh-num").forEach(el=>el.addEventListener("input",()=>{ if(!el.classList.contains("dec")) fmtInput(el); shCalcBoth(); }));
 // --- 매입 (상품)
 let shEditing=null, shCny=false, shDelArmed=false;
-function shSetCur(v){ shCny=!!v; [...$("shCur").children].forEach(x=>x.classList.toggle("on",(x.dataset.c==="cny")===shCny)); $("shRateRow").style.display=shCny?"":"none"; $("shUnitLab").textContent = shCny?"개당 가격 (위안 ¥)":"개당 가격 (원)"; shCalc(); }
+function shSetCur(v){ shCny=!!v; setTimeout(()=>{ try{ shMoreSum(); }catch(_){} },0); [...$("shCur").children].forEach(x=>x.classList.toggle("on",(x.dataset.c==="cny")===shCny)); $("shRateRow").style.display=shCny?"":"none"; $("shUnitLab").textContent = shCny?"개당 가격 (위안 ¥)":"개당 가격 (원)"; shCalc(); }
 function shCalc(){
   const q=Math.max(1,numOf($("shQty"))), u=numOf($("shUnit")), r=numOf($("shRate"))||0, ship=numOf($("shShip"));
   const unitKRW = shCny ? u*r : u, total=unitKRW*q+ship;
-  $("shCalc").innerHTML = u ? '총 <b>'+won(total)+'</b> · 개당 원가 <b>'+won(total/q)+'</b>' : '';
+  $("shCalc").innerHTML = u ? '총 <b>'+won(total)+'</b> · 개당 원가 <b>'+won(total/q)+'</b>' : ''; try{ shMoreSum(); }catch(_){}
 }
 let shPhoto="", shPhoto0="";
 function shPhDraw(){ const b=$("shPhBtn"); b.style.backgroundImage = shPhoto ? 'url("'+shPhoto+'")' : ""; b.classList.toggle("has", !!shPhoto); $("shPhDel").hidden = !shPhoto; }
@@ -1977,6 +1983,8 @@ async function shPhUpload(data, remove){
   const r=await fetch(SB_URL+"/functions/v1/cal-photo",{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY},body:JSON.stringify({key:KEY,data,remove})});
   return r.json();
 }
+function shMoreSum(){ const r=numOf($("shRate"))||200, sh=numOf($("shShip")); $("shMoreSum").textContent = "더보기 · "+(shCny?"환율 "+r+" · ":"")+"배송비 "+(sh?won(sh):"없음"); }
+$("shRate").addEventListener("input", shMoreSum); $("shShip").addEventListener("input", shMoreSum);
 function openShItem(id, copyFrom){
   const doc = id ? S.shopItems.find(x=>x.id===id) : null, i = doc ? shItem(doc) : null;
   const src = !doc && copyFrom ? S.shopItems.find(x=>x.id===copyFrom) : null, c = src ? shItem(src) : null;
@@ -1989,7 +1997,7 @@ function openShItem(id, copyFrom){
   $("shShip").value = i && i.ship ? Math.round(i.ship).toLocaleString("ko-KR") : "";
   $("shShop").value = i ? (i.shop||"핀둬둬") : "핀둬둬"; $("shMemo").value = i ? i.memo : ""; $("shDate").value = i ? i.date : todayStr();
   $("shDel").style.display = doc ? "" : "none"; shDelArmed=false; $("shDel").classList.remove("arm"); $("shDel").textContent="삭제";
-  shSetCur(useCny); $("shModal").classList.add("show"); 
+  shSetCur(useCny); $("shMore").open = !!(i && i.ship); shMoreSum(); $("shModal").classList.add("show"); 
   if(c){ $("shName").value=c.name; $("shQty").value="1"; shSetCur(c.cny>0); $("shUnit").value = c.cny>0 ? c.cny : Math.round(c.unit).toLocaleString("ko-KR"); if(c.rate) $("shRate").value=c.rate; $("shShip").value=""; $("shShop").value=c.shop||"핀둬둬"; shCalcBoth&&shCalcBoth(); setTimeout(()=>$("shQty").select(),60); }
   else if(!doc) setTimeout(()=>$("shName").focus(),60);
 }
