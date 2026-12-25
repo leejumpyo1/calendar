@@ -427,7 +427,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .sh-buy.sh-gb{grid-template-columns:1.1rem 3.9rem minmax(0,1fr) 2.3rem 3.9rem 3.2rem}
 .sh-buy.sh-gs{grid-template-columns:max-content max-content minmax(0,1fr) 9% 21% 23%;gap:.3rem;overflow:hidden;font-size:.84rem;padding:.62rem .55rem;border-radius:10px}
 .sh-sl{gap:.45rem!important} .sh-sl-h{font-size:.78rem;font-weight:700;color:var(--sub);margin:.1rem 0 -.1rem}
-.sh-buy.sh-gs .c3 .ic,.sh-buy.sh-gb .c1{font-size:.85em}
+.sh-buy.sh-gs .c4{overflow:visible!important} .sh-buy.sh-gs .c3 .ic,.sh-buy.sh-gb .c1{font-size:.85em}
 .sh-buy.sh-gs .cq{color:#FF6F0F;font-weight:700;text-align:right;overflow:visible!important}
 .sh-buy.sh-gb span,.sh-buy.sh-gs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sh-buy.sh-gb .c4,.sh-buy.sh-gb .c5,.sh-buy.sh-gb .c6,.sh-buy.sh-gs .c5,.sh-buy.sh-gs .c6{text-align:right;color:var(--sub)}
@@ -1001,7 +1001,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.26-9</div>
+    <div class="ver">버전 2026.12.26-10</div>
   </div>
 </div>
 
@@ -1913,19 +1913,19 @@ function renderShop(){
   const thumb = u => u ? '<img class="sh-thumb" src="'+esc(u)+'" loading="lazy" alt="" data-shph="'+esc(u)+'">' : '';
   const stock = groups.filter(g=>g.left>0).sort((a,b)=>a.last<b.last?1:-1), sold = groups.filter(g=>g.left===0).sort((a,b)=>(a.lastSale<b.lastSale?1:-1));
   const stockN = stock.reduce((a,g)=>a+g.left,0), stockV = items.filter(i=>i.left>0).reduce((a,i)=>a+i.left*i.cost,0);
-  const saleRow = x => { const it=items.find(i=>i.id===x.item);
+  const saleRow = (x,ph) => { const it=items.find(i=>i.id===x.item);
     return '<button class="sh-buy sh-gs" data-shsale="'+esc(x.id)+'"><span class="c1">'+shD(x.date)+'</span>'+
-      '<span class="c3">'+(it?'<span class="ic">🛒</span>'+shD(it.date).slice(3):'')+'</span><span class="c4">'+(it&&it.opt?'<i class="sh-opt">'+esc(it.opt)+'</i>':'')+(x.memo?esc(x.memo):'')+'</span>'+
+      '<span class="c3">'+(it?'<span class="ic">🛒</span>'+shD(it.date).slice(3):'')+'</span><span class="c4">'+(ph&&it&&it.photo?'<img class="sh-sthumb" src="'+esc(it.photo)+'" loading="lazy" alt="" data-shph="'+esc(it.photo)+'">':'')+(it&&it.opt?'<i class="sh-opt">'+esc(it.opt)+'</i>':'')+(x.memo?esc(x.memo):'')+'</span>'+
       '<span class="cq">'+(x.qty>1?'x'+x.qty:'')+'</span><span class="c5">'+wn(x.price)+'</span><span class="c6"><b class="'+(x.profit>=0?'pos':'neg')+'">'+(x.profit>=0?'+':'')+wn(x.profit)+'</b></span></button>'; };
   const soldRows = g => { const l=sales.filter(x=>{ const it=items.find(i=>i.id===x.item); return gk(it?it.name:x.name)===g.key; }).sort((a,b)=>a.date<b.date?1:-1);
-    return l.length ? '<div class="sh-buys sh-sl"><div class="sh-sl-h">🥕 판매 날짜</div>'+l.map(saleRow).join("")+'</div>' : ''; };
+    return l.length ? '<div class="sh-buys sh-sl">'+l.map(x=>saleRow(x,1)).join("")+'</div>' : ''; };
   const itemCard = g => '<div class="sh-item'+(g.left?'':' done')+'"><div class="sh-body">'+
       '<div class="sh-head">'+thumb(g.photo)+'<div class="sh-hd"><div class="sh-name" data-shitem="'+esc(g.bs[g.bs.length-1].id)+'">'+esc(g.name)+(g.bs.length>1?'<span class="sh-date">구매 '+g.bs.length+'회</span>':'')+'</div>'+
         '<div class="sh-meta">'+(g.left?'<b class="sh-left">남은 '+g.left+'</b>/'+g.qty+'개':'<b>판매 완료</b> '+g.qty+'개')+' · '+(g.bs.length>1?'평균 ':'')+'원가 '+wn(g.avg)+'</div>'+
         (g.sold?'<div class="sh-meta">판매 '+g.sold+'개 · 이익 <b class="'+(g.profit>=0?'pos':'neg')+'">'+(g.profit>=0?'+':'')+wn(g.profit)+'</b></div>':'')+'</div>'+
         (g.left?'<button class="sh-sell" data-shsell="'+esc(g.sellId)+'">판매</button>':'')+'</div>'+
-      '<div class="sh-buys">'+g.bs.map((b,ix)=>'<button class="sh-buy sh-gb" data-shitem="'+esc(b.id)+'"><span class="c1">🛒</span><span class="c2">'+shD(b.date)+'</span><span class="c3">'+(b.photo?'<img class="sh-sthumb" src="'+esc(b.photo)+'" loading="lazy" alt="" data-shph="'+esc(b.photo)+'">':'')+(b.opt?'<i class="sh-opt">'+esc(b.opt)+'</i>':'')+'</span><span class="c4">'+b.qty+'개</span><span class="c5">'+wn(b.cost)+'</span><span class="c6">'+(g.bs.length>1||b.left!==b.qty?'남은 '+b.left:'')+'</span></button>').join("")+
-        (g.left?'<button class="sh-rebuy" data-shrebuy="'+esc(g.bs[g.bs.length-1].id)+'">＋ 구매 날짜 추가</button>':'')+'</div>'+
+      (!g.left?'':'<div class="sh-buys">'+g.bs.map((b,ix)=>'<button class="sh-buy sh-gb" data-shitem="'+esc(b.id)+'"><span class="c1">🛒</span><span class="c2">'+shD(b.date)+'</span><span class="c3">'+(b.photo?'<img class="sh-sthumb" src="'+esc(b.photo)+'" loading="lazy" alt="" data-shph="'+esc(b.photo)+'">':'')+(b.opt?'<i class="sh-opt">'+esc(b.opt)+'</i>':'')+'</span><span class="c4">'+b.qty+'개</span><span class="c5">'+wn(b.cost)+'</span><span class="c6">'+(g.bs.length>1||b.left!==b.qty?'남은 '+b.left:'')+'</span></button>').join("")+
+        '<button class="sh-rebuy" data-shrebuy="'+esc(g.bs[g.bs.length-1].id)+'">＋ 구매 날짜 추가</button></div>')+
       (g.left?'':soldRows(g))+
     '</div></div>';
   // 판매 중 = 아직 재고가 남은 상품의 판매만 (다 팔린 상품은 '다 팔린 상품'에서)
@@ -1952,7 +1952,7 @@ function renderShop(){
       (allSales.length ? saleGroups.map(g=>'<div class="sh-item sold-g" data-shsale="'+esc(g.list[0].id)+'"><div class="sh-body">'+
           '<div class="sh-head">'+thumb(g.photo)+'<div class="sh-hd"><div class="sh-name">'+esc(g.name)+(g.list.length>1?'<span class="sh-date">'+g.list.length+'번 판매</span>':'')+'</div>'+
           '<div class="sh-meta">판매 <b>'+g.qty+'개</b> · 매출 '+wn(g.rev)+' · 이익 <b class="'+(g.prof>=0?'pos':'neg')+'">'+(g.prof>=0?'+':'')+wn(g.prof)+'</b></div></div></div>'+
-          '<div class="sh-buys sh-sl">'+g.list.map(saleRow).join("")+'</div>'+
+          '<div class="sh-buys sh-sl">'+g.list.map(x=>saleRow(x)).join("")+'</div>'+
         '</div></div>').join("")
       : '<div class="empty" style="padding:1.2rem"><b>🥕</b>재고 상품의 판매 기록이 없어요.</div>')+
     '</details>'+
