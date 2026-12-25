@@ -352,6 +352,9 @@ input,textarea,select{font-family:inherit;color:inherit}
 .pr-done{margin-top:1rem}
 .pr-done summary{cursor:pointer;font-weight:700;color:var(--sub);padding:.4rem 0;font-size:.95rem}
 .pr-done .list{margin-top:.5rem}
+.sh-fold>summary{cursor:pointer;font-weight:700;font-size:1rem;padding:.2rem 0;-webkit-tap-highlight-color:transparent}
+.sh-fold>summary small{color:var(--sub);font-weight:600;font-size:.82rem;margin-left:.3rem}
+.sh-fold[open]>summary{margin-bottom:.6rem}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 /* iOS: 16px 미만 입력칸은 포커스 때 확대되므로 16px 이상 */
 input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!important}
@@ -962,7 +965,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.25-1</div>
+    <div class="ver">버전 2026.12.25-2</div>
   </div>
 </div>
 
@@ -1890,11 +1893,11 @@ function renderShop(){
     '</section>'+
     '<div class="m-add"><button class="sh-add-buy" data-shbuy="1">＋ 매입</button><button class="sh-add-sell" data-shsell="">🥕 판매</button></div>'+
     '<details class="card mo m-fold" data-shstat="1"'+(S.shStatOpen!==false?' open':'')+'><summary class="m-h">📊 판매 분석<span class="chev" style="margin-left:auto">▶</span></summary>'+shStatsHTML(items, sales, from, to)+'</details>'+
-    '<details class="card mo m-fold" data-shfold="stock"'+(S.shStockOpen!==false?' open':'')+'><summary class="m-h">재고 <small>'+stock.length+'개 상품</small><span class="chev" style="margin-left:auto">▶</span></summary>'+
+    '<details class="card mo sh-fold" data-shfold="stock"'+(S.shStockOpen!==false?' open':'')+'><summary>📦 재고 <small>'+stock.length+'개 상품</small></summary>'+
       (stock.length ? stock.map(itemCard).join("") : '<div class="empty" style="padding:1.2rem"><b>📦</b>재고가 없어요. ＋ 매입으로 상품을 추가해 보세요.</div>')+
       (sold.length ? '<details class="pr-done"'+(S.shShowSold?' open':'')+' data-shsold="1"><summary>✅ 다 팔린 상품 '+sold.length+'</summary>'+sold.map(itemCard).join("")+'</details>' : '')+
     '</details>'+
-    '<details class="card mo m-fold" data-shfold="month"'+(S.shMonOpen!==false?' open':'')+'><summary class="m-h">이번 달 판매 <small>'+mSales.reduce((a,x)=>a+x.qty,0)+'개 · '+mSales.length+'건</small><span class="chev" style="margin-left:auto">▶</span></summary>'+
+    '<details class="card mo sh-fold" data-shfold="month"'+(S.shMonOpen!==false?' open':'')+'><summary>🥕 이번 달 판매 <small>'+mSales.reduce((a,x)=>a+x.qty,0)+'개 · '+mSales.length+'건</small></summary>'+
       (mSales.length ? saleGroups.map(g=>'<div class="sh-item sold-g"><div class="sh-body">'+
           '<div class="sh-name">'+esc(g.name)+(g.list.length>1?'<span class="sh-date">'+g.list.length+'번 판매</span>':'')+'</div>'+
           '<div class="sh-meta">판매 <b>'+g.qty+'개</b> · 매출 '+won(g.rev)+' · 이익 <b class="'+(g.prof>=0?'pos':'neg')+'">'+(g.prof>=0?'+':'')+won(g.prof)+'</b></div>'+
