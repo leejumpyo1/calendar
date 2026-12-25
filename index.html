@@ -968,7 +968,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.25-10</div>
+    <div class="ver">버전 2026.12.25-11</div>
   </div>
 </div>
 
@@ -1885,7 +1885,8 @@ function renderShop(){
       '<div class="sh-buys">'+g.bs.map((b,ix)=>'<button class="sh-buy" data-shitem="'+esc(b.id)+'"><span>🛒 '+(g.bs.length>1?'구매 '+(ix+1)+' · ':'')+shD(b.date)+'</span><span>'+b.qty+'개 · '+won(b.cost)+(g.bs.length>1?' · 남은 '+b.left:'')+'</span></button>').join("")+
         '<button class="sh-rebuy" data-shrebuy="'+esc(g.bs[g.bs.length-1].id)+'">＋ 구매 날짜 추가</button></div>'+
     '</div></div>';
-  const SG={}; mSales.forEach(x=>{ const it=items.find(i=>i.id===x.item), k=gk(it?it.name:x.name); (SG[k]=SG[k]||{name:it?it.name:x.name,list:[],qty:0,rev:0,prof:0,last:""});
+  const allSales = sales.slice().sort((a,b)=>a.date<b.date?1:-1);
+  const SG={}; allSales.forEach(x=>{ const it=items.find(i=>i.id===x.item), k=gk(it?it.name:x.name); (SG[k]=SG[k]||{name:it?it.name:x.name,list:[],qty:0,rev:0,prof:0,last:""});
     const g=SG[k]; g.list.push(x); g.qty+=x.qty; g.rev+=x.price; g.prof+=x.profit; if(x.date>g.last) g.last=x.date; });
   const saleGroups=Object.values(SG).sort((a,b)=>a.last<b.last?1:(a.last>b.last?-1:b.prof-a.prof));
   wrap.className="wrap";
@@ -1900,15 +1901,15 @@ function renderShop(){
     '<details class="sh-fold" data-shfold="stock"'+(S.shStockOpen?' open':'')+'><summary>📦 재고 <small>'+stock.length+'개 상품</small></summary>'+
       (stock.length ? stock.map(itemCard).join("") : '<div class="empty" style="padding:1.2rem"><b>📦</b>재고가 없어요. ＋ 매입으로 상품을 추가해 보세요.</div>')+
     '</details>'+
-    '<details class="sh-fold" data-shfold="month"'+(S.shMonOpen?' open':'')+'><summary>🥕 이번 달 판매 <small>'+mSales.reduce((a,x)=>a+x.qty,0)+'개 · '+mSales.length+'건</small></summary>'+
-      (mSales.length ? saleGroups.map(g=>'<div class="sh-item sold-g" data-shsale="'+esc(g.list[0].id)+'"><div class="sh-body">'+
+    '<details class="sh-fold" data-shfold="month"'+(S.shMonOpen?' open':'')+'><summary>🥕 판매 중 <small>'+allSales.reduce((a,x)=>a+x.qty,0)+'개 · '+allSales.length+'건</small></summary>'+
+      (allSales.length ? saleGroups.map(g=>'<div class="sh-item sold-g" data-shsale="'+esc(g.list[0].id)+'"><div class="sh-body">'+
           '<div class="sh-name">'+esc(g.name)+(g.list.length>1?'<span class="sh-date">'+g.list.length+'번 판매</span>':'')+'</div>'+
           '<div class="sh-meta">판매 <b>'+g.qty+'개</b> · 매출 '+won(g.rev)+' · 이익 <b class="'+(g.prof>=0?'pos':'neg')+'">'+(g.prof>=0?'+':'')+won(g.prof)+'</b></div>'+
           '<div class="sh-buys">'+g.list.map(x=>{ const it=items.find(i=>i.id===x.item);
             return '<button class="sh-buy" data-shsale="'+esc(x.id)+'"><span>🥕 '+x.date.slice(5,7)+'/'+x.date.slice(8,10)+(x.qty>1?' ×'+x.qty:'')+(it?' · '+shD(it.date)+' 구매분':'')+(x.memo?' · '+esc(x.memo):'')+'</span>'+
               '<span>'+won(x.price)+' · <b class="'+(x.profit>=0?'pos':'neg')+'">'+(x.profit>=0?'+':'')+won(x.profit)+'</b></span></button>'; }).join("")+'</div>'+
         '</div></div>').join("")
-      : '<div class="empty" style="padding:1.2rem"><b>🥕</b>이번 달 판매 기록이 없어요.</div>')+
+      : '<div class="empty" style="padding:1.2rem"><b>🥕</b>판매 기록이 없어요.</div>')+
     '</details>'+
     '<details class="sh-fold" data-shsold="1"'+(S.shShowSold?' open':'')+'><summary>✅ 다 팔린 상품 <small>'+sold.length+'개</small></summary>'+
       (sold.length ? sold.map(itemCard).join("") : '<div class="empty" style="padding:1rem">아직 다 팔린 상품이 없어요.</div>')+'</details>'+
