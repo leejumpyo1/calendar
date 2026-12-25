@@ -992,7 +992,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.25-21</div>
+    <div class="ver">버전 2026.12.25-22</div>
   </div>
 </div>
 
@@ -1908,7 +1908,7 @@ function renderShop(){
         (g.sold?'<div class="sh-meta">판매 '+g.sold+'개 · 이익 <b class="'+(g.profit>=0?'pos':'neg')+'">'+(g.profit>=0?'+':'')+won(g.profit)+'</b></div>':'')+'</div>'+
         (g.left?'<button class="sh-sell" data-shsell="'+esc(g.sellId)+'">판매</button>':'')+'</div>'+
       '<div class="sh-buys">'+g.bs.map((b,ix)=>'<button class="sh-buy sh-gb" data-shitem="'+esc(b.id)+'"><span class="c1">'+(g.bs.length>1?'①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'.charAt(ix)||(ix+1):'🛒')+'</span><span class="c2">'+shD(b.date)+'</span><span class="c3">'+(b.opt?'<i class="sh-opt">'+esc(b.opt)+'</i>':'')+'</span><span class="c4">'+b.qty+'개</span><span class="c5">'+won(b.cost)+'</span><span class="c6">'+(g.bs.length>1||b.left!==b.qty?'남은 '+b.left:'')+'</span></button>').join("")+
-        '<button class="sh-rebuy" data-shrebuy="'+esc(g.bs[g.bs.length-1].id)+'">＋ 구매 날짜 추가</button></div>'+
+        (g.left?'<button class="sh-rebuy" data-shrebuy="'+esc(g.bs[g.bs.length-1].id)+'">＋ 구매 날짜 추가</button>':'')+'</div>'+
     '</div></div>';
   // 판매 중 = 아직 재고가 남은 상품의 판매만 (다 팔린 상품은 '다 팔린 상품'에서)
   const liveKeys = new Set(stock.map(g=>g.key));
