@@ -1001,7 +1001,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.26-11</div>
+    <div class="ver">버전 2026.12.26-12</div>
   </div>
 </div>
 
@@ -1881,7 +1881,7 @@ function shStatsHTML(items, sales, from, to){
   const tp=top("prof",1), tq=top("qty",1), ts=A.filter(a=>a.qty>0).sort((a,b)=>a.speed-b.speed)[0], tm=top("margin",1);
   const pct=v=>Math.round(v*100)+"%", dd=v=>v<1?"당일":Math.round(v)+"일";
   const ins='<div class="st-ins">'+
-    '<div>🏆 이익 1위 <b>'+esc(tp.name)+'</b> · '+(tp.prof>=0?'+':'')+wn(tp.prof)+'</div>'+
+    '<div>🏆 이익 1위 <b>'+esc(tp.name)+'</b> · '+wn(tp.prof)+'</div>'+
     (tq.id!==tp.id?'<div>📦 제일 많이 팔림 <b>'+esc(tq.name)+'</b> · '+tq.qty+'개</div>':'')+
     (tm && tm.id!==tp.id && tm.margin>0?'<div>📈 이익률 최고 <b>'+esc(tm.name)+'</b> · '+pct(tm.margin)+'</div>':'')+
     (ts?'<div>⚡ 가장 빨리 팔림 <b>'+esc(ts.name)+'</b> · '+(ts.speed<1?'당일 판매':'평균 '+Math.round(ts.speed)+'일 만에')+'</div>':'')+
@@ -1889,7 +1889,7 @@ function shStatsHTML(items, sales, from, to){
   const key={profit:"prof",qty:"qty",margin:"margin",speed:"speed"}[M];
   const R2=A.slice().sort((a,b)=> M==="speed" ? a.speed-b.speed : b[key]-a[key]).slice(0,10);
   const mx=Math.max(...R2.map(a=>Math.abs(a[key])))||1, mxS=Math.max(...R2.map(a=>a.speed))||1;
-  const val=a=> M==="profit" ? (a.prof>=0?'+':'')+wn(a.prof) : M==="qty" ? a.qty+'개' : M==="margin" ? pct(a.margin) : dd(a.speed);
+  const val=a=> M==="profit" ? wn(a.prof) : M==="qty" ? a.qty+'개' : M==="margin" ? pct(a.margin) : dd(a.speed);
   const w=a=> M==="speed" ? Math.max(8,100-(a.speed/mxS)*85) : Math.abs(a[key])/mx*100;
   return head+ins+R2.map((a,ix)=>'<div class="st-row"><span class="st-rk">'+(ix+1)+'</span><div class="st-m"><div class="st-n"><span>'+esc(a.name)+'</span><span>'+val(a)+'</span></div>'+
      '<div class="st-s">'+a.qty+'개 판매 · 매출 '+mshort(a.rev)+' · 이익률 '+pct(a.margin)+' · '+(a.speed<1?'당일 판매':'평균 '+Math.round(a.speed)+'일 만에')+'</div>'+
@@ -1916,13 +1916,13 @@ function renderShop(){
   const saleRow = (x,ph) => { const it=items.find(i=>i.id===x.item);
     return '<button class="sh-buy sh-gs" data-shsale="'+esc(x.id)+'"><span class="c1">'+shD(x.date)+'</span>'+
       '<span class="c3">'+(it?'<span class="ic">🛒</span>'+shD(it.date).slice(3):'')+'</span><span class="c4">'+(ph&&it&&it.photo?'<img class="sh-sthumb" src="'+esc(it.photo)+'" loading="lazy" alt="" data-shph="'+esc(it.photo)+'">':'')+(it&&it.opt?'<i class="sh-opt">'+esc(it.opt)+'</i>':'')+(x.memo?esc(x.memo):'')+'</span>'+
-      '<span class="cq">'+(x.qty>1?'x'+x.qty:'')+'</span><span class="c5">'+wn(x.price)+'</span><span class="c6"><b class="'+(x.profit>=0?'pos':'neg')+'">'+(x.profit>=0?'+':'')+wn(x.profit)+'</b></span></button>'; };
+      '<span class="cq">'+(x.qty>1?'x'+x.qty:'')+'</span><span class="c5">'+wn(x.price)+'</span><span class="c6"><b class="'+(x.profit>=0?'pos':'neg')+'">'+wn(x.profit)+'</b></span></button>'; };
   const soldRows = g => { const l=sales.filter(x=>{ const it=items.find(i=>i.id===x.item); return gk(it?it.name:x.name)===g.key; }).sort((a,b)=>a.date<b.date?1:-1);
     return l.length ? '<div class="sh-buys sh-sl">'+l.map(x=>saleRow(x,1)).join("")+'</div>' : ''; };
   const itemCard = g => '<div class="sh-item'+(g.left?'':' done')+'"><div class="sh-body">'+
       '<div class="sh-head">'+thumb(g.photo)+'<div class="sh-hd"><div class="sh-name" data-shitem="'+esc(g.bs[g.bs.length-1].id)+'">'+esc(g.name)+(g.bs.length>1?'<span class="sh-date">구매 '+g.bs.length+'회</span>':'')+'</div>'+
-        '<div class="sh-meta">'+(g.left?'<b class="sh-left">남은 '+g.left+'</b>/'+g.qty+'개':g.qty+'개')+' · '+(g.bs.length>1?'평균 ':'')+'원가 '+wn(g.avg)+(g.left?'':' · '+'이익 <b class="'+(g.profit>=0?'pos':'neg')+'">'+(g.profit>=0?'+':'')+wn(g.profit)+'</b>')+'</div>'+
-        (g.sold&&g.left?'<div class="sh-meta">판매 '+g.sold+'개 · '+'이익 <b class="'+(g.profit>=0?'pos':'neg')+'">'+(g.profit>=0?'+':'')+wn(g.profit)+'</b>'+'</div>':'')+'</div>'+
+        '<div class="sh-meta">'+(g.left?'<b class="sh-left">남은 '+g.left+'</b>/'+g.qty+'개':g.qty+'개')+' · '+(g.bs.length>1?'평균 ':'')+'원가 '+wn(g.avg)+(g.left?'':' · '+'이익 <b class="'+(g.profit>=0?'pos':'neg')+'">'+wn(g.profit)+'</b>')+'</div>'+
+        (g.sold&&g.left?'<div class="sh-meta">판매 '+g.sold+'개 · '+'이익 <b class="'+(g.profit>=0?'pos':'neg')+'">'+wn(g.profit)+'</b>'+'</div>':'')+'</div>'+
         (g.left?'<button class="sh-sell" data-shsell="'+esc(g.sellId)+'">판매</button>':'')+'</div>'+
       (!g.left?'':'<div class="sh-buys">'+g.bs.map((b,ix)=>'<button class="sh-buy sh-gb" data-shitem="'+esc(b.id)+'"><span class="c1">🛒</span><span class="c2">'+shD(b.date)+'</span><span class="c3">'+(b.photo?'<img class="sh-sthumb" src="'+esc(b.photo)+'" loading="lazy" alt="" data-shph="'+esc(b.photo)+'">':'')+(b.opt?'<i class="sh-opt">'+esc(b.opt)+'</i>':'')+'</span><span class="c4">'+b.qty+'개</span><span class="c5">'+wn(b.cost)+'</span><span class="c6">'+(g.bs.length>1||b.left!==b.qty?'남은 '+b.left:'')+'</span></button>').join("")+
         '<button class="sh-rebuy" data-shrebuy="'+esc(g.bs[g.bs.length-1].id)+'">＋ 구매 날짜 추가</button></div>')+
@@ -1940,7 +1940,7 @@ function renderShop(){
       '<div class="m-seg" style="margin-bottom:.6rem">'+[["0","월별"],["1","전체 기간"]].map(([v,l])=>'<button data-shall="'+v+'" class="'+((S.shAll?"1":"0")===v?'on':'')+'">'+l+'</button>').join("")+'</div>'+
       (S.shAll ? '<div class="m-nav" style="margin-top:0"><button class="nav" style="visibility:hidden" tabindex="-1">‹</button><div class="m-ttl">처음 ~ '+shD(t)+' (오늘)</div><button class="nav" style="visibility:hidden" tabindex="-1">›</button></div>'
         : '<div class="m-nav" style="margin-top:0"><button class="nav" data-shnav="-1">‹</button><div class="m-ttl">'+y+'년 '+(m+1)+'월</div><button class="nav" data-shnav="1"'+(to>=t?' disabled':'')+'>›</button></div>')+
-      '<div class="m-sum sh-sum"><div class="s-in"><span>매출</span><b>'+mshort(rev)+'</b></div><div class="s-bal"><span>이익</span><b>'+(prof>0?'+':'')+mshort(prof)+'</b></div><div class="s-out"><span>매입</span><b>'+mshort(buy)+'</b></div></div>'+
+      '<div class="m-sum sh-sum"><div class="s-in"><span>매출</span><b>'+mshort(rev)+'</b></div><div class="s-bal"><span>이익</span><b>'+mshort(prof)+'</b></div><div class="s-out"><span>매입</span><b>'+mshort(buy)+'</b></div></div>'+
       '<div class="sh-stock">📦 재고 <b>'+stockN+'개</b> · 원가 <b>'+wn(stockV)+'</b>'+(mSales.length?' · '+(S.shAll?'전체':'이번 달')+' 판매 <b>'+mSales.reduce((a,s)=>a+s.qty,0)+'개</b>':'')+'</div>'+
     '</section>'+
     '<div class="m-add"><button class="sh-add-buy" data-shbuy="1">＋ 매입</button><button class="sh-add-sell" data-shsell="">🥕 판매</button></div>'+
@@ -1951,7 +1951,7 @@ function renderShop(){
     '<details class="sh-fold" data-shfold="month"'+(S.shMonOpen?' open':'')+'><summary>🥕 판매 중 <small>'+allSales.reduce((a,x)=>a+x.qty,0)+'개 · '+allSales.length+'건</small></summary>'+
       (allSales.length ? saleGroups.map(g=>'<div class="sh-item sold-g" data-shsale="'+esc(g.list[0].id)+'"><div class="sh-body">'+
           '<div class="sh-head">'+thumb(g.photo)+'<div class="sh-hd"><div class="sh-name">'+esc(g.name)+(g.list.length>1?'<span class="sh-date">'+g.list.length+'번 판매</span>':'')+'</div>'+
-          '<div class="sh-meta">판매 <b>'+g.qty+'개</b> · 매출 '+wn(g.rev)+' · 이익 <b class="'+(g.prof>=0?'pos':'neg')+'">'+(g.prof>=0?'+':'')+wn(g.prof)+'</b></div></div></div>'+
+          '<div class="sh-meta">판매 <b>'+g.qty+'개</b> · 매출 '+wn(g.rev)+' · 이익 <b class="'+(g.prof>=0?'pos':'neg')+'">'+wn(g.prof)+'</b></div></div></div>'+
           '<div class="sh-buys sh-sl">'+g.list.map(x=>saleRow(x)).join("")+'</div>'+
         '</div></div>').join("")
       : '<div class="empty" style="padding:1.2rem"><b>🥕</b>재고 상품의 판매 기록이 없어요.</div>')+
