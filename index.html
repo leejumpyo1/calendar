@@ -357,6 +357,12 @@ input,textarea,select{font-family:inherit;color:inherit}
 .sh-fold>summary{cursor:pointer;font-weight:700;font-size:1rem;padding:.2rem 0;-webkit-tap-highlight-color:transparent}
 .sh-fold>summary small{color:var(--sub);font-weight:600;font-size:.82rem;margin-left:.3rem}
 .sh-fold[open]>summary{margin-bottom:.6rem}
+.sh-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid #E5E8EB;padding:.35rem .6rem calc(env(safe-area-inset-bottom) + .35rem)}
+.sh-bar button{border:0;background:none;font-size:1.65rem;height:3rem;border-radius:14px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;opacity:.4;filter:grayscale(.6);-webkit-tap-highlight-color:transparent;margin:0 .25rem}
+.sh-bar button.on{opacity:1;filter:none;background:#F2F4F6}
+body.has-shbar .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 5.5rem)}
+body.has-shbar .sync-tag{bottom:calc(env(safe-area-inset-bottom) + 4.8rem)}
+.sh-ptl{font-weight:700;font-size:1rem;margin-bottom:.7rem} .sh-ptl small{color:var(--sub);font-weight:600;font-size:.82rem;margin-left:.3rem}
 .card.mo.sh-one{padding-top:0;padding-bottom:0} .sh-one>.sh-fold{padding:1.3rem 0} .sh-one>.sh-fold>summary{padding:0;line-height:1.4} .sh-one>.sh-fold+.sh-fold{border-top:1px solid #F2F4F6}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 /* iOS: 16px 미만 입력칸은 포커스 때 확대되므로 16px 이상 */
@@ -1001,7 +1007,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.26-13</div>
+    <div class="ver">버전 2026.12.26-14</div>
   </div>
 </div>
 
@@ -1314,6 +1320,7 @@ function render(){
   // 감사 입력 중에는 화면을 다시 그리지 않기 (포커스 유지)
   if(S.view==="thanks" && document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("thx-in")) return;
   document.body.classList.toggle("fit", S.view==="month");
+  document.body.classList.remove("has-shbar");
   try{ syncCarBadge(); }catch(_){}
   if(S.view==="month") renderMonth();
   else if(S.view==="thanks") renderThanks();
@@ -1934,6 +1941,20 @@ function renderShop(){
   const SG={}; allSales.forEach(x=>{ const it=items.find(i=>i.id===x.item), k=gk(it?it.name:x.name); (SG[k]=SG[k]||{name:it?it.name:x.name,list:[],qty:0,rev:0,prof:0,last:""});
     const g=SG[k]; if(!g.photo){ const grp=groups.find(q=>q.key===k); g.photo=grp?grp.photo:""; } g.list.push(x); g.qty+=x.qty; g.rev+=x.price; g.prof+=x.profit; if(x.date>g.last) g.last=x.date; });
   const saleGroups=Object.values(SG).sort((a,b)=>a.last<b.last?1:(a.last>b.last?-1:b.prof-a.prof));
+  const SHT=[["stock","📦","재고"],["live","🥕","판매 중"],["sold","✅","다 팔린 상품"],["stat","📊","판매 분석"]];
+  const tab = SHT.some(x=>x[0]===S.shTab) ? S.shTab : "stock";
+  const hd = (t,sm) => '<div class="sh-ptl">'+t+(sm?' <small>'+sm+'</small>':'')+'</div>';
+  const shPane =
+    tab==="stock" ? hd("📦 재고", stock.length+'개 상품')+(stock.length ? stock.map(itemCard).join("") : '<div class="empty" style="padding:1.2rem"><b>📦</b>재고가 없어요. ＋ 매입으로 상품을 추가해 보세요.</div>')
+    : tab==="live" ? hd("🥕 판매 중", allSales.reduce((a,x)=>a+x.qty,0)+'개 · '+allSales.length+'건')+
+      (allSales.length ? saleGroups.map(g=>'<div class="sh-item sold-g" data-shsale="'+esc(g.list[0].id)+'"><div class="sh-body">'+
+          '<div class="sh-head">'+thumb(g.photo)+'<div class="sh-hd"><div class="sh-name">'+esc(g.name)+(g.list.length>1?'<span class="sh-date">'+g.list.length+'번 판매</span>':'')+'</div>'+
+          '<div class="sh-meta">판매 <b>'+g.qty+'개</b> · 매출 '+wn(g.rev)+' · 이익 <b class="'+(g.prof>=0?'pos':'neg')+'">'+wn(g.prof)+'</b></div></div></div>'+
+          '<div class="sh-buys sh-sl">'+g.list.map(x=>saleRow(x)).join("")+'</div>'+
+        '</div></div>').join("")
+      : '<div class="empty" style="padding:1.2rem"><b>🥕</b>재고 상품의 판매 기록이 없어요.</div>')
+    : tab==="sold" ? hd("✅ 다 팔린 상품", sold.length+'개')+(sold.length ? sold.map(itemCard).join("") : '<div class="empty" style="padding:1rem">아직 다 팔린 상품이 없어요.</div>')
+    : hd("📊 판매 분석")+shStatsHTML(items, sales, from, to);
   wrap.className="wrap";
   wrap.innerHTML =
     '<section class="card mo">'+
@@ -1944,22 +1965,9 @@ function renderShop(){
       '<div class="sh-stock">📦 재고 <b>'+stockN+'개</b> · 원가 <b>'+wn(stockV)+'</b>'+(mSales.length?' · '+(S.shAll?'전체':'이번 달')+' 판매 <b>'+mSales.reduce((a,s)=>a+s.qty,0)+'개</b>':'')+'</div>'+
     '</section>'+
     '<div class="m-add"><button class="sh-add-buy" data-shbuy="1">＋ 매입</button><button class="sh-add-sell" data-shsell="">🥕 판매</button></div>'+
-    '<section class="card mo sh-one">'+
-    '<details class="sh-fold" data-shfold="stock"'+(S.shStockOpen?' open':'')+'><summary>📦 재고 <small>'+stock.length+'개 상품</small></summary>'+
-      (stock.length ? stock.map(itemCard).join("") : '<div class="empty" style="padding:1.2rem"><b>📦</b>재고가 없어요. ＋ 매입으로 상품을 추가해 보세요.</div>')+
-    '</details>'+
-    '<details class="sh-fold" data-shfold="month"'+(S.shMonOpen?' open':'')+'><summary>🥕 판매 중 <small>'+allSales.reduce((a,x)=>a+x.qty,0)+'개 · '+allSales.length+'건</small></summary>'+
-      (allSales.length ? saleGroups.map(g=>'<div class="sh-item sold-g" data-shsale="'+esc(g.list[0].id)+'"><div class="sh-body">'+
-          '<div class="sh-head">'+thumb(g.photo)+'<div class="sh-hd"><div class="sh-name">'+esc(g.name)+(g.list.length>1?'<span class="sh-date">'+g.list.length+'번 판매</span>':'')+'</div>'+
-          '<div class="sh-meta">판매 <b>'+g.qty+'개</b> · 매출 '+wn(g.rev)+' · 이익 <b class="'+(g.prof>=0?'pos':'neg')+'">'+wn(g.prof)+'</b></div></div></div>'+
-          '<div class="sh-buys sh-sl">'+g.list.map(x=>saleRow(x)).join("")+'</div>'+
-        '</div></div>').join("")
-      : '<div class="empty" style="padding:1.2rem"><b>🥕</b>재고 상품의 판매 기록이 없어요.</div>')+
-    '</details>'+
-    '<details class="sh-fold" data-shsold="1"'+(S.shShowSold?' open':'')+'><summary>✅ 다 팔린 상품 <small>'+sold.length+'개</small></summary>'+
-      (sold.length ? sold.map(itemCard).join("") : '<div class="empty" style="padding:1rem">아직 다 팔린 상품이 없어요.</div>')+'</details>'+
-    '<details class="sh-fold" data-shstat="1"'+(S.shStatOpen?' open':'')+'><summary>📊 판매 분석</summary>'+shStatsHTML(items, sales, from, to)+'</details>'+
-    '</section>';
+    '<section class="card mo sh-pane">'+shPane+'</section>'+
+    '<nav class="sh-bar">'+SHT.map(([k,ic,l])=>'<button data-shtab="'+k+'" class="'+(tab===k?'on':'')+'" aria-label="'+l+'" title="'+l+'">'+ic+'</button>').join("")+'</nav>';
+  document.body.classList.add("has-shbar");
 }
 $("prayerBtn").addEventListener("click", ()=>{ $("menuModal").classList.remove("show"); S.view="prayer";
   [...$("viewSeg").children].forEach(x=>x.classList.remove("on")); render(); window.scrollTo({top:0}); });
@@ -1967,6 +1975,7 @@ wrap.addEventListener("click", e=>{
   if(S.view!=="shop") return;
   const ph=e.target.closest("[data-shph]"); if(ph){ e.stopPropagation(); $("phImg").src=ph.dataset.shph; $("phView").classList.add("show"); return; }
   if(e.target.closest("[data-shback]")){ S.view="month"; [...$("viewSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.v==="month")); render(); return; }
+  const stb=e.target.closest("[data-shtab]"); if(stb){ const same=S.shTab===stb.dataset.shtab; S.shTab=stb.dataset.shtab; render(); if(!same) window.scrollTo({top:0}); return; }
   const sal=e.target.closest("[data-shall]"); if(sal){ S.shAll = sal.dataset.shall==="1"; render(); return; }
   const n=e.target.closest("[data-shnav]"); if(n){ const c=S.shCur||parse(todayStr()); S.shCur=new Date(c.getFullYear(),c.getMonth()+Number(n.dataset.shnav),1); render(); return; }
   const sold=e.target.closest("summary"); if(sold && sold.parentElement.dataset.shsold){ setTimeout(()=>{ S.shShowSold = sold.parentElement.open; },0); return; }
