@@ -1007,7 +1007,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.26-14</div>
+    <div class="ver">버전 2026.12.26-15</div>
   </div>
 </div>
 
@@ -1941,7 +1941,7 @@ function renderShop(){
   const SG={}; allSales.forEach(x=>{ const it=items.find(i=>i.id===x.item), k=gk(it?it.name:x.name); (SG[k]=SG[k]||{name:it?it.name:x.name,list:[],qty:0,rev:0,prof:0,last:""});
     const g=SG[k]; if(!g.photo){ const grp=groups.find(q=>q.key===k); g.photo=grp?grp.photo:""; } g.list.push(x); g.qty+=x.qty; g.rev+=x.price; g.prof+=x.profit; if(x.date>g.last) g.last=x.date; });
   const saleGroups=Object.values(SG).sort((a,b)=>a.last<b.last?1:(a.last>b.last?-1:b.prof-a.prof));
-  const SHT=[["stock","📦","재고"],["live","🥕","판매 중"],["sold","✅","다 팔린 상품"],["stat","📊","판매 분석"]];
+  const SHT=[["stat","📊","판매 분석"],["sold","✅","다 팔린 상품"],["live","🥕","판매 중"],["stock","📦","재고"]];
   const tab = SHT.some(x=>x[0]===S.shTab) ? S.shTab : "stock";
   const hd = (t,sm) => '<div class="sh-ptl">'+t+(sm?' <small>'+sm+'</small>':'')+'</div>';
   const shPane =
@@ -2930,7 +2930,7 @@ wrap.addEventListener("click", e=>{
 
 $("viewSeg").addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b) return;
-  S.view=b.dataset.v; if(S.view==="thanks") S.thxMode="day";
+  S.view=b.dataset.v; if(S.view==="thanks") S.thxMode="day"; if(S.view==="shop") S.shTab="stock";
   [...$("viewSeg").children].forEach(x=>x.classList.toggle("on",x===b));
   syncLayoutSeg(); stripCenter=true; render(); window.scrollTo({top:0});
 });
