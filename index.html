@@ -357,6 +357,24 @@ input,textarea,select{font-family:inherit;color:inherit}
 .sh-fold>summary{cursor:pointer;font-weight:700;font-size:1rem;padding:.2rem 0;-webkit-tap-highlight-color:transparent}
 .sh-fold>summary small{color:var(--sub);font-weight:600;font-size:.82rem;margin-left:.3rem}
 .sh-fold[open]>summary{margin-bottom:.6rem}
+.tr-mapbox{position:relative;margin:.2rem -.4rem 0;border-radius:16px;background:#F4F8FC;overflow:hidden;touch-action:none}
+.tr-mapbox svg{display:block;width:100%;height:auto;max-height:68vh;touch-action:none;user-select:none;-webkit-user-select:none}
+.tr-mapbox path.rg{fill:#E3E7EC;stroke:#fff;stroke-width:.8;vector-effect:non-scaling-stroke;cursor:pointer}
+.tr-mapbox path.rg.on{fill-opacity:.9} .tr-mapbox path.pv{fill:none;stroke:#9AA4B1;stroke-width:1.3;vector-effect:non-scaling-stroke;pointer-events:none}
+.tr-mapbox text{font-weight:800;fill:#191F28;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;pointer-events:none;font-family:inherit}
+.tr-zoom{position:absolute;right:.5rem;top:.5rem;display:flex;flex-direction:column;gap:.3rem}
+.tr-zoom button{width:2.3rem;height:2.3rem;border:0;border-radius:10px;background:rgba(255,255,255,.95);box-shadow:0 1px 4px rgba(0,0,0,.12);font-size:1.15rem;font-weight:700;color:#333}
+.tr-prog{display:flex;align-items:baseline;gap:.5rem;margin:.2rem 0 .45rem} .tr-prog b{font-size:1.5rem} .tr-prog span{color:var(--sub);font-size:.85rem;font-weight:600}
+.tr-bar{height:8px;border-radius:99px;background:#EEF1F4;overflow:hidden;margin-bottom:.9rem} .tr-bar i{display:block;height:100%;background:linear-gradient(90deg,#3182F6,#7B61FF);border-radius:99px}
+.tr-pv{border-top:1px solid #F2F4F6} .tr-pv>summary{display:flex;align-items:center;gap:.5rem;padding:.85rem .1rem;font-weight:700;cursor:pointer;list-style:none}
+.tr-pv>summary::-webkit-details-marker{display:none} .tr-pv>summary::before{content:"▸";color:var(--sub);font-size:.8rem;transition:.15s} .tr-pv[open]>summary::before{transform:rotate(90deg)}
+.tr-pv>summary small{margin-left:auto;color:var(--sub);font-weight:700;font-size:.85rem} .tr-pv>summary small b{color:#3182F6}
+.tr-chips{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 0 .9rem}
+.tr-chips button{border:0;border-radius:999px;background:#F2F4F6;color:#4E5968;font:inherit;font-size:.88rem;font-weight:600;padding:.5rem .8rem}
+.tr-chips button.on{color:#fff}
+.tr-recent{display:flex;flex-direction:column;gap:.45rem}
+.tr-recent button{display:flex;align-items:center;gap:.6rem;border:0;background:#F7F8FA;border-radius:12px;padding:.7rem .8rem;font:inherit;text-align:left;color:#191F28}
+.tr-recent i{width:.65rem;height:.65rem;border-radius:50%;flex:none} .tr-recent b{flex:none} .tr-recent span{color:var(--sub);font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0} .tr-recent em{font-style:normal;color:var(--sub);font-size:.8rem;flex:none}
 .sh-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid #E5E8EB;padding:.35rem .6rem calc(env(safe-area-inset-bottom) + .35rem)}
 .sh-bar button{border:0;background:none;font-size:1.65rem;height:3rem;border-radius:14px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;opacity:.4;filter:grayscale(.6);-webkit-tap-highlight-color:transparent;margin:0 .25rem}
 .sh-bar button.on{opacity:1;filter:none;background:#F2F4F6}
@@ -712,6 +730,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
       <button data-v="thanks" aria-label="우리 감사" title="우리 감사"><span class="ti">💛</span><span class="tl">우리 감사</span></button>
       <button data-v="shop" aria-label="당근 장사" title="당근 장사"><span class="ti">🥕</span><span class="tl">당근 장사</span></button>
       <button data-v="money" aria-label="우리 가계부" title="우리 가계부"><span class="ti">💰</span><span class="tl">우리 가계부</span></button>
+      <button data-v="trip" aria-label="여행 지도" title="여행 지도"><span class="ti">🗺️</span><span class="tl">여행 지도</span></button>
     </nav>
     <button class="gear" id="gearBtn" aria-label="설정">⚙︎</button>
   </div>
@@ -833,6 +852,15 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <div class="f"><label for="plNote">메모 (선택)</label><textarea id="plNote" maxlength="3000" style="min-height:6rem" placeholder="방법, 기한, 세부 단계 등을 적어 보세요"></textarea></div>
     <div class="f" id="plDoneRow" style="display:none"><button type="button" id="plUndo" class="chip" style="width:100%">↺ 다시 진행 중으로</button></div>
     <div class="mbtns"><button type="button" class="del" id="plDel">삭제</button><button type="button" class="cancel" id="plCancel">취소</button><button type="submit" class="save">저장</button></div>
+  </form>
+</div>
+
+<div class="back" id="trModal">
+  <form class="modal" id="trForm" autocomplete="off">
+    <div class="mhead"><h3 id="trTitle">📍</h3><div class="m-seg" id="trWho" style="flex:0 0 12rem"><button type="button" data-w="both" class="on">함께</button><button type="button" data-w="alex">알렉스</button><button type="button" data-w="wang">왕경</button></div></div>
+    <div class="f"><label for="trDate">다녀온 날짜</label><input id="trDate" type="date"></div>
+    <div class="f"><label for="trNote">메모 (선택)</label><textarea id="trNote" maxlength="2000" style="min-height:5rem" placeholder="어디에 갔는지, 맛집, 추억 등"></textarea></div>
+    <div class="mbtns"><button type="button" class="del" id="trDel">지우기</button><button type="button" class="cancel" id="trCancel">취소</button><button type="submit" class="save" id="trSave">다녀왔어요</button></div>
   </form>
 </div>
 
@@ -1008,7 +1036,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.26-17</div>
+    <div class="ver">버전 2026.12.26-18</div>
   </div>
 </div>
 
@@ -1113,7 +1141,7 @@ const S = {
   shopSales: [],
   shCur: null,
   shShowSold: false,
-  cars: [], carCfg: [], plans: [], budget: [], cPartsOpen: false, roulettes: [], rlCur: null, mOutOpen: false, mInOpen: false, plShowDone: false, cCar: null, cP: "month", cCur: null, cSel: -1,
+  cars: [], carCfg: [], plans: [], trips: [], budget: [], cPartsOpen: false, roulettes: [], rlCur: null, mOutOpen: false, mInOpen: false, plShowDone: false, cCar: null, cP: "month", cCur: null, cSel: -1,
   tuStudents: [], tuLessons: [], tuPays: [], tuStu: null, tuTab: "cal", tuCur: null, tuSel: null,
   mP: "month",
   mCur: null,
@@ -1332,13 +1360,14 @@ function render(){
   else if(S.view==="car") renderCar();
   else if(S.view==="plan") renderPlan();
   else if(S.view==="roulette") renderRoulette();
+  else if(S.view==="trip") renderTrip();
   else renderAgenda();
 }
 
 /* ---------- swipe months on touch ---------- */
 /* ================= 우리 감사 · 우리 기도 ================= */
 function applyExtras(arr){
-  const th = new Map(), pr = [], mo = [], bd = [], si = [], ss = [], ts = [], tl = [], tp = [], cl = [], cc = [], pl = [], bg = [], rl = [];
+  const th = new Map(), pr = [], mo = [], bd = [], si = [], ss = [], ts = [], tl = [], tp = [], cl = [], cc = [], pl = [], bg = [], rl = [], tr = [];
   (Array.isArray(arr)?arr:[]).forEach(e=>{
     if(!e || !e.id) return;
     if(e.type==="thanks" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && (e.who==="alex"||e.who==="wang")) th.set(e.date+"|"+e.who, e);
@@ -1351,6 +1380,7 @@ function applyExtras(arr){
     else if(e.type==="car_cfg" && e.place) cc.push(e);
     else if(e.type==="budget") bg.push(e);
     else if(e.type==="roulette" && e.title) rl.push(e);
+    else if(e.type==="trip" && e.place) tr.push(e);
     else if(e.type==="plan" && e.title) pl.push(Object.assign({}, e, {doneOn: (e.doneOn && typeof e.doneOn==="object") ? e.doneOn : jparse(e.doneOn)}));
     else if(e.type==="tutor_pay" && e.place && /^\d{4}-\d{2}-\d{2}$/.test(e.date)) tp.push(e);
     else if(e.type==="bday" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && e.title) bd.push(e);
@@ -1358,7 +1388,7 @@ function applyExtras(arr){
   });
   // 입력 중인 내 감사는 서버 값으로 덮어쓰지 않기
   if(thxDirty){ const k=thxDirty; const mine=S.thanks.get(k); if(mine) th.set(k,mine); }
-  S.thanks = th; S.prayers = pr; S.money = mo; S.bdays = bd; S.shopItems = si; S.shopSales = ss; S.cars = cl; S.carCfg = cc; S.plans = pl; S.budget = bg; S.roulettes = rl; S.tuStudents = ts; S.tuLessons = tl; S.tuPays = tp; BD_CACHE.clear();
+  S.thanks = th; S.prayers = pr; S.money = mo; S.bdays = bd; S.shopItems = si; S.shopSales = ss; S.cars = cl; S.carCfg = cc; S.plans = pl; S.budget = bg; S.roulettes = rl; S.trips = tr; S.tuStudents = ts; S.tuLessons = tl; S.tuPays = tp; BD_CACHE.clear();
 }
 const thxLines = doc => doc ? String(doc.note||"").split("\n").slice(0,20) : [];
 const thxCount = doc => thxLines(doc).filter(x=>x.trim()).length;
@@ -2432,6 +2462,94 @@ $("plForm").addEventListener("submit", e=>{
   $("plModal").classList.remove("show"); shSave("plans", plDoc(prev,{title:t, note:$("plNote").value.trim(), who:plWho}), prev?"수정했어요":"계획을 추가했어요 🎯");
 });
 
+/* ================= 🗺️ 여행 지도 ================= */
+let trVB=null, trLoading=false, trEditKey=null, trWho="both", trDelArm=false;
+const TR_PROV={서울:"서울특별시",부산:"부산광역시",대구:"대구광역시",인천:"인천광역시",광주:"광주광역시",대전:"대전광역시",울산:"울산광역시",세종:"세종특별자치시",경기:"경기도",강원:"강원특별자치도",충북:"충청북도",충남:"충청남도",전북:"전북특별자치도",전남:"전라남도",경북:"경상북도",경남:"경상남도",제주:"제주특별자치도"};
+const trKey = r => r.p+":"+r.n;
+const trLabel = k => { const [p,n]=k.split(":"); return p===n ? TR_PROV[p]||p : n+" <small style=\"color:var(--sub);font-weight:600\">"+p+"</small>"; };
+function trMap(){ const m=new Map(); (S.trips||[]).forEach(t=>{ const o=m.get(t.place); if(!o || (t.updatedAt||0)>(o.updatedAt||0)) m.set(t.place,t); }); return m; }
+function renderTrip(){
+  wrap.className="wrap";
+  if(!window.KMAP){
+    wrap.innerHTML='<section class="card mo"><div class="empty" style="padding:2rem">🗺️ 지도를 불러오는 중…</div></section>';
+    if(!trLoading){ trLoading=true; const sc=document.createElement("script"); sc.src="korea-map.js";
+      sc.onload=()=>{ trLoading=false; if(S.view==="trip") render(); };
+      sc.onerror=()=>{ trLoading=false; wrap.innerHTML='<section class="card mo"><div class="empty" style="padding:2rem">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div></section>'; };
+      document.head.appendChild(sc); }
+    return;
+  }
+  const M=window.KMAP, V=trMap(), total=M.r.length, n=M.r.filter(r=>V.has(trKey(r))).length, pct=Math.round(n/total*100);
+  if(!trVB) trVB={x:0,y:0,w:M.w,h:M.h};
+  const fs=Math.max(5, trVB.w/34);
+  const byP={}; M.r.forEach(r=>{ (byP[r.p]=byP[r.p]||[]).push(r); });
+  const recent=[...V.values()].sort((a,b)=>(a.date<b.date?1:a.date>b.date?-1:(b.updatedAt||0)-(a.updatedAt||0))).slice(0,8);
+  wrap.innerHTML=
+    '<section class="card mo"><div class="m-h">🗺️ 우리 여행 지도</div>'+
+      '<div class="tr-prog"><b>'+n+'곳</b><span>/ '+total+' 시·군 · '+pct+'%</span></div>'+
+      '<div class="tr-bar"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="tr-mapbox" id="trBox"><svg id="trSvg" viewBox="'+[trVB.x,trVB.y,trVB.w,trVB.h].map(v=>v.toFixed(1)).join(" ")+'" preserveAspectRatio="xMidYMid meet">'+
+        M.r.map(r=>{ const t=V.get(trKey(r)); return '<path class="rg'+(t?' on':'')+'" data-tr="'+esc(trKey(r))+'" d="'+r.d+'"'+(t?' style="fill:'+WHO_COLOR(t.who)+'"':'')+'/>'; }).join("")+
+        '<path class="pv" d="'+M.prov+'"/>'+
+        M.r.filter(r=>V.has(trKey(r))).map(r=>'<text x="'+r.x+'" y="'+r.y+'" style="font-size:'+fs.toFixed(1)+'px">'+esc(r.p===r.n?r.n:r.n.replace(/(시|군)$/,""))+'</text>').join("")+
+      '</svg><div class="tr-zoom"><button type="button" data-trz="1.6" aria-label="확대">＋</button><button type="button" data-trz="0.625" aria-label="축소">－</button><button type="button" data-trz="0" aria-label="전체">⤢</button></div></div>'+
+    '</section>'+
+    (recent.length?'<section class="card mo"><div class="m-h">최근 다녀온 곳</div><div class="tr-recent">'+recent.map(t=>'<button data-trk="'+esc(t.place)+'"><i style="background:'+WHO_COLOR(t.who)+'"></i><b>'+trLabel(t.place)+'</b><span>'+esc(t.note||"")+'</span><em>'+(t.date?String(t.date).slice(2).replace(/-/g,"."):"")+'</em></button>').join("")+'</div></section>':'')+
+    '<section class="card mo"><div class="m-h" style="margin-bottom:.2rem">지역별</div>'+
+      Object.keys(TR_PROV).filter(p=>byP[p]).map(p=>{ const L=byP[p], c=L.filter(r=>V.has(trKey(r))).length;
+        return '<details class="tr-pv" data-trp="'+p+'"'+((S.trOpen||{})[p]?' open':'')+'><summary>'+TR_PROV[p]+'<small><b>'+c+'</b> / '+L.length+'</small></summary>'+
+          '<div class="tr-chips">'+L.map(r=>{ const t=V.get(trKey(r)); return '<button data-trk="'+esc(trKey(r))+'" class="'+(t?'on':'')+'"'+(t?' style="background:'+WHO_COLOR(t.who)+'"':'')+'>'+esc(r.n)+'</button>'; }).join("")+'</div></details>'; }).join("")+
+    '</section>';
+  trBind();
+}
+function trApplyVB(){ const sv=$("trSvg"); if(!sv) return; sv.setAttribute("viewBox",[trVB.x,trVB.y,trVB.w,trVB.h].map(v=>v.toFixed(1)).join(" "));
+  const fs=Math.max(5, trVB.w/34); sv.querySelectorAll("text").forEach(t=>t.style.fontSize=fs.toFixed(1)+"px"); }
+function trClamp(){ const M=window.KMAP; trVB.w=Math.min(M.w,Math.max(M.w/12,trVB.w)); trVB.h=trVB.w*M.h/M.w;
+  trVB.x=Math.min(M.w-trVB.w*0.5, Math.max(-trVB.w*0.5, trVB.x)); trVB.y=Math.min(M.h-trVB.h*0.5, Math.max(-trVB.h*0.5, trVB.y)); }
+function trZoomAt(f, cx, cy){ const nw=trVB.w/f; trVB.x=cx-(cx-trVB.x)*(nw/trVB.w); trVB.y=cy-(cy-trVB.y)*(nw/trVB.w); trVB.w=nw; trClamp(); trApplyVB(); }
+function trPt(sv, clientX, clientY){ const r=sv.getBoundingClientRect(), sc=Math.max(trVB.w/r.width, trVB.h/r.height);
+  const ox=(r.width-trVB.w/sc)/2, oy=(r.height-trVB.h/sc)/2; return {x:trVB.x+(clientX-r.left-ox)*sc, y:trVB.y+(clientY-r.top-oy)*sc, sc}; }
+function trBind(){
+  const sv=$("trSvg"); if(!sv) return; const P=new Map(); let moved=0, start=null, pinch=null;
+  sv.addEventListener("pointerdown", e=>{ sv.setPointerCapture(e.pointerId); P.set(e.pointerId,{x:e.clientX,y:e.clientY}); moved=0;
+    if(P.size===1) start={x:e.clientX,y:e.clientY,vx:trVB.x,vy:trVB.y,t:e.target};
+    if(P.size===2){ const [a,b]=[...P.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y), w:trVB.w, c:trPt(sv,(a.x+b.x)/2,(a.y+b.y)/2)}; } });
+  sv.addEventListener("pointermove", e=>{ if(!P.has(e.pointerId)) return; P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(P.size>=2 && pinch){ const [a,b]=[...P.values()], d=Math.hypot(a.x-b.x,a.y-b.y); moved=99;
+      const nw=pinch.w*pinch.d/Math.max(10,d), c=pinch.c; trVB.x=c.x-(c.x-trVB.x)*(nw/trVB.w); trVB.y=c.y-(c.y-trVB.y)*(nw/trVB.w); trVB.w=nw; trClamp(); trApplyVB(); return; }
+    if(P.size===1 && start){ const dx=e.clientX-start.x, dy=e.clientY-start.y; moved=Math.max(moved,Math.hypot(dx,dy));
+      if(moved>6){ const r=sv.getBoundingClientRect(), sc=Math.max(trVB.w/r.width,trVB.h/r.height); trVB.x=start.vx-dx*sc; trVB.y=start.vy-dy*sc; trClamp(); trApplyVB(); } } });
+  const end=e=>{ if(!P.has(e.pointerId)) return; P.delete(e.pointerId);
+    if(P.size===0){ if(moved<6 && start){ const el=document.elementFromPoint(e.clientX,e.clientY); const k=el&&el.dataset&&el.dataset.tr; if(k) openTrip(k); } start=null; pinch=null; }
+    else if(P.size===1){ const [a]=[...P.values()]; start={x:a.x,y:a.y,vx:trVB.x,vy:trVB.y}; pinch=null; } };
+  sv.addEventListener("pointerup", end); sv.addEventListener("pointercancel", e=>{ P.delete(e.pointerId); start=null; pinch=null; });
+  sv.addEventListener("wheel", e=>{ e.preventDefault(); const c=trPt(sv,e.clientX,e.clientY); trZoomAt(e.deltaY<0?1.25:0.8, c.x, c.y); }, {passive:false});
+}
+function trSetWho(w){ trWho=w; [...$("trWho").children].forEach(x=>x.classList.toggle("on",x.dataset.w===w)); }
+function openTrip(k){
+  const t=trMap().get(k); trEditKey=k;
+  $("trTitle").innerHTML="📍 "+trLabel(k); $("trDate").value=t?(t.date||""):todayStr(); $("trNote").value=t?(t.note||""):""; trSetWho(t&&t.who?t.who:"both");
+  $("trDel").style.display=t?"":"none"; trDelArm=false; $("trDel").classList.remove("arm"); $("trDel").textContent="지우기";
+  $("trSave").textContent=t?"저장":"다녀왔어요";
+  $("trModal").classList.add("show");
+}
+wrap.addEventListener("click", e=>{
+  if(S.view!=="trip") return; const q=x=>e.target.closest(x);
+  const z=q("[data-trz]"); if(z){ const M=window.KMAP, f=Number(z.dataset.trz); if(!f){ trVB={x:0,y:0,w:M.w,h:M.h}; trApplyVB(); } else trZoomAt(f, trVB.x+trVB.w/2, trVB.y+trVB.h/2); return; }
+  const k=q("[data-trk]"); if(k){ openTrip(k.dataset.trk); return; }
+  const sm=q(".tr-pv>summary"); if(sm){ const d=sm.parentElement; setTimeout(()=>{ S.trOpen=Object.assign({},S.trOpen||{}); S.trOpen[d.dataset.trp]=d.open; },0); }
+});
+$("trWho").addEventListener("click", e=>{ const b=e.target.closest("[data-w]"); if(b) trSetWho(b.dataset.w); });
+$("trCancel").addEventListener("click", ()=>$("trModal").classList.remove("show"));
+$("trModal").addEventListener("click", e=>{ if(e.target===$("trModal")) $("trModal").classList.remove("show"); });
+$("trDel").addEventListener("click", ()=>{ if(!trDelArm){ trDelArm=true; $("trDel").classList.add("arm"); $("trDel").textContent="한 번 더 누르면 지워요"; return; }
+  const t=trMap().get(trEditKey); $("trModal").classList.remove("show"); if(t) shDelete("trips", t.id); });
+$("trForm").addEventListener("submit", e=>{
+  e.preventDefault(); const k=trEditKey; if(!k) return; const prev=trMap().get(k), now=Date.now();
+  const doc=Object.assign({id:prev?prev.id:"tr"+newId(), type:"trip", title:k.split(":")[1], date:todayStr(), time:"", endTime:"", place:k, repeat:"", note:"", who:"both", doneOn:{}, by:ME||"", createdAt:now}, prev||{},
+    {date:$("trDate").value||todayStr(), note:$("trNote").value.trim(), who:trWho, updatedAt:now});
+  $("trModal").classList.remove("show"); shSave("trips", doc, prev?"수정했어요":"🗺️ "+k.split(":")[1]+" 다녀왔어요!");
+});
+
 /* ================= 🎡 룰렛 (설정 메뉴) ================= */
 const RL_PRE=[
   {id:"pre-food", title:"🍚 오늘 뭐 먹지", items:["김치찌개","삼겹살","치킨","짜장면","떡볶이","초밥","국밥","파스타","마라탕","부대찌개"]},
@@ -3024,7 +3142,7 @@ const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 const API_URL = SB_URL; // (호환용)
 // ▲▲▲
 
-function cacheEvents(){ lsSet("cal-cache", JSON.stringify({at:Date.now(), events:S.events, marks:[...S.marks], extras:[...S.thanks.values()].concat(S.prayers, S.money, S.bdays, S.shopItems, S.shopSales, S.tuStudents, S.tuLessons, S.tuPays, S.cars, S.carCfg, S.plans, S.budget, S.roulettes)})); }
+function cacheEvents(){ lsSet("cal-cache", JSON.stringify({at:Date.now(), events:S.events, marks:[...S.marks], extras:[...S.thanks.values()].concat(S.prayers, S.money, S.bdays, S.shopItems, S.shopSales, S.tuStudents, S.tuLessons, S.tuPays, S.cars, S.carCfg, S.plans, S.budget, S.roulettes, S.trips)})); }
 function applyRaw(arr){
   S.events = cleanEvents(arr);
   applyExtras(arr);
