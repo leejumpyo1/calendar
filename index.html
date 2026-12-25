@@ -421,6 +421,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .sh-item.sold-g{border-left-color:#20C997;cursor:pointer} .sh-buy b.pos{color:#12A27A} .sh-buy b.neg{color:#F04452}
 .sh-opt{font-style:normal;font-weight:700;color:#6B4BD8;background:#F1ECFF;border-radius:6px;padding:0 .3rem;margin-left:.15rem}
 .sh-buy span:first-child{overflow:hidden;text-overflow:ellipsis}
+.sh-sum>div{text-align:center;align-items:center}
 .sh-hd{flex:1;min-width:0} .sh-hd .sh-meta{margin-top:.1rem}
 .sh-buy.sh-gb,.sh-buy.sh-gs{display:grid;gap:.3rem;align-items:center;font-variant-numeric:tabular-nums}
 .sh-buy.sh-gb{grid-template-columns:1.1rem 3.9rem minmax(0,1fr) 2.3rem 3.9rem 3.2rem}
@@ -999,7 +1000,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.26-7</div>
+    <div class="ver">버전 2026.12.26-8</div>
   </div>
 </div>
 
@@ -1929,9 +1930,9 @@ function renderShop(){
   wrap.innerHTML =
     '<section class="card mo">'+
       '<div class="m-seg" style="margin-bottom:.6rem">'+[["0","월별"],["1","전체 기간"]].map(([v,l])=>'<button data-shall="'+v+'" class="'+((S.shAll?"1":"0")===v?'on':'')+'">'+l+'</button>').join("")+'</div>'+
-      (S.shAll ? '<div class="m-nav" style="margin-top:0;justify-content:center"><div class="m-ttl">처음 ~ '+shD(t)+' (오늘)</div></div>'
+      (S.shAll ? '<div class="m-nav" style="margin-top:0"><button class="nav" style="visibility:hidden" tabindex="-1">‹</button><div class="m-ttl">처음 ~ '+shD(t)+' (오늘)</div><button class="nav" style="visibility:hidden" tabindex="-1">›</button></div>'
         : '<div class="m-nav" style="margin-top:0"><button class="nav" data-shnav="-1">‹</button><div class="m-ttl">'+y+'년 '+(m+1)+'월</div><button class="nav" data-shnav="1"'+(to>=t?' disabled':'')+'>›</button></div>')+
-      '<div class="m-sum"><div class="s-in"><span>매출</span><b>'+mshort(rev)+'</b></div><div class="s-bal"><span>이익</span><b>'+(prof>0?'+':'')+mshort(prof)+'</b></div><div class="s-out"><span>매입</span><b>'+mshort(buy)+'</b></div></div>'+
+      '<div class="m-sum sh-sum"><div class="s-in"><span>매출</span><b>'+mshort(rev)+'</b></div><div class="s-bal"><span>이익</span><b>'+(prof>0?'+':'')+mshort(prof)+'</b></div><div class="s-out"><span>매입</span><b>'+mshort(buy)+'</b></div></div>'+
       '<div class="sh-stock">📦 재고 <b>'+stockN+'개</b> · 원가 <b>'+wn(stockV)+'</b>'+(mSales.length?' · '+(S.shAll?'전체':'이번 달')+' 판매 <b>'+mSales.reduce((a,s)=>a+s.qty,0)+'개</b>':'')+'</div>'+
     '</section>'+
     '<div class="m-add"><button class="sh-add-buy" data-shbuy="1">＋ 매입</button><button class="sh-add-sell" data-shsell="">🥕 판매</button></div>'+
