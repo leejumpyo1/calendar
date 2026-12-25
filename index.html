@@ -462,6 +462,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .m-fold>summary::-webkit-details-marker{display:none}
 .m-fold>summary .chev{margin-left:.5rem;color:var(--sub);font-size:.8rem;transition:transform .2s;display:inline-block}
 .m-fold[open]>summary .chev{transform:rotate(90deg)}
+.m-fold>summary.m-h{justify-content:flex-start;gap:.4rem} .m-fold>summary.m-h .chev{margin-left:auto}
 .m-fold[open]>summary{margin-bottom:.6rem}
 .m-fold:not([open])>summary.m-h{margin-bottom:0}
 .m-cat.in .bar i{background:#3182F6}
@@ -961,7 +962,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.24-10</div>
+    <div class="ver">버전 2026.12.25-1</div>
   </div>
 </div>
 
@@ -1889,11 +1890,11 @@ function renderShop(){
     '</section>'+
     '<div class="m-add"><button class="sh-add-buy" data-shbuy="1">＋ 매입</button><button class="sh-add-sell" data-shsell="">🥕 판매</button></div>'+
     '<details class="card mo m-fold" data-shstat="1"'+(S.shStatOpen!==false?' open':'')+'><summary class="m-h">📊 판매 분석<span class="chev" style="margin-left:auto">▶</span></summary>'+shStatsHTML(items, sales, from, to)+'</details>'+
-    '<section class="card mo"><div class="m-h">재고 <small>'+stock.length+'개 상품</small></div>'+
+    '<details class="card mo m-fold" data-shfold="stock"'+(S.shStockOpen!==false?' open':'')+'><summary class="m-h">재고 <small>'+stock.length+'개 상품</small><span class="chev" style="margin-left:auto">▶</span></summary>'+
       (stock.length ? stock.map(itemCard).join("") : '<div class="empty" style="padding:1.2rem"><b>📦</b>재고가 없어요. ＋ 매입으로 상품을 추가해 보세요.</div>')+
       (sold.length ? '<details class="pr-done"'+(S.shShowSold?' open':'')+' data-shsold="1"><summary>✅ 다 팔린 상품 '+sold.length+'</summary>'+sold.map(itemCard).join("")+'</details>' : '')+
-    '</section>'+
-    '<section class="card mo"><div class="m-h">이번 달 판매 <small>'+mSales.reduce((a,x)=>a+x.qty,0)+'개 · '+mSales.length+'건</small></div>'+
+    '</details>'+
+    '<details class="card mo m-fold" data-shfold="month"'+(S.shMonOpen!==false?' open':'')+'><summary class="m-h">이번 달 판매 <small>'+mSales.reduce((a,x)=>a+x.qty,0)+'개 · '+mSales.length+'건</small><span class="chev" style="margin-left:auto">▶</span></summary>'+
       (mSales.length ? saleGroups.map(g=>'<div class="sh-item sold-g"><div class="sh-body">'+
           '<div class="sh-name">'+esc(g.name)+(g.list.length>1?'<span class="sh-date">'+g.list.length+'번 판매</span>':'')+'</div>'+
           '<div class="sh-meta">판매 <b>'+g.qty+'개</b> · 매출 '+won(g.rev)+' · 이익 <b class="'+(g.prof>=0?'pos':'neg')+'">'+(g.prof>=0?'+':'')+won(g.prof)+'</b></div>'+
@@ -1902,7 +1903,7 @@ function renderShop(){
               '<span>'+won(x.price)+' · <b class="'+(x.profit>=0?'pos':'neg')+'">'+(x.profit>=0?'+':'')+won(x.profit)+'</b></span></button>'; }).join("")+'</div>'+
         '</div></div>').join("")
       : '<div class="empty" style="padding:1.2rem"><b>🥕</b>이번 달 판매 기록이 없어요.</div>')+
-    '</section>';
+    '</details>';
 }
 $("shopBtn").addEventListener("click", ()=>{ $("menuModal").classList.remove("show"); S.view="shop"; S.shCur=null;
   [...$("viewSeg").children].forEach(x=>x.classList.remove("on")); render(); window.scrollTo({top:0}); });
@@ -1911,6 +1912,7 @@ wrap.addEventListener("click", e=>{
   if(e.target.closest("[data-shback]")){ S.view="month"; [...$("viewSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.v==="month")); render(); return; }
   const n=e.target.closest("[data-shnav]"); if(n){ const c=S.shCur||parse(todayStr()); S.shCur=new Date(c.getFullYear(),c.getMonth()+Number(n.dataset.shnav),1); render(); return; }
   const sold=e.target.closest("summary"); if(sold && sold.parentElement.dataset.shsold){ setTimeout(()=>{ S.shShowSold = sold.parentElement.open; },0); return; }
+  if(sold && sold.parentElement.dataset.shfold){ const d=sold.parentElement; setTimeout(()=>{ if(d.dataset.shfold==="stock") S.shStockOpen=d.open; else S.shMonOpen=d.open; },0); return; }
   if(sold && sold.parentElement.dataset.shstat){ setTimeout(()=>{ S.shStatOpen = sold.parentElement.open; },0); return; }
   const sp=e.target.closest("[data-shstp]"); if(sp){ S.shStP=sp.dataset.shstp; render(); return; }
   const sm=e.target.closest("[data-shstm]"); if(sm){ S.shStM=sm.dataset.shstm; render(); return; }
