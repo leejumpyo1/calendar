@@ -428,6 +428,8 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .sh-buy.sh-gb span,.sh-buy.sh-gs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sh-buy.sh-gb .c4,.sh-buy.sh-gb .c5,.sh-buy.sh-gb .c6,.sh-buy.sh-gs .c5,.sh-buy.sh-gs .c6{text-align:right;color:var(--sub)}
 .sh-buy.sh-gb .c1{color:var(--sub)} .sh-buy.sh-gs .c2,.sh-buy.sh-gs .c3{color:var(--sub)}
+.sh-sthumb{width:1.6em;height:1.6em;border-radius:5px;object-fit:cover;vertical-align:middle;margin-right:.2rem;cursor:zoom-in}
+.sh-buy.sh-gs .c4{overflow:visible!important}
 .sh-prow{display:flex;gap:.35rem;align-items:center} .sh-prow input{flex:1;min-width:0}
 .sh-cur[hidden]{display:none!important} .sh-cur{flex:none;width:4.6rem} .sh-cur button{padding:.45rem 0;font-size:.85rem}
 .sh-more{margin:.1rem 0 .4rem} .sh-more>summary{cursor:pointer;font-size:.82rem;color:var(--sub);font-weight:600;padding:.3rem 0}
@@ -896,7 +898,8 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <div class="row2"><div class="f"><label for="ssPrice">판매 금액 (원)</label><input id="ssPrice" class="sh-num" inputmode="numeric" placeholder="0"></div>
       <div class="f"><label for="ssQty">수량</label><input id="ssQty" class="sh-num" inputmode="numeric" value="1"></div></div>
     <div class="sh-calc" id="ssCalc"></div>
-    <div class="f"><label for="ssDate">판매 날짜</label><input id="ssDate" type="date"></div>
+    <div class="f"><label for="ssDate">판매 날짜 · 사진</label><div class="sh-nmrow"><button type="button" class="sh-ph-box" id="ssPhBtn" aria-label="사진">📷</button><input id="ssDate" type="date"></div>
+      <input type="file" id="ssPhIn" accept="image/*" hidden><button type="button" id="ssPhDel" class="sh-ph-del" hidden>사진 삭제</button></div>
     <input id="ssMemo" type="hidden">
     <div class="mbtns"><button type="button" class="del" id="ssDel">삭제</button><button type="button" class="cancel" id="ssCancel">취소</button><button type="submit" class="save">저장</button></div>
   </form>
@@ -994,7 +997,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.26-3</div>
+    <div class="ver">버전 2026.12.26-4</div>
   </div>
 </div>
 
@@ -1846,7 +1849,7 @@ const wn = v => Math.round(Number(v)||0).toLocaleString("ko-KR"); // 당근 장�
 const jparse = s => { try{ return JSON.parse(s||"{}")||{}; }catch(e){ return {}; } };
 const shItem = e => { const j=jparse(e.note), photo=String(j.photo||""), opt=String(j.opt||"").trim(); const qty=Math.max(1,Number(j.qty)||1), unit=Number(j.unit)||0, ship=Number(j.ship)||0;
   return {photo, opt, id:e.id, name:e.title, date:e.date, arr:(j.arr===undefined?null:String(j.arr||"")), shop:e.place||"", qty, unit, cny:Number(j.cny)||0, rate:Number(j.rate)||0, ship, memo:j.memo||"", cost:(unit*qty+ship)/qty, total:unit*qty+ship}; };
-const shSale = e => { const j=jparse(e.note); return {id:e.id, item:e.place, name:e.title, date:e.date, qty:Math.max(1,Number(j.qty)||1), price:Number(j.price)||0, memo:j.memo||""}; };
+const shSale = e => { const j=jparse(e.note); return {id:e.id, item:e.place, name:e.title, date:e.date, qty:Math.max(1,Number(j.qty)||1), price:Number(j.price)||0, memo:j.memo||"", photo:String(j.photo||"")}; };
 const shD = d => d ? d.slice(2).replace(/-/g,".") : "";
 function shData(){
   const items = S.shopItems.map(shItem), sales = S.shopSales.map(shSale);
@@ -1937,7 +1940,7 @@ function renderShop(){
           '<div class="sh-meta">판매 <b>'+g.qty+'개</b> · 매출 '+wn(g.rev)+' · 이익 <b class="'+(g.prof>=0?'pos':'neg')+'">'+(g.prof>=0?'+':'')+wn(g.prof)+'</b></div></div></div>'+
           '<div class="sh-buys">'+g.list.map(x=>{ const it=items.find(i=>i.id===x.item);
             return '<button class="sh-buy sh-gs" data-shsale="'+esc(x.id)+'"><span class="c1">'+shD(x.date)+'</span>'+
-              '<span class="c3">'+(it?'<span class="ic">🛒</span>'+shD(it.date).slice(3):'')+'</span><span class="c4">'+(it&&it.opt?'<i class="sh-opt">'+esc(it.opt)+'</i>':'')+(x.memo?esc(x.memo):'')+'</span>'+
+              '<span class="c3">'+(it?'<span class="ic">🛒</span>'+shD(it.date).slice(3):'')+'</span><span class="c4">'+(x.photo?'<img class="sh-sthumb" src="'+esc(x.photo)+'" loading="lazy" alt="" data-shph="'+esc(x.photo)+'">':'')+(it&&it.opt?'<i class="sh-opt">'+esc(it.opt)+'</i>':'')+(x.memo?esc(x.memo):'')+'</span>'+
               '<span class="cq">'+(x.qty>1?'x'+x.qty:'')+'</span><span class="c5">'+wn(x.price)+'</span><span class="c6"><b class="'+(x.profit>=0?'pos':'neg')+'">'+(x.profit>=0?'+':'')+wn(x.profit)+'</b></span></button>'; }).join("")+'</div>'+
         '</div></div>').join("")
       : '<div class="empty" style="padding:1.2rem"><b>🥕</b>재고 상품의 판매 기록이 없어요.</div>')+
@@ -2092,9 +2095,20 @@ function ssCalc(){
   const pr = p - q*it.cost; $("ssCalc").innerHTML = '원가 '+wn(q*it.cost)+' · 이익 <b class="'+(pr>=0?'pos':'neg')+'">'+(pr>=0?'+':'')+wn(pr)+'</b>';
 }
 function shCalcBoth(){ shCalc(); ssCalc(); }
+let ssPhoto="", ssPhoto0="";
+async function phResize(f){ const url=URL.createObjectURL(f), img=new Image(); img.src=url; await img.decode();
+  const M=480, k=Math.min(1, M/Math.max(img.naturalWidth, img.naturalHeight)), c=document.createElement("canvas");
+  c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+  const cx=c.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,c.width,c.height); cx.drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+  return c.toDataURL("image/jpeg",0.8); }
+function ssPhDraw(){ const b=$("ssPhBtn"); b.style.backgroundImage = ssPhoto ? 'url("'+ssPhoto+'")' : ""; b.classList.toggle("has", !!ssPhoto); $("ssPhDel").hidden = !ssPhoto; }
+$("ssPhBtn").addEventListener("click", ()=>$("ssPhIn").click());
+$("ssPhDel").addEventListener("click", ()=>{ ssPhoto=""; ssPhDraw(); });
+$("ssPhIn").addEventListener("change", async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if(!f) return;
+  try{ ssPhoto=await phResize(f); ssPhDraw(); }catch(_){ toast("사진을 열 수 없어요"); } });
 function openShSale(id, itemId){
   const doc = id ? S.shopSales.find(x=>x.id===id) : null, s = doc ? shSale(doc) : null;
-  ssEditing = doc ? doc.id : null;
+  ssEditing = doc ? doc.id : null; ssPhoto = ssPhoto0 = s ? (s.photo||"") : ""; ssPhDraw();
   if(!s && !S.shopItems.length){ toast("먼저 ＋ 매입으로 상품을 추가해 주세요"); return; }
   $("ssTitle").textContent = s ? "판매 수정" : "🥕 판매";
   ssFillItems(s ? s.item : itemId, !!s);
@@ -2106,15 +2120,22 @@ function openShSale(id, itemId){
 $("ssItem").addEventListener("change", ssCalc);
 $("ssCancel").addEventListener("click", ()=>$("ssModal").classList.remove("show"));
 $("ssModal").addEventListener("click", e=>{ if(e.target===$("ssModal")) $("ssModal").classList.remove("show"); });
-$("ssForm").addEventListener("submit", e=>{
+$("ssForm").addEventListener("submit", async e=>{
   e.preventDefault();
   const {byId} = shData(), it = byId[$("ssItem").value]; if(!it){ toast("상품을 골라 주세요"); return; }
   const q=Math.max(1,Math.round(numOf($("ssQty")))), p=numOf($("ssPrice")); if(!p){ $("ssPrice").focus(); return; }
+  let photo = ssPhoto; const oldDel = ssPhoto0 && ssPhoto0!==photo ? ssPhoto0 : "";
+  if(photo.startsWith("data:")){
+    const sv=$("ssForm").querySelector(".save"); sv.disabled=true; sv.textContent="사진 올리는 중…";
+    try{ const r=await shPhUpload(photo, oldDel||undefined); if(r&&r.ok) photo=r.url; else throw 0; }
+    catch(_){ photo=ssPhoto0; toast("사진을 올리지 못했어요 — 인터넷 연결 후 다시 해 주세요"); }
+    finally{ sv.disabled=false; sv.textContent="저장"; }
+  } else if(oldDel){ shPhUpload(undefined, oldDel).catch(()=>{}); }
   const prevQty = ssEditing ? (shSale(S.shopSales.find(x=>x.id===ssEditing)).qty) : 0;
   if(q > it.left + (ssEditing && shSale(S.shopSales.find(x=>x.id===ssEditing)).item===it.id ? prevQty : 0)){ toast("남은 재고("+it.left+"개)보다 많아요"); return; }
   const prev = ssEditing ? S.shopSales.find(x=>x.id===ssEditing) : null, now=Date.now();
   const doc = {id: prev?prev.id:"ss"+newId(), type:"shop_sale", title:it.name, date:$("ssDate").value||todayStr(), place:it.id,
-    note: JSON.stringify({qty:q, price:p, memo:$("ssMemo").value.trim()}), time:"", endTime:"", repeat:"", who: prev?(prev.who||ME||"wang"):(ME||"wang"), doneOn:{},
+    note: JSON.stringify({qty:q, price:p, memo:$("ssMemo").value.trim(), photo}), time:"", endTime:"", repeat:"", who: prev?(prev.who||ME||"wang"):(ME||"wang"), doneOn:{},
     by: prev?(prev.by||ME||""):(ME||""), createdAt: prev?(prev.createdAt||now):now, updatedAt: now};
   $("ssModal").classList.remove("show");
   shSave("shopSales", doc, prev?"수정했어요":"판매를 기록했어요 🥕");
