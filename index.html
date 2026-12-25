@@ -422,7 +422,8 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .sh-hd{flex:1;min-width:0} .sh-hd .sh-meta{margin-top:.1rem}
 .sh-buy.sh-gb,.sh-buy.sh-gs{display:grid;gap:.3rem;align-items:center;font-variant-numeric:tabular-nums}
 .sh-buy.sh-gb{grid-template-columns:1.1rem 3.9rem minmax(0,1fr) 2.3rem 3.9rem 3.2rem}
-.sh-buy.sh-gs{grid-template-columns:max-content max-content minmax(0,1fr) 1.7em 4.4em 4.9em;gap:.4rem}
+.sh-buy.sh-gs{grid-template-columns:max-content max-content minmax(0,1fr) 9% 22% 24%;gap:.3rem;overflow:hidden;font-size:.74rem}
+.sh-buy.sh-gs .c3 .ic,.sh-buy.sh-gb .c1{font-size:.85em}
 .sh-buy.sh-gs .cq{color:#FF6F0F;font-weight:700;text-align:right;overflow:visible!important}
 .sh-buy.sh-gb span,.sh-buy.sh-gs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sh-buy.sh-gb .c4,.sh-buy.sh-gb .c5,.sh-buy.sh-gb .c6,.sh-buy.sh-gs .c5,.sh-buy.sh-gs .c6{text-align:right;color:var(--sub)}
@@ -993,7 +994,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.26-2</div>
+    <div class="ver">버전 2026.12.26-3</div>
   </div>
 </div>
 
@@ -1936,7 +1937,7 @@ function renderShop(){
           '<div class="sh-meta">판매 <b>'+g.qty+'개</b> · 매출 '+wn(g.rev)+' · 이익 <b class="'+(g.prof>=0?'pos':'neg')+'">'+(g.prof>=0?'+':'')+wn(g.prof)+'</b></div></div></div>'+
           '<div class="sh-buys">'+g.list.map(x=>{ const it=items.find(i=>i.id===x.item);
             return '<button class="sh-buy sh-gs" data-shsale="'+esc(x.id)+'"><span class="c1">'+shD(x.date)+'</span>'+
-              '<span class="c3">'+(it?'🛒'+shD(it.date):'')+'</span><span class="c4">'+(it&&it.opt?'<i class="sh-opt">'+esc(it.opt)+'</i>':'')+(x.memo?esc(x.memo):'')+'</span>'+
+              '<span class="c3">'+(it?'<span class="ic">🛒</span>'+shD(it.date).slice(3):'')+'</span><span class="c4">'+(it&&it.opt?'<i class="sh-opt">'+esc(it.opt)+'</i>':'')+(x.memo?esc(x.memo):'')+'</span>'+
               '<span class="cq">'+(x.qty>1?'x'+x.qty:'')+'</span><span class="c5">'+wn(x.price)+'</span><span class="c6"><b class="'+(x.profit>=0?'pos':'neg')+'">'+(x.profit>=0?'+':'')+wn(x.profit)+'</b></span></button>'; }).join("")+'</div>'+
         '</div></div>').join("")
       : '<div class="empty" style="padding:1.2rem"><b>🥕</b>재고 상품의 판매 기록이 없어요.</div>')+
