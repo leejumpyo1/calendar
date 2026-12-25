@@ -417,6 +417,8 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .rl-tools{display:flex;gap:.4rem;margin-top:.7rem;flex-wrap:wrap} .rl-tools button{border:0;border-radius:10px;background:var(--bg);font:inherit;font-size:.8rem;font-weight:700;color:var(--sub);padding:.45rem .7rem}
 .rl-tools button.arm{background:#FFEBEE;color:#F04452}
 .sh-item.sold-g{border-left-color:#20C997;cursor:pointer} .sh-buy b.pos{color:#12A27A} .sh-buy b.neg{color:#F04452}
+.sh-opt{font-style:normal;font-weight:700;color:#6B4BD8;background:#F1ECFF;border-radius:6px;padding:0 .3rem;margin-left:.15rem}
+.sh-buy span:first-child{overflow:hidden;text-overflow:ellipsis}
 .sh-prow{display:flex;gap:.35rem;align-items:center} .sh-prow input{flex:1;min-width:0}
 .sh-cur[hidden]{display:none!important} .sh-cur{flex:none;width:4.6rem} .sh-cur button{padding:.45rem 0;font-size:.85rem}
 .sh-more{margin:.1rem 0 .4rem} .sh-more>summary{cursor:pointer;font-size:.82rem;color:var(--sub);font-weight:600;padding:.3rem 0}
@@ -865,7 +867,8 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <div class="row2"><div class="f"><label for="shUnit" id="shUnitLab">개당 가격 (위안 ¥)</label><div class="sh-prow"><input id="shUnit" class="sh-num dec" inputmode="decimal" placeholder="0">
         <div class="m-seg sh-cur" id="shCur" hidden><button type="button" data-c="cny" class="on">¥</button><button type="button" data-c="krw">₩</button></div></div></div>
       <div class="f"><label for="shQty">수량</label><input id="shQty" class="sh-num" inputmode="numeric" value="1"></div></div>
-    <div class="f"><label for="shDate">🛒 구매 날짜</label><input id="shDate" type="date"></div>
+    <div class="row2"><div class="f"><label for="shOpt">🎨 색상/옵션</label><input id="shOpt" maxlength="30" placeholder="예: 빨강, 꽃무늬"></div>
+      <div class="f"><label for="shDate">🛒 구매 날짜</label><input id="shDate" type="date"></div></div>
     <details class="sh-more" id="shMore"><summary id="shMoreSum">더보기</summary>
       <div class="row2"><div class="f" id="shRateRow"><label for="shRate">환율 (1¥ = ?원)</label><input id="shRate" class="sh-num dec" inputmode="decimal"></div>
         <div class="f"><label for="shShip">배송비·관세 (전체, 원)</label><input id="shShip" class="sh-num" inputmode="numeric" placeholder="0"></div></div>
@@ -982,7 +985,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.25-17</div>
+    <div class="ver">버전 2026.12.25-18</div>
   </div>
 </div>
 
@@ -1831,8 +1834,8 @@ function upcomingHTML(sel){
 
 /* ================= 🥕 당근 장사 (설정 메뉴) ================= */
 const jparse = s => { try{ return JSON.parse(s||"{}")||{}; }catch(e){ return {}; } };
-const shItem = e => { const j=jparse(e.note), photo=String(j.photo||""); const qty=Math.max(1,Number(j.qty)||1), unit=Number(j.unit)||0, ship=Number(j.ship)||0;
-  return {photo, id:e.id, name:e.title, date:e.date, arr:(j.arr===undefined?null:String(j.arr||"")), shop:e.place||"", qty, unit, cny:Number(j.cny)||0, rate:Number(j.rate)||0, ship, memo:j.memo||"", cost:(unit*qty+ship)/qty, total:unit*qty+ship}; };
+const shItem = e => { const j=jparse(e.note), photo=String(j.photo||""), opt=String(j.opt||"").trim(); const qty=Math.max(1,Number(j.qty)||1), unit=Number(j.unit)||0, ship=Number(j.ship)||0;
+  return {photo, opt, id:e.id, name:e.title, date:e.date, arr:(j.arr===undefined?null:String(j.arr||"")), shop:e.place||"", qty, unit, cny:Number(j.cny)||0, rate:Number(j.rate)||0, ship, memo:j.memo||"", cost:(unit*qty+ship)/qty, total:unit*qty+ship}; };
 const shSale = e => { const j=jparse(e.note); return {id:e.id, item:e.place, name:e.title, date:e.date, qty:Math.max(1,Number(j.qty)||1), price:Number(j.price)||0, memo:j.memo||""}; };
 const shD = d => d ? d.slice(2).replace(/-/g,".") : "";
 function shData(){
@@ -1897,7 +1900,7 @@ function renderShop(){
         (g.left?'<button class="sh-sell" data-shsell="'+esc(g.sellId)+'">판매</button>':'')+'</div>'+
       '<div class="sh-meta">'+(g.left?'<b class="sh-left">남은 '+g.left+'</b>/'+g.qty+'개':'<b>판매 완료</b> '+g.qty+'개')+' · '+(g.bs.length>1?'평균 ':'')+'개당 원가 '+won(g.avg)+'</div>'+
       (g.sold?'<div class="sh-meta">판매 '+g.sold+'개 · 매출 '+won(g.revenue)+' · 이익 <b class="'+(g.profit>=0?'pos':'neg')+'">'+(g.profit>=0?'+':'')+won(g.profit)+'</b></div>':'')+
-      '<div class="sh-buys">'+g.bs.map((b,ix)=>'<button class="sh-buy" data-shitem="'+esc(b.id)+'"><span>🛒 '+(g.bs.length>1?'구매 '+(ix+1)+' · ':'')+shD(b.date)+'</span><span>'+b.qty+'개 · '+won(b.cost)+(g.bs.length>1?' · 남은 '+b.left:'')+'</span></button>').join("")+
+      '<div class="sh-buys">'+g.bs.map((b,ix)=>'<button class="sh-buy" data-shitem="'+esc(b.id)+'"><span>🛒 '+(g.bs.length>1?'구매 '+(ix+1)+' · ':'')+shD(b.date)+(b.opt?' <i class="sh-opt">'+esc(b.opt)+'</i>':'')+'</span><span>'+b.qty+'개 · '+won(b.cost)+(g.bs.length>1?' · 남은 '+b.left:'')+'</span></button>').join("")+
         '<button class="sh-rebuy" data-shrebuy="'+esc(g.bs[g.bs.length-1].id)+'">＋ 구매 날짜 추가</button></div>'+
     '</div></div>';
   // 판매 중 = 아직 재고가 남은 상품의 판매만 (다 팔린 상품은 '다 팔린 상품'에서)
@@ -1923,7 +1926,7 @@ function renderShop(){
           '<div class="sh-head">'+thumb(g.photo)+'<div class="sh-name">'+esc(g.name)+(g.list.length>1?'<span class="sh-date">'+g.list.length+'번 판매</span>':'')+'</div></div>'+
           '<div class="sh-meta">판매 <b>'+g.qty+'개</b> · 매출 '+won(g.rev)+' · 이익 <b class="'+(g.prof>=0?'pos':'neg')+'">'+(g.prof>=0?'+':'')+won(g.prof)+'</b></div>'+
           '<div class="sh-buys">'+g.list.map(x=>{ const it=items.find(i=>i.id===x.item);
-            return '<button class="sh-buy" data-shsale="'+esc(x.id)+'"><span>🥕 '+x.date.slice(5,7)+'/'+x.date.slice(8,10)+(x.qty>1?' ×'+x.qty:'')+(it?' · '+shD(it.date)+' 구매분':'')+(x.memo?' · '+esc(x.memo):'')+'</span>'+
+            return '<button class="sh-buy" data-shsale="'+esc(x.id)+'"><span>🥕 '+x.date.slice(5,7)+'/'+x.date.slice(8,10)+(x.qty>1?' ×'+x.qty:'')+(it?' · '+shD(it.date)+' 구매분'+(it.opt?' <i class="sh-opt">'+esc(it.opt)+'</i>':''):'')+(x.memo?' · '+esc(x.memo):'')+'</span>'+
               '<span>'+won(x.price)+' · <b class="'+(x.profit>=0?'pos':'neg')+'">'+(x.profit>=0?'+':'')+won(x.profit)+'</b></span></button>'; }).join("")+'</div>'+
         '</div></div>').join("")
       : '<div class="empty" style="padding:1.2rem"><b>🥕</b>재고 상품의 판매 기록이 없어요.</div>')+
@@ -1988,7 +1991,7 @@ $("shRate").addEventListener("input", shMoreSum); $("shShip").addEventListener("
 function openShItem(id, copyFrom){
   const doc = id ? S.shopItems.find(x=>x.id===id) : null, i = doc ? shItem(doc) : null;
   const src = !doc && copyFrom ? S.shopItems.find(x=>x.id===copyFrom) : null, c = src ? shItem(src) : null;
-  shEditing = doc ? doc.id : null; shPhoto = shPhoto0 = (i&&i.photo) || (c&&c.photo) || ""; shPhDraw();
+  shEditing = doc ? doc.id : null; shPhoto = shPhoto0 = (i&&i.photo) || (c&&c.photo) || ""; shPhDraw(); $("shOpt").value = i ? (i.opt||"") : "";
   $("shTitle").textContent = i ? "구매 수정" : (c ? "＋ 구매 추가 · "+c.name : "매입 (구매)");
   $("shName").value = i ? i.name : ""; $("shQty").value = i ? i.qty : "1";
   $("shRate").value = i && i.rate ? i.rate : (lsGet("shop-rate","200")==="195" ? "200" : lsGet("shop-rate","200"));
@@ -2034,7 +2037,7 @@ $("shForm").addEventListener("submit", async e=>{
   const q=Math.max(1,Math.round(numOf($("shQty")))), r=numOf($("shRate"))||200, ship=numOf($("shShip"));
   if(shCny) lsSet("shop-rate", String(r)); lsSet("shop-cur", shCny?"cny":"krw");
   const prev = shEditing ? S.shopItems.find(x=>x.id===shEditing) : null, now=Date.now();
-  const note = {qty:q, unit: shCny? Math.round(u*r*100)/100 : u, cny: shCny? u : 0, rate: shCny? r : 0, ship, memo:$("shMemo").value.trim(), photo};
+  const note = {qty:q, unit: shCny? Math.round(u*r*100)/100 : u, cny: shCny? u : 0, rate: shCny? r : 0, ship, memo:$("shMemo").value.trim(), photo, opt:$("shOpt").value.trim()};
   const doc = {id: prev?prev.id:"si"+newId(), type:"shop_item", title:name, date:$("shDate").value||todayStr(), place:$("shShop").value.trim(),
     note: JSON.stringify(note), time:"", endTime:"", repeat:"", who: prev?(prev.who||ME||"wang"):(ME||"wang"), doneOn:{}, by: prev?(prev.by||ME||""):(ME||""),
     createdAt: prev?(prev.createdAt||now):now, updatedAt: now};
@@ -2062,7 +2065,7 @@ function ssFillItems(sel, onlyGroup){
   const {items} = shData(), nk = n => String(n||"").trim().toLowerCase().replace(/\s+/g," ");
   const cur = onlyGroup ? items.find(i=>i.id===sel) : null; // 판매 기록 수정: 같은 상품(구매분)만
   const avail = items.filter(i=>(i.left>0 || i.id===sel) && (!cur || nk(i.name)===nk(cur.name))).sort((a,b)=>a.name.localeCompare(b.name,"ko") || (a.date<b.date?-1:1));
-  $("ssItem").innerHTML = avail.length ? avail.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.name)+' · '+shD(i.date)+' 구매 (남은 '+i.left+'개 · 원가 '+won(i.cost)+')</option>').join("") : '<option value="">재고가 없어요</option>';
+  $("ssItem").innerHTML = avail.length ? avail.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.name)+(i.opt?' ['+esc(i.opt)+']':'')+' · '+shD(i.date)+' 구매 (남은 '+i.left+'개 · 원가 '+won(i.cost)+')</option>').join("") : '<option value="">재고가 없어요</option>';
   if(sel) $("ssItem").value = sel;
 }
 function ssCalc(){
