@@ -999,7 +999,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.26-6</div>
+    <div class="ver">버전 2026.12.26-7</div>
   </div>
 </div>
 
@@ -1897,9 +1897,10 @@ function renderShop(){
   const cur = S.shCur || parse(todayStr()), y=cur.getFullYear(), m=cur.getMonth();
   const from=ds(y,m,1), to=dsOf(new Date(y,m+1,0)), t=todayStr();
   const {items, sales} = shData();
-  const mSales = sales.filter(s=>s.date>=from && s.date<=to).sort((a,b)=>a.date<b.date?1:-1);
+  const sF = S.shAll ? "0000-00-00" : from, sT = S.shAll ? t : to; // 전체 기간 = 처음 ~ 오늘
+  const mSales = sales.filter(s=>s.date>=sF && s.date<=sT).sort((a,b)=>a.date<b.date?1:-1);
   const rev = mSales.reduce((a,s)=>a+s.price,0), prof = mSales.reduce((a,s)=>a+s.profit,0);
-  const buy = items.filter(i=>i.date>=from && i.date<=to).reduce((a,i)=>a+i.total,0);
+  const buy = items.filter(i=>i.date>=sF && i.date<=sT).reduce((a,i)=>a+i.total,0);
   // 같은 이름 = 같은 상품 → 구매 날짜별(구매 1, 2, 3…)로 묶어서 보여 줌
   const gk = n => String(n||"").trim().toLowerCase().replace(/\s+/g," ");
   const G = {}; items.forEach(i=>{ (G[gk(i.name)] = G[gk(i.name)] || []).push(i); });
@@ -1927,9 +1928,11 @@ function renderShop(){
   wrap.className="wrap";
   wrap.innerHTML =
     '<section class="card mo">'+
-      '<div class="m-nav" style="margin-top:0"><button class="nav" data-shnav="-1">‹</button><div class="m-ttl">'+y+'년 '+(m+1)+'월</div><button class="nav" data-shnav="1"'+(to>=t?' disabled':'')+'>›</button></div>'+
+      '<div class="m-seg" style="margin-bottom:.6rem">'+[["0","월별"],["1","전체 기간"]].map(([v,l])=>'<button data-shall="'+v+'" class="'+((S.shAll?"1":"0")===v?'on':'')+'">'+l+'</button>').join("")+'</div>'+
+      (S.shAll ? '<div class="m-nav" style="margin-top:0;justify-content:center"><div class="m-ttl">처음 ~ '+shD(t)+' (오늘)</div></div>'
+        : '<div class="m-nav" style="margin-top:0"><button class="nav" data-shnav="-1">‹</button><div class="m-ttl">'+y+'년 '+(m+1)+'월</div><button class="nav" data-shnav="1"'+(to>=t?' disabled':'')+'>›</button></div>')+
       '<div class="m-sum"><div class="s-in"><span>매출</span><b>'+mshort(rev)+'</b></div><div class="s-bal"><span>이익</span><b>'+(prof>0?'+':'')+mshort(prof)+'</b></div><div class="s-out"><span>매입</span><b>'+mshort(buy)+'</b></div></div>'+
-      '<div class="sh-stock">📦 재고 <b>'+stockN+'개</b> · 원가 <b>'+wn(stockV)+'</b>'+(mSales.length?' · 이번 달 판매 <b>'+mSales.reduce((a,s)=>a+s.qty,0)+'개</b>':'')+'</div>'+
+      '<div class="sh-stock">📦 재고 <b>'+stockN+'개</b> · 원가 <b>'+wn(stockV)+'</b>'+(mSales.length?' · '+(S.shAll?'전체':'이번 달')+' 판매 <b>'+mSales.reduce((a,s)=>a+s.qty,0)+'개</b>':'')+'</div>'+
     '</section>'+
     '<div class="m-add"><button class="sh-add-buy" data-shbuy="1">＋ 매입</button><button class="sh-add-sell" data-shsell="">🥕 판매</button></div>'+
     '<section class="card mo sh-one">'+
@@ -1958,6 +1961,7 @@ wrap.addEventListener("click", e=>{
   if(S.view!=="shop") return;
   const ph=e.target.closest("[data-shph]"); if(ph){ e.stopPropagation(); $("phImg").src=ph.dataset.shph; $("phView").classList.add("show"); return; }
   if(e.target.closest("[data-shback]")){ S.view="month"; [...$("viewSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.v==="month")); render(); return; }
+  const sal=e.target.closest("[data-shall]"); if(sal){ S.shAll = sal.dataset.shall==="1"; render(); return; }
   const n=e.target.closest("[data-shnav]"); if(n){ const c=S.shCur||parse(todayStr()); S.shCur=new Date(c.getFullYear(),c.getMonth()+Number(n.dataset.shnav),1); render(); return; }
   const sold=e.target.closest("summary"); if(sold && sold.parentElement.dataset.shsold){ setTimeout(()=>{ S.shShowSold = sold.parentElement.open; },0); return; }
   if(sold && sold.parentElement.dataset.shfold){ const d=sold.parentElement; setTimeout(()=>{ if(d.dataset.shfold==="stock") S.shStockOpen=d.open; else S.shMonOpen=d.open; },0); return; }
