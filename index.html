@@ -451,7 +451,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .sh-buy.sh-gb{grid-template-columns:1.1rem max-content minmax(2.6rem,1fr) max-content 4rem;font-size:.84rem;padding:.62rem .55rem;border-radius:10px}
 .sh-buys:has(>.sh-gb){gap:.45rem}
 .sh-buy.sh-gs{grid-template-columns:max-content max-content minmax(1.9rem,1fr) 7% 18% 20%;gap:.2rem;overflow:hidden;font-size:.84rem;padding:.62rem .45rem;border-radius:10px}
-.sh-sl{gap:.45rem!important} .sh-gs .sh-sthumb{margin-left:.3rem} .sh-buy.sh-gs .c3{margin-left:.5rem} @media(max-width:400px){.sh-buy.sh-gs{font-size:.76rem}.sh-buy.sh-gs .c3{margin-left:.3rem}} .sh-sl-h{font-size:.78rem;font-weight:700;color:var(--sub);margin:.1rem 0 -.1rem}
+.sh-sl{gap:.45rem!important} .sh-buy.sh-gb.out{opacity:.42;filter:grayscale(1)} .sh-gs .sh-sthumb{margin-left:.3rem} .sh-buy.sh-gs .c3{margin-left:.5rem} @media(max-width:400px){.sh-buy.sh-gs{font-size:.76rem}.sh-buy.sh-gs .c3{margin-left:.3rem}} .sh-sl-h{font-size:.78rem;font-weight:700;color:var(--sub);margin:.1rem 0 -.1rem}
 .sh-buy.sh-gs .c4{overflow:visible!important} .sh-buy.sh-gs .c3 .ic,.sh-buy.sh-gb .c1{font-size:.85em}
 .sh-buy.sh-gs .cq{color:#FF6F0F;font-weight:700;text-align:right;overflow:visible!important}
 .sh-buy.sh-gb span,.sh-buy.sh-gs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -1035,7 +1035,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.28-1</div>
+    <div class="ver">버전 2026.12.30-1</div>
   </div>
 </div>
 
@@ -1961,7 +1961,7 @@ function renderShop(){
         '<div class="sh-meta">'+(g.left?'<b class="sh-left">남은 '+g.left+'</b>/'+g.qty+'개':g.qty+'개')+' · '+(g.bs.length>1?'평균 ':'')+'원가 '+wn(g.avg)+(g.left?'':' · '+'이익 <b class="'+(g.profit>=0?'pos':'neg')+'">'+wn(g.profit)+'</b>')+'</div>'+
         (g.sold&&g.left?'<div class="sh-meta">판매 '+g.sold+'개 · '+'이익 <b class="'+(g.profit>=0?'pos':'neg')+'">'+wn(g.profit)+'</b>'+'</div>':'')+'</div>'+
         (g.left?'<button class="sh-sell" data-shsell="'+esc(g.sellId)+'">판매</button>':'')+'</div>'+
-      (!g.left?'':'<div class="sh-buys">'+g.bs.map((b,ix)=>'<button class="sh-buy sh-gb" data-shitem="'+esc(b.id)+'"><span class="c1">🛒</span><span class="c2">'+shD(b.date)+'</span><span class="c3">'+(b.photo?'<img class="sh-sthumb" src="'+esc(b.photo)+'" loading="lazy" alt="" data-shph="'+esc(b.photo)+'">':'')+(b.opt?'<i class="sh-opt">'+esc(b.opt)+'</i>':'')+'</span><span class="c4">'+b.left+'/'+b.qty+'개</span><span class="c5">'+wn(b.cost)+'</span></button>').join("")+
+      (!g.left?'':'<div class="sh-buys">'+[...g.bs.filter(b=>b.left>0),...g.bs.filter(b=>!(b.left>0))].map((b,ix)=>'<button class="sh-buy sh-gb'+(b.left>0?'':' out')+'" data-shitem="'+esc(b.id)+'"><span class="c1">🛒</span><span class="c2">'+shD(b.date)+'</span><span class="c3">'+(b.photo?'<img class="sh-sthumb" src="'+esc(b.photo)+'" loading="lazy" alt="" data-shph="'+esc(b.photo)+'">':'')+(b.opt?'<i class="sh-opt">'+esc(b.opt)+'</i>':'')+'</span><span class="c4">'+b.left+'/'+b.qty+'개</span><span class="c5">'+wn(b.cost)+'</span></button>').join("")+
         '<button class="sh-rebuy" data-shrebuy="'+esc(g.bs[g.bs.length-1].id)+'">＋ 구매 날짜 추가</button></div>')+
       (g.left?'':soldRows(g))+
     '</div></div>';
@@ -1980,7 +1980,7 @@ function renderShop(){
       (allSales.length ? saleGroups.map(g=>'<div class="sh-item sold-g" data-shsale="'+esc(g.list[0].id)+'"><div class="sh-body">'+
           '<div class="sh-head">'+thumb(g.photo)+'<div class="sh-hd"><div class="sh-name">'+esc(g.name)+(g.list.length>1?'<span class="sh-date">'+g.list.length+'번 판매</span>':'')+'</div>'+
           '<div class="sh-meta">판매 <b>'+g.qty+'개</b> · 매출 '+wn(g.rev)+' · 이익 <b class="'+(g.prof>=0?'pos':'neg')+'">'+wn(g.prof)+'</b></div></div></div>'+
-          '<div class="sh-buys sh-sl">'+g.list.map(x=>saleRow(x)).join("")+'</div>'+
+          '<div class="sh-buys sh-sl">'+g.list.map(x=>saleRow(x,1)).join("")+'</div>'+
         '</div></div>').join("")
       : '<div class="empty" style="padding:1.2rem"><b>🥕</b>재고 상품의 판매 기록이 없어요.</div>')
     : tab==="sold" ? hd("✅ 다 팔린 상품", sold.length+'개')+(sold.length ? sold.map(itemCard).join("") : '<div class="empty" style="padding:1rem">아직 다 팔린 상품이 없어요.</div>')
