@@ -451,7 +451,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .sh-buy.sh-gb{grid-template-columns:1.1rem max-content minmax(2.6rem,1fr) max-content 4rem;font-size:.84rem;padding:.62rem .55rem;border-radius:10px}
 .sh-buys:has(>.sh-gb){gap:.45rem}
 .sh-buy.sh-gs{grid-template-columns:max-content max-content minmax(1.9rem,1fr) 7% 18% 20%;gap:.2rem;overflow:hidden;font-size:.84rem;padding:.62rem .45rem;border-radius:10px}
-.sh-sl{gap:.45rem!important} .sh-cnt{margin:.15rem 0 .1rem} .sh-item .sh-head{position:relative} .sh-btns{position:absolute;top:-.1rem;right:0;display:flex;gap:.35rem} .sh-btns .sh-sell{margin:0!important} .sh-item .sh-head .sh-name{padding-right:8.6rem} .sh-item.done .sh-head .sh-name{padding-right:4.6rem} .sh-item .sh-head .sh-cnt{min-height:1.6rem} .sh-cnt .sh-date{margin-left:0} .sh-hd .sh-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sh-sell.sh-rb{background:#E8F3FF!important;color:#1B64DA!important} .sh-buy.sh-gb.out{opacity:.42;filter:grayscale(1)} .sh-gs .sh-sthumb{margin-left:.3rem} .sh-buy.sh-gs .c3{margin-left:.5rem} @media(max-width:400px){.sh-buy.sh-gs{font-size:.76rem}.sh-buy.sh-gs .c3{margin-left:.3rem}} .sh-sl-h{font-size:.78rem;font-weight:700;color:var(--sub);margin:.1rem 0 -.1rem}
+.sh-sl{gap:.45rem!important} .sh-cnt{margin:.15rem 0 .1rem} .sh-item .sh-head{position:relative} .sh-btns{position:absolute;top:-.1rem;right:0;display:flex;flex-direction:column;gap:.35rem;width:4.3rem} .sh-btns .sh-sell{width:100%;padding:.42rem 0!important;text-align:center} .sh-btns .sh-sell{margin:0!important} .sh-item .sh-head .sh-name{padding-right:4.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sh-item .sh-hd .sh-meta{padding-right:4.8rem} .sh-item .sh-head .sh-cnt{min-height:1.6rem} .sh-cnt .sh-date{margin-left:0} .sh-hd .sh-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sh-tcol{flex:none;width:3.3rem;display:flex;flex-direction:column;gap:.3rem} .sh-tcol .sh-thumb{width:3.3rem;height:3.3rem} .sh-noph{display:flex;align-items:center;justify-content:center;font-size:1.4rem;cursor:default} .sh-qp{width:100%;text-align:center;font-size:.76rem;color:#8B95A1;background:#FFF4EB;border:1px solid #FFE0C7;border-radius:8px;padding:.18rem 0;white-space:nowrap;letter-spacing:-.02em} .sh-qp b{color:#333D4B} .sh-qp .sh-left{color:#FF6F0F} .sh-item .sh-name.sh-long{font-size:.88rem;letter-spacing:-.02em} .sh-qp.z{background:#F2F4F6;border-color:#E5E8EB} .sh-sell.sh-rb{background:#E8F3FF!important;color:#1B64DA!important} .sh-buy.sh-gb.out{opacity:.42;filter:grayscale(1)} .sh-gs .sh-sthumb{margin-left:.3rem} .sh-buy.sh-gs .c3{margin-left:.5rem} @media(max-width:400px){.sh-buy.sh-gs{font-size:.76rem}.sh-buy.sh-gs .c3{margin-left:.3rem}} .sh-sl-h{font-size:.78rem;font-weight:700;color:var(--sub);margin:.1rem 0 -.1rem}
 .sh-buy.sh-gs .c4{overflow:visible!important} .sh-buy.sh-gs .c3 .ic,.sh-buy.sh-gb .c1{font-size:.85em}
 .sh-buy.sh-gs .cq{color:#FF6F0F;font-weight:700;text-align:right;overflow:visible!important}
 .sh-buy.sh-gb span,.sh-buy.sh-gs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -1035,7 +1035,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.31-3</div>
+    <div class="ver">버전 2026.12.31-4</div>
   </div>
 </div>
 
@@ -1957,10 +1957,13 @@ function renderShop(){
   const soldRows = g => { const l=sales.filter(x=>{ const it=items.find(i=>i.id===x.item); return gk(it?it.name:x.name)===g.key; }).sort((a,b)=>a.date<b.date?1:-1);
     return l.length ? '<div class="sh-buys sh-sl">'+l.map(x=>saleRow(x,1)).join("")+'</div>' : ''; };
   const itemCard = g => '<div class="sh-item'+(g.left?'':' done')+'"><div class="sh-body">'+
-      '<div class="sh-head">'+thumb(g.photo)+'<div class="sh-hd"><div class="sh-name" data-shitem="'+esc(g.bs[g.bs.length-1].id)+'">'+esc(g.name)+'</div>'+'<div class="sh-cnt"><span class="sh-date">구매 '+g.bs.length+'회</span></div>'+
-        '<div class="sh-meta">'+(g.left?'<b class="sh-left">'+g.left+'</b>/<b>'+g.qty+'</b>개':g.qty+'개')+' · 원가 '+wn(g.avg)+(g.sold?' · 이익 <b class="'+(g.profit>=0?'pos':'neg')+'">'+wn(g.profit)+'</b>':'')+'</div>'+
-        '</div>'+
-        '<span class="sh-btns"><button class="sh-sell sh-rb" data-shrebuy="'+esc(g.bs[g.bs.length-1].id)+'" data-again="1">재구매</button>'+(g.left?'<button class="sh-sell" data-shsell="'+esc(g.sellId)+'">판매</button>':'')+'</span></div>'+
+      '<div class="sh-head"><div class="sh-tcol">'+(g.photo?thumb(g.photo):'<div class="sh-thumb sh-noph">📦</div>')+
+        '<div class="sh-qp'+(g.left?'':' z')+'">'+(g.left?'<b class="sh-left">'+g.left+'</b>/<b>'+g.qty+'</b>':'<b>'+g.qty+'</b>')+'개</div></div>'+
+      '<div class="sh-hd"><div class="sh-name'+(g.name.length>11?' sh-long':'')+'" data-shitem="'+esc(g.bs[g.bs.length-1].id)+'">'+esc(g.name)+'</div>'+
+        '<div class="sh-cnt"><span class="sh-date">구매 '+g.bs.length+'회</span></div>'+
+        '<div class="sh-meta">원가 '+wn(g.avg)+(g.sold?' · 이익 <b class="'+(g.profit>=0?'pos':'neg')+'">'+wn(g.profit)+'</b>':'')+'</div>'+
+      '</div><span class="sh-btns">'+(g.left?'<button class="sh-sell" data-shsell="'+esc(g.sellId)+'">판매</button>':'')+
+        '<button class="sh-sell sh-rb" data-shrebuy="'+esc(g.bs[g.bs.length-1].id)+'" data-again="1">재구매</button></span></div>'+
       (!g.left?'':'<div class="sh-buys">'+[...g.bs.filter(b=>b.left>0),...g.bs.filter(b=>!(b.left>0))].map((b,ix)=>'<button class="sh-buy sh-gb'+(b.left>0?'':' out')+'" data-shitem="'+esc(b.id)+'"><span class="c1">🛒</span><span class="c2">'+shD(b.date)+'</span><span class="c3">'+(b.photo?'<img class="sh-sthumb" src="'+esc(b.photo)+'" loading="lazy" alt="" data-shph="'+esc(b.photo)+'">':'')+(b.opt?'<i class="sh-opt">'+esc(b.opt)+'</i>':'')+'</span><span class="c4">'+b.left+'/'+b.qty+'개</span><span class="c5">'+wn(b.cost)+'</span></button>').join("")+
         '</div>')+
       (g.left?'':soldRows(g))+
