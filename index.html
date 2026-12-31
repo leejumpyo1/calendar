@@ -1035,7 +1035,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.31-5</div>
+    <div class="ver">버전 2026.12.31-6</div>
   </div>
 </div>
 
@@ -1978,7 +1978,7 @@ function renderShop(){
     tab==="stock" ? hd("📦 재고", stock.length+'개 상품')+(stock.length ? stock.map(itemCard).join("") : '<div class="empty" style="padding:1.2rem"><b>📦</b>재고가 없어요. ＋ 매입으로 상품을 추가해 보세요.</div>')
     : tab==="live" ? hd("🥕 판매 중", allSales.reduce((a,x)=>a+x.qty,0)+'개 · '+allSales.length+'건')+
       (allSales.length ? saleGroups.map(g=>'<div class="sh-item sold-g" data-shsale="'+esc(g.list[0].id)+'"><div class="sh-body">'+
-          '<div class="sh-head">'+thumb(g.photo)+'<div class="sh-hd"><div class="sh-name">'+esc(g.name)+(g.list.length>1?'<span class="sh-date">'+g.list.length+'번 판매</span>':'')+'</div>'+
+          '<div class="sh-head">'+thumb(g.photo)+'<div class="sh-hd"><div class="sh-name">'+esc(g.name)+'</div><div class="sh-cnt"><span class="sh-date">'+g.list.length+'번 판매</span></div>'+
           '<div class="sh-meta">판매 <b>'+g.qty+'개</b> · 매출 '+wn(g.rev)+' · 이익 <b class="'+(g.prof>=0?'pos':'neg')+'">'+wn(g.prof)+'</b></div></div></div>'+
           '<div class="sh-buys sh-sl">'+g.list.map(x=>saleRow(x,1)).join("")+'</div>'+
         '</div></div>').join("")
