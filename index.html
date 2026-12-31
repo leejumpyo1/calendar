@@ -1035,7 +1035,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.31-14</div>
+    <div class="ver">버전 2026.12.31-15</div>
   </div>
 </div>
 
@@ -1933,8 +1933,9 @@ function shStatsHTML(items, sales, from, to){
     '<div class="st-bar'+(a[key]<0?' neg':'')+'"><i style="width:'+w(a)+'%"></i></div></div></div>').join("");
 }
 let SHOPEN=null;
-function shOpenSet(){ if(!SHOPEN){ try{ SHOPEN=new Set(JSON.parse(localStorage.getItem("cal-shopen")||"[]")); }catch(_){ SHOPEN=new Set(); } } return SHOPEN; }
-function shSumOpen(){ try{ return localStorage.getItem("cal-shsum")!=="0"; }catch(_){ return true; } }
+function shOpenSet(){ if(!SHOPEN) SHOPEN=new Set(); return SHOPEN; }
+let SHSUM=false;
+function shSumOpen(){ return SHSUM; }
 function renderShop(){
   const cur = S.shCur || parse(todayStr()), y=cur.getFullYear(), m=cur.getMonth();
   const from=ds(y,m,1), to=dsOf(new Date(y,m+1,0)), t=todayStr();
@@ -2011,7 +2012,7 @@ wrap.addEventListener("click", e=>{
   if(e.target.closest("[data-shback]")){ S.view="month"; [...$("viewSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.v==="month")); render(); return; }
   const stb=e.target.closest("[data-shtab]"); if(stb){ const same=S.shTab===stb.dataset.shtab; S.shTab=stb.dataset.shtab; render(); if(!same) window.scrollTo({top:0}); return; }
   const sal=e.target.closest("[data-shall]"); if(sal){ const v=sal.dataset.shall==="1"; let op=shSumOpen(); if(v===!!S.shAll) op=!op; else op=true; S.shAll=v;
-    try{ localStorage.setItem("cal-shsum", op?"1":"0"); }catch(_){} render(); return; }
+    SHSUM=op; render(); return; }
   const n=e.target.closest("[data-shnav]"); if(n){ const c=S.shCur||parse(todayStr()); S.shCur=new Date(c.getFullYear(),c.getMonth()+Number(n.dataset.shnav),1); render(); return; }
   const sold=e.target.closest("summary"); if(sold && sold.parentElement.dataset.shsold){ setTimeout(()=>{ S.shShowSold = sold.parentElement.open; },0); return; }
   if(sold && sold.parentElement.dataset.shfold){ const d=sold.parentElement; setTimeout(()=>{ if(d.dataset.shfold==="stock") S.shStockOpen=d.open; else S.shMonOpen=d.open; },0); return; }
@@ -2019,7 +2020,7 @@ wrap.addEventListener("click", e=>{
   const sp=e.target.closest("[data-shstp]"); if(sp){ S.shStP=sp.dataset.shstp; render(); return; }
   const sm=e.target.closest("[data-shstm]"); if(sm){ S.shStM=sm.dataset.shstm; render(); return; }
   if(e.target.closest("[data-shbuy]")){ openShItem(null); return; }
-  const tg=e.target.closest("[data-shtog]"); if(tg && !e.target.closest("button")){ const st=shOpenSet(), k=tg.dataset.shtog; st.has(k)?st.delete(k):st.add(k); try{ localStorage.setItem("cal-shopen", JSON.stringify([...st])); }catch(_){}
+  const tg=e.target.closest("[data-shtog]"); if(tg && !e.target.closest("button")){ const st=shOpenSet(), k=tg.dataset.shtog; st.has(k)?st.delete(k):st.add(k);
     const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   const rb=e.target.closest("[data-shrebuy]"); if(rb){ openShItem(null, rb.dataset.shrebuy, rb.dataset.again); return; }
   const ar=e.target.closest("[data-sharr]"); if(ar){ const doc=S.shopItems.find(x=>x.id===ar.dataset.sharr); if(!doc) return; const j=jparse(doc.note); j.arr=todayStr();
