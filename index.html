@@ -451,7 +451,7 @@ input,textarea,select,.thx-in,.f input,.f textarea,.f select{font-size:16px!impo
 .sh-buy.sh-gb{grid-template-columns:1.1rem max-content minmax(2.6rem,1fr) max-content 4rem;font-size:.84rem;padding:.62rem .55rem;border-radius:10px}
 .sh-buys:has(>.sh-gb){gap:.45rem}
 .sh-buy.sh-gs{grid-template-columns:max-content max-content minmax(1.9rem,1fr) 7% 18% 20%;gap:.2rem;overflow:hidden;font-size:.84rem;padding:.62rem .45rem;border-radius:10px}
-.sh-sl{gap:.45rem!important} .sh-cnt{margin:.15rem 0 .1rem;display:flex;align-items:center;gap:.4rem} .sh-chev{color:#B0B8C1;font-size:.8rem} .sh-item [data-shtog]{cursor:pointer;-webkit-tap-highlight-color:transparent} .sh-item:not(.op) .sh-body{padding-bottom:0} .sh-tcol{flex:none;display:flex;flex-direction:column;align-items:center;gap:.25rem} .sh-tcol .sh-thumb{width:3.35rem;height:3.35rem} .sh-noph{display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:default} .sh-qn{font-size:.8rem;color:var(--sub);white-space:nowrap;text-align:center} .sh-qn b{color:#333D4B} .sh-qn .sh-left{color:#FF6F0F} .sh-item .sh-head{position:relative} .sh-btns{margin-left:auto;display:flex;gap:.35rem;flex:none} .sh-btns .sh-sell{margin:0!important} .sh-item .sh-head .sh-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}  .sh-item .sh-head .sh-cnt{min-height:1.6rem} .sh-item.sold-g .sh-head .sh-cnt{min-height:1.9rem} .sh-cnt .sh-date{margin-left:0} .sh-hd .sh-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sh-sell.sh-rb{background:#E8F3FF!important;color:#1B64DA!important} .sh-buy.sh-gb.out{opacity:.42;filter:grayscale(1)} .sh-gs .sh-sthumb{margin-left:.3rem} .sh-buy.sh-gs .c3{margin-left:.5rem} @media(max-width:400px){.sh-buy.sh-gs{font-size:.76rem}.sh-buy.sh-gs .c3{margin-left:.3rem}} .sh-sl-h{font-size:.78rem;font-weight:700;color:var(--sub);margin:.1rem 0 -.1rem}
+.sh-sl{gap:.45rem!important} .sh-mh{display:flex;align-items:center;gap:.5rem;margin-bottom:.9rem} .sh-mh h3{margin:0!important;flex:1;min-width:0} .sh-macts{display:flex;gap:.35rem;flex:none} .sh-macts[hidden]{display:none} .sh-cnt{margin:.15rem 0 .1rem;display:flex;align-items:center;gap:.4rem} .sh-chev{color:#B0B8C1;font-size:.8rem} .sh-item [data-shtog]{cursor:pointer;-webkit-tap-highlight-color:transparent} .sh-item:not(.op) .sh-body{padding-bottom:0} .sh-tcol{flex:none;display:flex;flex-direction:column;align-items:center;gap:.25rem} .sh-tcol .sh-thumb{width:3.35rem;height:3.35rem} .sh-noph{display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:default} .sh-qn{font-size:.8rem;color:var(--sub);white-space:nowrap;text-align:center} .sh-qn b{color:#333D4B} .sh-qn .sh-left{color:#FF6F0F} .sh-item .sh-head{position:relative} .sh-btns{margin-left:auto;display:flex;gap:.35rem;flex:none} .sh-btns .sh-sell{margin:0!important} .sh-item .sh-head .sh-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}  .sh-item .sh-head .sh-cnt{min-height:1.6rem} .sh-item.sold-g .sh-head .sh-cnt{min-height:1.9rem} .sh-cnt .sh-date{margin-left:0} .sh-hd .sh-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sh-sell.sh-rb{background:#E8F3FF!important;color:#1B64DA!important} .sh-buy.sh-gb.out{opacity:.42;filter:grayscale(1)} .sh-gs .sh-sthumb{margin-left:.3rem} .sh-buy.sh-gs .c3{margin-left:.5rem} @media(max-width:400px){.sh-buy.sh-gs{font-size:.76rem}.sh-buy.sh-gs .c3{margin-left:.3rem}} .sh-sl-h{font-size:.78rem;font-weight:700;color:var(--sub);margin:.1rem 0 -.1rem}
 .sh-buy.sh-gs .c4{overflow:visible!important} .sh-buy.sh-gs .c3 .ic,.sh-buy.sh-gb .c1{font-size:.85em}
 .sh-buy.sh-gs .cq{color:#FF6F0F;font-weight:700;text-align:right;overflow:visible!important}
 .sh-buy.sh-gb span,.sh-buy.sh-gs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -910,7 +910,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
 
 <div class="back" id="shModal">
   <form class="modal" id="shForm" autocomplete="off">
-    <h3 id="shTitle">매입 (구매)</h3>
+    <div class="sh-mh"><h3 id="shTitle">매입 (구매)</h3><span class="sh-macts" id="shActs" hidden><button type="button" class="sh-sell sh-rb" id="shActRe">재구매</button><button type="button" class="sh-sell" id="shActSell">판매</button></span></div>
     <div class="f"><label for="shName">상품명</label><div class="sh-nmrow"><button type="button" class="sh-ph-box" id="shPhBtn" aria-label="사진">📷</button><input id="shName" maxlength="60" placeholder="예: 머리핀 세트, 블루투스 이어폰"></div>
       <input type="file" id="shPhIn" accept="image/*" hidden><button type="button" id="shPhDel" class="sh-ph-del" hidden>사진 삭제</button></div>
     <div class="row2"><div class="f"><label for="shUnit" id="shUnitLab">개당 가격 (위안 ¥)</label><div class="sh-prow"><input id="shUnit" class="sh-num dec" inputmode="decimal" placeholder="0">
@@ -1035,7 +1035,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2026.12.31-15</div>
+    <div class="ver">버전 2027.01.02-1</div>
   </div>
 </div>
 
@@ -2073,6 +2073,7 @@ function openShItem(id, copyFrom, again){
   const src = !doc && copyFrom ? S.shopItems.find(x=>x.id===copyFrom) : null, c = src ? shItem(src) : null;
   shEditing = doc ? doc.id : null; shPhoto = shPhoto0 = (i&&i.photo) || (c&&c.photo) || ""; shPhDraw(); $("shOpt").value = i ? (i.opt||"") : "";
   $("shTitle").textContent = i ? "구매 수정" : (c ? (again?"🔁 재구매 · ":"＋ 구매 추가 · ")+c.name : "매입 (구매)");
+  const bi = doc ? shData().byId[doc.id] : null; $("shActs").hidden = !doc; $("shActSell").hidden = !(bi && bi.left>0);
   $("shName").value = i ? i.name : ""; $("shQty").value = i ? i.qty : "1";
   $("shRate").value = i && i.rate ? i.rate : (lsGet("shop-rate","200")==="195" ? "200" : lsGet("shop-rate","200"));
   const useCny = i ? i.cny>0 : true; // 새 매입은 항상 위안. 예전 원화 기록만 원으로 수정
@@ -2141,10 +2142,10 @@ $("shDel").addEventListener("click", async ()=>{
 });
 // --- 판매
 let ssEditing=null, ssDelArmed=false;
-function ssFillItems(sel, onlyGroup){
+function ssFillItems(sel, onlyGroup, onlyOne){
   const {items} = shData(), nk = n => String(n||"").trim().toLowerCase().replace(/\s+/g," ");
   const cur = onlyGroup ? items.find(i=>i.id===sel) : null; // 판매 기록 수정: 같은 상품(구매분)만
-  const avail = items.filter(i=>(i.left>0 || i.id===sel) && (!cur || nk(i.name)===nk(cur.name))).sort((a,b)=>a.name.localeCompare(b.name,"ko") || (a.date<b.date?-1:1));
+  const avail = items.filter(i=>onlyOne ? i.id===sel : (i.left>0 || i.id===sel) && (!cur || nk(i.name)===nk(cur.name))).sort((a,b)=>a.name.localeCompare(b.name,"ko") || (a.date<b.date?-1:1));
   $("ssItem").innerHTML = avail.length ? avail.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.name)+(i.opt?' ['+esc(i.opt)+']':'')+' · '+shD(i.date)+' 구매 (남은 '+i.left+'개 · 원가 '+wn(i.cost)+')</option>').join("") : '<option value="">재고가 없어요</option>';
   if(sel) $("ssItem").value = sel;
 }
@@ -2165,12 +2166,14 @@ $("ssPhBtn").addEventListener("click", ()=>$("ssPhIn").click());
 $("ssPhDel").addEventListener("click", ()=>{ ssPhoto=""; ssPhDraw(); });
 $("ssPhIn").addEventListener("change", async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if(!f) return;
   try{ ssPhoto=await phResize(f); ssPhDraw(); }catch(_){ toast("사진을 열 수 없어요"); } });
-function openShSale(id, itemId){
+$("shActRe").addEventListener("click", ()=>{ const id=shEditing; if(!id) return; $("shModal").classList.remove("show"); openShItem(null, id, 1); });
+$("shActSell").addEventListener("click", ()=>{ const id=shEditing; if(!id) return; $("shModal").classList.remove("show"); openShSale(null, id, 1); });
+function openShSale(id, itemId, one){
   const doc = id ? S.shopSales.find(x=>x.id===id) : null, s = doc ? shSale(doc) : null;
   ssEditing = doc ? doc.id : null; ssPhoto = ssPhoto0 = s ? (s.photo||"") : ""; ssPhDraw();
   if(!s && !S.shopItems.length){ toast("먼저 ＋ 매입으로 상품을 추가해 주세요"); return; }
   $("ssTitle").textContent = s ? "판매 수정" : "🥕 판매";
-  ssFillItems(s ? s.item : itemId, !!s);
+  ssFillItems(s ? s.item : itemId, !!s, !s && one);
   $("ssQty").value = s ? s.qty : "1"; $("ssPrice").value = s ? Math.round(s.price).toLocaleString("ko-KR") : "";
   $("ssMemo").value = s ? s.memo : ""; $("ssDate").value = s ? s.date : todayStr();
   $("ssDel").style.display = doc ? "" : "none"; ssDelArmed=false; $("ssDel").classList.remove("arm"); $("ssDel").textContent="삭제";
