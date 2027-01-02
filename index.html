@@ -931,7 +931,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
 
 <div class="back" id="ssModal">
   <form class="modal" id="ssForm" autocomplete="off">
-    <h3 id="ssTitle">🥕 판매</h3>
+    <div class="sh-mh"><h3 id="ssTitle">🥕 판매</h3><span class="sh-macts" id="ssActs" hidden><button type="button" class="sh-sell sh-rb" id="ssActRe">재구매</button></span></div>
     <div class="f"><label for="ssItem">상품</label><select id="ssItem"></select></div>
     <div class="row2"><div class="f"><label for="ssPrice">판매 금액 (원)</label><input id="ssPrice" class="sh-num" inputmode="numeric" placeholder="0"></div>
       <div class="f"><label for="ssQty">수량</label><input id="ssQty" class="sh-num" inputmode="numeric" value="1"></div></div>
@@ -1035,7 +1035,7 @@ button.c-part{width:100%;background:none;border:0;border-bottom:1px solid #F2F4F
     <button id="bellBtn">🔔 알림</button><span id="bellSep"></span>
     <button id="logoutBtn">로그아웃</button>
     <button id="menuClose" class="mclose">닫기</button>
-    <div class="ver">버전 2027.01.02-2</div>
+    <div class="ver">버전 2027.01.02-3</div>
   </div>
 </div>
 
@@ -1962,7 +1962,7 @@ function renderShop(){
     return l.length ? '<div class="sh-buys sh-sl">'+l.map(x=>saleRow(x,1)).join("")+'</div>' : ''; };
   const SHO = shOpenSet(), sumOpen = shSumOpen();
   const itemCard = g => { const op=SHO.has(g.key); return '<div class="sh-item'+(g.left?'':' done')+(op?' op':'')+'"><div class="sh-body">'+
-      '<div class="sh-head" data-shtog="'+esc(g.key)+'"><div class="sh-tcol">'+(g.photo?thumb(g.photo):'<div class="sh-thumb sh-noph">📦</div>')+'<div class="sh-qn">'+(g.left?'<b class="sh-left">'+g.left+'</b>/<b>'+g.qty+'</b>':'<b>'+g.qty+'</b>')+'개</div></div><div class="sh-hd"><div class="sh-name">'+esc(g.name)+'</div>'+'<div class="sh-cnt"><span class="sh-date">구매 '+g.bs.length+'회</span><span class="sh-chev">'+(op?'▴':'▾')+'</span>'+(g.left?'':'<span class="sh-btns"><button class="sh-sell sh-rb" data-shrebuy="'+esc(g.bs[g.bs.length-1].id)+'" data-again="1">재구매</button></span>')+'</div>'+
+      '<div class="sh-head" data-shtog="'+esc(g.key)+'"><div class="sh-tcol">'+(g.photo?thumb(g.photo):'<div class="sh-thumb sh-noph">📦</div>')+'<div class="sh-qn">'+(g.left?'<b class="sh-left">'+g.left+'</b>/<b>'+g.qty+'</b>':'<b>'+g.qty+'</b>')+'개</div></div><div class="sh-hd"><div class="sh-name">'+esc(g.name)+'</div>'+'<div class="sh-cnt"><span class="sh-date">구매 '+g.bs.length+'회</span><span class="sh-chev">'+(op?'▴':'▾')+'</span>'+''+'</div>'+
         '<div class="sh-meta">원가 '+wn(g.avg)+(g.sold?' · 이익 <b class="'+(g.profit>=0?'pos':'neg')+'">'+wn(g.profit)+'</b>':'')+'</div>'+
         '</div>'+
         '</div>'+
@@ -2168,11 +2168,13 @@ $("ssPhIn").addEventListener("change", async e=>{ const f=e.target.files&&e.targ
   try{ ssPhoto=await phResize(f); ssPhDraw(); }catch(_){ toast("사진을 열 수 없어요"); } });
 $("shActRe").addEventListener("click", ()=>{ const id=shEditing; if(!id) return; $("shModal").classList.remove("show"); openShItem(null, id, 1); });
 $("shActSell").addEventListener("click", ()=>{ const id=shEditing; if(!id) return; $("shModal").classList.remove("show"); openShSale(null, id, 1); });
+let ssItemId=null;
+$("ssActRe").addEventListener("click", ()=>{ if(!ssItemId) return; $("ssModal").classList.remove("show"); openShItem(null, ssItemId, 1); });
 function openShSale(id, itemId, one){
   const doc = id ? S.shopSales.find(x=>x.id===id) : null, s = doc ? shSale(doc) : null;
   ssEditing = doc ? doc.id : null; ssPhoto = ssPhoto0 = s ? (s.photo||"") : ""; ssPhDraw();
   if(!s && !S.shopItems.length){ toast("먼저 ＋ 매입으로 상품을 추가해 주세요"); return; }
-  $("ssTitle").textContent = s ? "판매 수정" : "🥕 판매";
+  $("ssTitle").textContent = s ? "판매 수정" : "🥕 판매"; ssItemId = s ? s.item : null; $("ssActs").hidden = !(s && S.shopItems.some(x=>x.id===s.item));
   ssFillItems(s ? s.item : itemId, !!s, !s && one);
   $("ssQty").value = s ? s.qty : "1"; $("ssPrice").value = s ? Math.round(s.price).toLocaleString("ko-KR") : "";
   $("ssMemo").value = s ? s.memo : ""; $("ssDate").value = s ? s.date : todayStr();
